@@ -16,6 +16,20 @@
 - **登录用户自动云端同步**：每个登录用户拥有独立的个人书签、自定义分类、隐藏配置、图标排序、备忘录与壁纸设置，改动实时云端同步，换设备或重新登录后自动恢复；访客零门槛本地体验。
 - **极简高效的 Console 后台管理**：分类与站点双栏卡片网格管理、支持 **JSON 批量导入/导出**（含自动建分类与去重）、一键导入内置 90+ 精选站点库、批量移动分类与用户书签管理。
 
+## 界面预览
+
+### 桌面主页（iTab 毛玻璃可折叠分类栏 + 高清壁纸 + 桌面小组件）
+![桌面主页](https://raw.githubusercontent.com/acanyo/halo-plugin-zenNavigator/master/docs/screenshots/home.png)
+
+### 分类视图（左侧栏切换分类 / 自定义分类 / 右键移动站点）
+![分类视图](https://raw.githubusercontent.com/acanyo/halo-plugin-zenNavigator/master/docs/screenshots/category.png)
+
+### 21 款开箱即用桌面小组件商店
+![桌面小组件商店](https://raw.githubusercontent.com/acanyo/halo-plugin-zenNavigator/master/docs/screenshots/widgets.png)
+
+### 万年历 / 农历黄历与节气小组件
+![万年历与黄历](https://raw.githubusercontent.com/acanyo/halo-plugin-zenNavigator/master/docs/screenshots/calendar.png)
+
 ## 演示与交流
 
 - 演示站：[https://lik.cc/nav](https://lik.cc/nav)
