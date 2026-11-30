@@ -1,0 +1,57 @@
+/* 世界时钟与秒表 */
+.app-card--worldclock { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.app-icon.wc-mini {
+    border: 0; padding: 0; cursor: pointer; background: transparent; overflow: hidden;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 6px 16px rgba(15,23,42,.16), 0 1px 3px rgba(15,23,42,.12);
+    transition: transform .18s cubic-bezier(.2,.7,.3,1), box-shadow .18s ease;
+}
+.app-icon.wc-mini:hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 14px 28px rgba(15,23,42,.22); }
+.app-icon.wc-mini img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; -webkit-user-drag: none; }
+
+.wc-panel {
+    position: relative; width: min(600px, 100%); max-height: calc(100vh - 48px); overflow-y: auto;
+    border-radius: 16px; background: #fff; color: #1e293b;
+    box-shadow: 0 28px 80px rgba(8,12,22,.34);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+}
+.wc-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px 10px 20px; border-bottom: 1px solid rgba(15,23,42,.06); gap: 12px; }
+.wc-title { margin: 0; font-size: 15px; font-weight: 600; }
+.wc-tabs { display: inline-flex; background: #f1f5f9; padding: 3px; border-radius: 10px; gap: 3px; margin-right: auto; }
+.wc-tabs button { border: 0; background: transparent; padding: 5px 12px; border-radius: 8px; font: inherit; font-size: 12.5px; color: #64748b; cursor: pointer; font-weight: 500; }
+.wc-tabs button.is-active { background: #fff; color: #0f172a; box-shadow: 0 1px 4px rgba(15,23,42,.08); }
+.wc-body { padding: 16px 20px 20px; }
+.wc-pane[hidden] { display: none; }
+.wc-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.wc-city {
+    display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; border-radius: 12px;
+    background: #f8fafc; border: 1px solid rgba(15,23,42,.06);
+}
+.wc-city.is-night { background: #1e293b; color: #f1f5f9; border-color: rgba(255,255,255,.08); }
+.wc-city-info { display: flex; flex-direction: column; gap: 3px; }
+.wc-city-name { font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+.wc-city-sub { font-size: 11.5px; opacity: .72; }
+.wc-city-time { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: .5px; }
+.wc-sw { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 10px 0; }
+.wc-sw-time { font-size: 52px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: 1px; line-height: 1.1; }
+.wc-sw-acts { display: flex; gap: 10px; }
+.wc-btn {
+    border: 0; border-radius: 10px; height: 38px; padding: 0 20px; font: inherit; font-size: 13.5px; font-weight: 600;
+    cursor: pointer; background: #f1f5f9; color: #334155;
+}
+.wc-btn.is-primary { background: #0f172a; color: #fff; min-width: 104px; }
+.wc-btn:disabled { opacity: .45; cursor: not-allowed; }
+.wc-laps { width: 100%; max-height: 190px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+.wc-lap {
+    display: flex; justify-content: space-between; padding: 8px 12px; border-radius: 8px;
+    background: #f8fafc; font-family: ui-monospace, monospace; font-size: 12.5px;
+}
+@media (max-width: 560px) { .wc-grid { grid-template-columns: 1fr; } }
+:root[data-theme="dark"] .wc-panel { background: #1b1f26; color: #f1f5f9; }
+:root[data-theme="dark"] .wc-head { border-bottom-color: rgba(255,255,255,.08); }
+:root[data-theme="dark"] .wc-tabs { background: rgba(255,255,255,.06); }
+:root[data-theme="dark"] .wc-tabs button.is-active { background: #2d3440; color: #fff; }
+:root[data-theme="dark"] .wc-city { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.08); }
+:root[data-theme="dark"] .wc-city.is-night { background: #0f172a; }
+:root[data-theme="dark"] .wc-btn { background: rgba(255,255,255,.1); color: #e2e8f0; }
+:root[data-theme="dark"] .wc-btn.is-primary { background: #f97316; color: #fff; }
+:root[data-theme="dark"] .wc-lap { background: rgba(255,255,255,.06); }

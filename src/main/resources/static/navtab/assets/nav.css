@@ -1,0 +1,5817 @@
+
+/* ==========================================================================
+   跟 EL9 主题（0.10.5）对齐的一套 token
+   字号 11/13/15/17、圆角 12/16/20、动效 180ms cubic-bezier(.4,0,.2,1)
+   ========================================================================== */
+
+:root {
+    --mn-text: #0f1419;
+    --mn-text-2: #536471;
+    --mn-text-3: #68727d;
+    --mn-border: #eff3f4;
+    --mn-border-strong: #cfd9de;
+    --mn-bg-hover: rgba(15, 20, 25, .055);
+    --mn-r-md: 12px;
+    --mn-r-lg: 16px;
+    --mn-r-xl: 20px;
+    --mn-ease: cubic-bezier(.4, 0, .2, 1);
+    --mn-dur: 180ms;
+    --mn-shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 4px 16px rgba(0, 0, 0, .04);
+    --mn-shadow-pop: 0 24px 60px rgba(16, 24, 40, .18);
+
+    /*
+     * 浮层层级（1.6.48 收敛）：只管「跨弹层」的全局层。
+     * 小组件 card.css 里那些 1/2/3/99999 是各自弹层内部的局部层级，
+     * .cal-sheet 自己就是 stacking context，不会盖到别的层上，不用动。
+     */
+    --z-menu:       60;   /* 右键菜单 / 文件夹模态 */
+    --z-sheet:      70;   /* 小组件弹层 / 通用 sheet */
+    --z-card-modal: 72;   /* 纪念日编辑，压在 sheet 上 */
+    --z-toast:      80;   /* 轻提示 */
+    --z-top:        90;   /* 确认框 / 游戏战绩面板 */
+    --z-drag:       9999; /* 拖拽时跟着手走的 clone */
+}
+
+:root[data-theme="dark"] {
+    --mn-text: #e7ecf1;
+    --mn-text-2: #a9b6c2;
+    --mn-text-3: #8b98a5;
+    --mn-border: #232a33;
+    --mn-border-strong: #38414c;
+    --mn-bg-hover: rgba(255, 255, 255, .06);
+}
+
+/* ==========================================================================
+   NavTab · 仿 mTab 新标签页
+   壁纸 + 大时钟 + 居中搜索 + 图标网格
+   ========================================================================== */
+
+:root {
+    --accent: #4f6ef7;
+
+    --text: #161a20;
+    --text-2: rgba(22, 26, 32, .62);
+    --text-3: rgba(22, 26, 32, .42);
+
+    --glass: rgba(255, 255, 255, .72);
+    --glass-strong: rgba(255, 255, 255, .93);
+    --glass-border: rgba(255, 255, 255, .72);
+
+    --tile: #ffffff;
+    --tile-border: rgba(18, 24, 38, .06);
+
+    --panel: #ffffff;
+    --panel-line: rgba(18, 24, 38, .09);
+    --panel-text: #161a20;
+    --panel-text-2: #5b6472;
+    --panel-text-3: #93a0af;
+
+    /*
+     * 壁纸上那层压暗的强度。默认 0 = 一点不压，亮度滑到 100% 时就是原图，
+     * 往下调亮度才由 JS 一点一点补上来（白字得看得清）
+     */
+    --scrim-a: 0;
+    /* 图标照 mtab 的比例：图标 / 格子 ≈ 0.78，挤一点才不散 */
+    --icon: 72px;
+    --icon-radius: 20px;
+    /* 12 列 × 92 + 11 × 4 = 1148，加左右 24 内边距刚好铺满 */
+    --max: 1200px;
+}
+
+/* ---------- 深色 ---------- */
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        --text: #f2f5fa;
+        --text-2: rgba(242, 245, 250, .66);
+        --text-3: rgba(242, 245, 250, .42);
+        --glass: rgba(22, 26, 34, .56);
+        --glass-strong: rgba(30, 35, 45, .9);
+        --glass-border: rgba(255, 255, 255, .1);
+        --tile-border: rgba(255, 255, 255, .16);
+        --tile: #171b22;
+        --panel: #171b22;
+        --panel-line: rgba(255, 255, 255, .09);
+        --panel-text: #eef1f6;
+        --panel-text-2: #9aa4b2;
+        --panel-text-3: #6b7484;
+    }
+}
+
+:root[data-theme="dark"] {
+    --text: #f2f5fa;
+    --text-2: rgba(242, 245, 250, .66);
+    --text-3: rgba(242, 245, 250, .42);
+    --glass: rgba(22, 26, 34, .56);
+    --glass-strong: rgba(30, 35, 45, .9);
+    --glass-border: rgba(255, 255, 255, .1);
+    --tile-border: rgba(255, 255, 255, .16);
+    --tile: #171b22;
+    --panel: #171b22;
+    --panel-line: rgba(255, 255, 255, .09);
+    --panel-text: #eef1f6;
+    --panel-text-2: #9aa4b2;
+    --panel-text-3: #6b7484;
+}
+
+/* ---------- 壁纸模式：文字转白，压在照片上 ---------- */
+
+body.has-wallpaper {
+    --text: #ffffff;
+    --text-2: rgba(255, 255, 255, .8);
+    --text-3: rgba(255, 255, 255, .64);
+    --glass: rgba(255, 255, 255, .16);
+    --glass-strong: rgba(255, 255, 255, .28);
+    --glass-border: rgba(255, 255, 255, .34);
+}
+
+/*
+ * 浮层自带浅底，文字不能跟着壁纸模式变白（白底白字就没了）。
+ * 这里把它们拉回 mtab 那套菜单配色：
+ * 底 #fff / 主字 #1f2329 / 次字 #4b5563 / 弱字 #8a929c
+ */
+.app-menu,
+.engine-menu,
+.drawer,
+.sheet-box,
+.note-box,
+.card-modal-box {
+    --text: #1f2329;
+    --text-2: #4b5563;
+    --text-3: #8a929c;
+}
+
+:root[data-theme="dark"] .app-menu,
+:root[data-theme="dark"] .engine-menu,
+:root[data-theme="dark"] .drawer,
+:root[data-theme="dark"] .sheet-box,
+:root[data-theme="dark"] .note-box,
+:root[data-theme="dark"] .folder-modal-box,
+:root[data-theme="dark"] .card-modal-box,
+:root[data-theme="dark"] .toast {
+    --text: #e7ecf1;
+    --text-2: #a9b6c2;
+    --text-3: #8b98a5;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+    /* 导航页不显示滚动条（跟 mtab 一样）：照样能滚，只是不留一条灰边，
+       顺便让滚动条不再挤压布局宽度 */
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    overflow-x: hidden;
+}
+
+html::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: #eef1f7;
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", "Source Han Sans SC", sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    position: relative;
+    overflow-x: hidden;
+}
+
+/* ---------- 背景层 ---------- */
+
+.wallpaper {
+    position: fixed;
+    inset: 0;
+    z-index: -3;
+    background-color: #eef1f7;
+    background-image:
+        radial-gradient(1100px 620px at 6% -8%, #cfdcff 0%, rgba(207, 220, 255, 0) 62%),
+        radial-gradient(900px 540px at 94% -2%, #efe0ff 0%, rgba(239, 224, 255, 0) 58%),
+        radial-gradient(1000px 620px at 50% 108%, #e2f2fb 0%, rgba(226, 242, 251, 0) 60%),
+        linear-gradient(180deg, #f8f9fd 0%, #eceff8 100%);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .wallpaper {
+        background-color: #0a0c11;
+        background-image:
+            radial-gradient(1100px 620px at 8% -6%, #1b2a55 0%, rgba(27, 42, 85, 0) 62%),
+            radial-gradient(900px 520px at 92% 0%, #2a1f4a 0%, rgba(42, 31, 74, 0) 58%),
+            radial-gradient(1000px 620px at 50% 110%, #10283a 0%, rgba(16, 40, 58, 0) 60%),
+            linear-gradient(180deg, #0b0e14 0%, #05070a 100%);
+    }
+}
+
+:root[data-theme="dark"] .wallpaper {
+    background-color: #0a0c11;
+    background-image:
+        radial-gradient(1100px 620px at 8% -6%, #1b2a55 0%, rgba(27, 42, 85, 0) 62%),
+        radial-gradient(900px 520px at 92% 0%, #2a1f4a 0%, rgba(42, 31, 74, 0) 58%),
+        radial-gradient(1000px 620px at 50% 110%, #10283a 0%, rgba(16, 40, 58, 0) 60%),
+        linear-gradient(180deg, #0b0e14 0%, #05070a 100%);
+}
+
+/* 用户配了壁纸图：单独一层，压掉默认渐变 */
+/* 基础定位见下方 .wallpaper-photo（模糊交给 ::before） */
+
+/*
+ * 有照片壁纸时，底衬换深色。
+ *
+ * body.has-wallpaper 会把文字全转白（那是给照片用的），
+ * 但底衬原来还是浅色渐变 —— 图到齐之前那几百毫秒就是「白字压白底」，
+ * 看着像闪了一下白，然后才变暗。这里先把底衬压深，白字从第一帧就读得清。
+ */
+body.has-wallpaper .wallpaper {
+    background-color: #0b0e14;
+    background-image:
+        radial-gradient(1100px 620px at 8% -6%, #1b2a55 0%, rgba(27, 42, 85, 0) 62%),
+        radial-gradient(900px 520px at 92% 0%, #2a1f4a 0%, rgba(42, 31, 74, 0) 58%),
+        radial-gradient(1000px 620px at 50% 110%, #10283a 0%, rgba(16, 40, 58, 0) 60%),
+        linear-gradient(180deg, #0b0e14 0%, #05070a 100%);
+}
+
+/*
+ * 壁纸层（.wallpaper-photo）永远压在渐变上面，渐变留着不删。
+ *
+ * 之前是「图 preload 完就把渐变 display:none」，问题是同一帧壁纸才开始
+ * 从 opacity 0 淡入 0.3s —— 渐变已经硬切没了，下面露出 body 的浅灰，
+ * 于是「渐变 → 灰白 → 壁纸」闪一下，看起来就是首屏跳了一下。
+ * 现在渐变一直垫在底下，壁纸淡入就是两张背景交叉淡，中间不会露底。
+ */
+
+.scrim {
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    background: rgba(8, 10, 16, var(--scrim-a, 0));
+    pointer-events: none;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    cursor: pointer;
+}
+
+/* ---------- 右上角工具 ---------- */
+
+.toolbar {
+    position: fixed;
+    top: 18px;
+    right: 18px;
+    z-index: 20;
+    display: flex;
+    gap: 8px;
+}
+
+/* 照 mtab：只留一根线，不套方块底 */
+.tool {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    color: var(--text-2);
+    background: none;
+    border: 0;
+    transition: color .18s ease, opacity .18s ease;
+}
+
+.tool:hover {
+    color: var(--text);
+}
+
+/* ---------- 左上角：添加链接 ---------- */
+
+/* 同 .tool：一根线，不套方块 */
+.add-btn {
+    position: fixed;
+    top: 18px;
+    left: 18px;
+    z-index: 20;
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    color: var(--text-2);
+    background: none;
+    border: 0;
+    transition: color .18s ease, opacity .18s ease;
+}
+
+.add-btn:hover {
+    color: var(--text);
+}
+
+.add-btn.is-on {
+    color: var(--accent);
+}
+
+/* ---------- 右上角头像 ---------- */
+
+/* 头像保留圆形底：圆的比裸线条好看，也压得住不同底色 */
+.avatar {
+    position: relative;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    background: var(--glass-strong);
+    box-shadow: inset 0 0 0 1px var(--glass-border);
+    color: var(--text-2);
+    transition: color .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+
+.avatar:hover {
+    color: var(--text);
+    transform: translateY(-1px);
+    box-shadow: inset 0 0 0 1px var(--glass-border), 0 6px 16px rgba(18, 24, 38, .18);
+}
+
+.avatar img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.avatar b {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-2);
+}
+
+.avatar.has-img b {
+    display: none;
+}
+
+/* 未登录：一个占位小人，点了去登录 */
+.avatar svg {
+    display: block;
+}
+
+.avatar.is-guest {
+    color: var(--text-2);
+}
+
+/* 压壁纸的时候线条要有一点投影，不然压在亮部就飘了 */
+body.has-wallpaper .tool,
+body.has-wallpaper .add-btn {
+    filter: drop-shadow(0 1px 4px rgba(0, 0, 0, .42));
+}
+
+.avatar.is-guest:hover {
+    color: var(--text);
+}
+
+/* ---------- 添加链接抽屉 ---------- */
+
+.drawer-mask {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: rgba(10, 14, 20, .46);
+    /* 居中大弹窗靠虚化拉开层次，侧栏时代不需要这个 */
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+    opacity: 0;
+    transition: opacity .24s ease;
+}
+
+.drawer-mask.is-open {
+    opacity: 1;
+}
+
+/*
+ * 添加面板：从左侧侧栏改成居中的大弹窗（照 mtab 那个添加框）。
+ * 侧栏宽度只有 600，两列卡片一屏看不到几条；居中弹窗能放三列 + 更大的搜索框。
+ */
+.drawer {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    z-index: 41;
+    width: min(1060px, calc(100vw - 48px));
+    /* 固定高度：内容多一条少一条、翻页时弹窗不跟着抽动 */
+    height: min(760px, calc(100vh - 48px));
+    max-height: min(760px, calc(100vh - 48px));
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--panel);
+    border: 1px solid var(--panel-line);
+    border-radius: 18px;
+    /* 收起时不要阴影：缩放状态下阴影边缘会漏出来一圈灰 */
+    box-shadow: none;
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(.96);
+    transition: opacity .2s ease, transform .22s cubic-bezier(.22, .7, .3, 1),
+    box-shadow .22s ease;
+}
+
+.drawer.is-open {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+    box-shadow: 0 30px 80px rgba(10, 14, 20, .3), 0 2px 8px rgba(10, 14, 20, .12);
+}
+
+.drawer[hidden] {
+    display: none;
+}
+
+.drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    /* 原来 16/18/12，tab 几乎贴着头顶；上下各放松一档 */
+    padding: 22px 20px 14px;
+}
+
+.drawer-manage {
+    font-size: 12.5px;
+    color: var(--panel-text-3);
+}
+
+.drawer-manage:hover {
+    color: var(--accent);
+}
+
+/* 窗口按钮：Windows 风，跟小组件弹层同款（34x30 / 圆角 6 / 关闭 hover 变红） */
+.drawer-dots {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.drawer-dot {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 30px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: #4b4b4b;
+    cursor: pointer;
+    transition: background-color .15s ease, color .15s ease;
+}
+
+.drawer-dot > svg {
+    display: block;
+    width: 16px;
+    height: 16px;
+}
+
+.drawer-dot:hover {
+    background: rgba(0, 0, 0, .07);
+}
+
+.drawer-dot:active {
+    transform: scale(.94);
+}
+
+.drawer-dot:focus-visible {
+    outline: 2px solid #e81123;
+    outline-offset: 2px;
+}
+
+.drawer-dot.is-close:hover {
+    background: #e81123;
+    color: #ffffff;
+}
+
+.drawer-dot.is-spin > svg {
+    animation: drawer-dot-spin .6s ease;
+}
+
+@keyframes drawer-dot-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.drawer-new {
+    margin: 0 20px 10px;
+    padding: 12px;
+    border-radius: 10px;
+    background: rgba(128, 128, 128, .07);
+}
+
+.drawer-new-row {
+    display: flex;
+    gap: 8px;
+}
+
+.drawer-new-row input {
+    flex: 1;
+    min-width: 0;
+    height: 34px;
+    padding: 0 10px;
+    border: 1px solid var(--panel-line);
+    border-radius: 8px;
+    background: var(--panel);
+    font: inherit;
+    font-size: 12.5px;
+    color: var(--panel-text);
+    outline: none;
+}
+
+.drawer-new-row input:focus {
+    border-color: var(--accent);
+}
+
+.drawer-new-btn {
+    flex: none;
+    height: 34px;
+    padding: 0 14px;
+    border-radius: 8px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 12.5px;
+    cursor: pointer;
+}
+
+.drawer-new-btn[disabled] {
+    opacity: .6;
+    cursor: default;
+}
+
+.drawer-new-tip {
+    margin: 8px 0 0;
+    font-size: 11.5px;
+    color: var(--panel-text-3);
+}
+
+.drawer-search {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: min(470px, calc(100% - 40px));
+    height: 44px;
+    /* 居中：跟参考的添加框一致，搜索是这一屏的主操作 */
+    margin: 6px auto 20px;
+    padding: 0 16px;
+    border-radius: 999px;
+    background: rgba(128, 128, 128, .1);
+    color: var(--panel-text-3);
+}
+
+.drawer-search input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: none;
+    font: inherit;
+    font-size: 13.5px;
+    color: var(--panel-text);
+}
+
+.drawer-search input::placeholder {
+    color: var(--panel-text-3);
+}
+
+.drawer-cats {
+    display: flex;
+    /* 数值照 mtab 的 tabSelect3：gap 20、字号 14、padding 5 10 */
+    gap: 20px;
+    /* safe：放不下时退回左对齐，居中 + 溢出会把最左边那个裁掉 */
+    justify-content: safe center;
+    padding: 0 18px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.drawer-cats::-webkit-scrollbar {
+    display: none;
+}
+
+.drawer-cats.is-dragging {
+    cursor: grabbing;
+    scroll-behavior: auto;
+}
+
+.drawer-cats.is-dragging button {
+    pointer-events: none;
+}
+
+.drawer-cats button {
+    position: relative;
+    flex: none;
+    display: flex;
+    justify-content: center;
+    padding: 5px 10px 13px;
+    border-radius: 0;
+    background: none;
+    font-size: 14px;
+    line-height: 20px;
+    /* 未选中项原来用 --panel-text-2，一屏看过去发灰，提一档 */
+    color: var(--panel-text);
+    opacity: .72;
+    transition: color .16s ease, opacity .16s ease;
+}
+
+.drawer-cats button:hover {
+    opacity: 1;
+}
+
+/* 选中：文字变主色 + 底部 2px 横线，跟 mtab 一样不加粗 */
+.drawer-cats button.is-active {
+    color: var(--accent);
+    background: none;
+    opacity: 1;
+}
+
+.drawer-cats button.is-active::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: 4px;
+    left: 0;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--accent);
+}
+
+/*
+ * 三个 tab 的内容区都靠 flex 撑满。
+ * min-height: 0 不能省：flex 子项的默认 min-height 是 auto，
+ * 列表内容一多就把抽屉撑破，overflow 也就不生效 —— 表现为「列表滚不动、翻不了页」。
+ */
+.drawer-pane {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.drawer-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    /* 内层滚动条也藏掉，跟整页一致；翻页交给下面的分页条 */
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    padding: 0 18px 22px;
+    display: grid;
+    /* mtab: minmax(300px, 1fr) + gap 10，1060 的弹窗正好三列 */
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 10px;
+    align-content: start;
+}
+
+/* 分页条：固定在列表下面，不跟着滚 */
+.drawer-pager {
+    flex: none;
+    display: grid;
+    /* 三段：左后台入口 / 中总数 / 右留白 */
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 18px 11px;
+    border-top: 1px solid var(--panel-line);
+}
+
+.drawer-pager .pager-info {
+    justify-self: center;
+}
+
+.pager-side {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.pager-side.is-left {
+    justify-self: start;
+}
+
+.pager-side.is-right {
+    justify-self: end;
+}
+
+.pager-main {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.drawer-pager[hidden] {
+    display: none;
+}
+
+.pager-btn {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    border: 1px solid var(--panel-line);
+    background: transparent;
+    color: var(--panel-text-2);
+    cursor: pointer;
+    transition: background .16s ease, color .16s ease;
+}
+
+.pager-btn:hover:not(:disabled) {
+    background: rgba(15, 20, 25, .05);
+    color: var(--panel-text);
+}
+
+.pager-btn:disabled {
+    opacity: .34;
+    cursor: default;
+}
+
+.pager-info {
+    font-size: 12.5px;
+    color: var(--panel-text-3);
+    font-variant-numeric: tabular-nums;
+    user-select: none;
+}
+
+.drawer-list::-webkit-scrollbar {
+    display: none;
+    width: 0;
+}
+
+.drawer-tip {
+    grid-column: 1 / -1;
+    padding: 26px 0;
+    text-align: center;
+    font-size: 13px;
+    color: var(--panel-text-3);
+}
+
+/*
+ * 卡片照 mtab 的 .linklist>div：高 100、圆角 8、背景 rgba(225,225,227,.3)、padding 10，
+ * 图标 50 圆角 11。上半是「图标 + 标题/说明」，下半是动作行。
+ */
+.li-card {
+    display: grid;
+    grid-template-columns: 50px minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+        "ico body"
+        "acts acts";
+    align-items: start;
+    gap: 8px 10px;
+    height: 100px;
+    padding: 10px;
+    border-radius: 8px;
+    background: rgba(225, 225, 227, .3);
+    transition: background .16s ease;
+}
+
+.li-card:hover {
+    background: rgba(225, 225, 227, .55);
+}
+
+:root[data-theme="dark"] .li-card {
+    background: rgba(255, 255, 255, .06);
+}
+
+:root[data-theme="dark"] .li-card:hover {
+    background: rgba(255, 255, 255, .1);
+}
+
+.li-body {
+    grid-area: body;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.li-ico {
+    grid-area: ico;
+    position: relative;
+    width: 50px;
+    height: 50px;
+    flex: none;
+    border-radius: 11px;
+    display: grid;
+    place-items: center;
+    background: var(--tile);
+}
+
+/*
+ * 已添加的勾原来挂在图标右下角，跟卡片底部的「已添加」重复，
+ * 而且勾压到图标圆角上显脏 —— mtab 只在底部标一次，这里照它。
+ */
+
+.li-ico img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    /* 容器不裁切（要给绿勾留位置），这里自己收一下圆角 */
+    border-radius: 11px;
+}
+
+.li-ico.is-icon img {
+    /* 组件图标是 216 的圆角图，铺满整个 50 的格子 */
+    border-radius: 11px;
+}
+
+.li-ico b {
+    display: none;
+    font-size: 14px;
+    font-weight: 600;
+    color: hsl(var(--hue) 56% 42%);
+}
+
+.li-ico.is-fallback {
+    background: hsl(var(--hue) 68% 94%);
+}
+
+.li-ico.is-fallback b {
+    display: block;
+}
+
+.li-name {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--panel-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.li-acts {
+    grid-area: acts;
+    align-self: end;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.li-act {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--accent);
+    white-space: nowrap;
+}
+
+.li-act svg {
+    width: 13px;
+    height: 13px;
+    flex: none;
+}
+
+button.li-act {
+    cursor: pointer;
+}
+
+/* mtab 那排「添加」是浅灰胶囊；组件卡和站库卡共用一个样式 */
+button.li-act {
+    height: 26px;
+    padding: 0 12px;
+    border-radius: 999px;
+    background: rgba(238, 238, 238, .46);
+    color: var(--panel-text-2);
+    font-size: 12px;
+}
+
+button.li-act:hover {
+    background: rgba(238, 238, 238, .8);
+    color: var(--panel-text);
+    filter: none;
+}
+
+:root[data-theme="dark"] button.li-act {
+    background: rgba(255, 255, 255, .1);
+}
+
+:root[data-theme="dark"] button.li-act:hover {
+    background: rgba(255, 255, 255, .16);
+}
+
+button.li-act:hover,
+a.li-act:hover {
+    filter: brightness(1.08);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.li-act[disabled] {
+    opacity: .5;
+    cursor: default;
+}
+
+.li-act.is-done {
+    /* 「已添加」推最左，右边那组按钮自然靠右（mtab 就是这个排法） */
+    margin-right: auto;
+    color: var(--panel-text-2);
+    font-size: 12px;
+    cursor: default;
+}
+
+.li-act.is-done:hover {
+    text-decoration: none;
+    filter: none;
+}
+
+.li-desc {
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--panel-text-3);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+
+body.drawer-open {
+    overflow: hidden;
+}
+
+/* ---------- 页面骨架 ---------- */
+
+.page {
+    flex: 1;
+    width: 100%;
+    max-width: var(--max);
+    margin: 0 auto;
+    /*
+     * 底部那 68px 是给页脚签名的：页脚现在是整个视口贴底，
+     * 不占版面，图标滚到底的时候得留出位，不然最后一行会被压在字下面。
+     */
+    padding: 0 24px 68px;
+}
+
+/*
+ * 页脚只有一句签名（主题的「名片签名」，没填就用站点描述）。
+ *
+ * 一直是贴视口底的：以前正常模式靠 flex 撑到底（padding 22/28），
+ * 纯净模式换成 position:fixed（padding 16/20），两边差 8px ——
+ * 一按纯净模式那颗叶子，底下这句字就上下跳一下。现在统一成固定定位 + 同一套 padding，
+ * 两种模式、滚不滚动都待在同一行。
+ * pointer-events: none 是为了不挡住底下最后一排图标的点击。
+ */
+.foot {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 2;
+    display: flex;
+    align-items: baseline;
+    /* 版本号钉左边、签名推右边：两头分开，中间空着 */
+    justify-content: space-between;
+    /* 签名 + 版本排一行，窄屏才折行 */
+    flex-wrap: wrap;
+    gap: 0 16px;
+    padding: 18px 24px 28px;
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--text-3);
+    text-align: center;
+    pointer-events: none;
+    transition: color .2s ease, text-shadow .2s ease;
+}
+
+/* 压着壁纸的时候要亮一档加阴影，不然在亮部就看不清了 */
+body.has-wallpaper .foot {
+    color: rgba(255, 255, 255, .9);
+    /* 贴字的细影就够，大模糊会糊成一团 */
+    text-shadow: 0 1px 2px rgba(0, 0, 0, .3);
+}
+
+.hero {
+    /* 下面那 56px 是搜索框到第一行图标的距离 */
+    padding: 84px 0 56px;
+    text-align: center;
+}
+
+.clock {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+}
+
+.clock-time {
+    font-size: clamp(44px, 6.2vw, 64px);
+    font-weight: 500;
+    line-height: 1.06;
+    letter-spacing: -.015em;
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 2px 12px rgba(12, 18, 32, .08);
+}
+
+.clock-date {
+    font-size: 13px;
+    color: var(--text-2);
+    letter-spacing: .08em;
+}
+
+body.has-wallpaper .clock-time {
+    text-shadow: 0 1px 3px rgba(0, 0, 0, .2);
+}
+
+/* ---------- 搜索（照主题 .el9-search 的一套） ---------- */
+
+.search-wrap {
+    position: relative;
+    width: min(540px, 100%);
+    margin: 22px auto 0;
+}
+
+/*
+ * 跟主题搜索框一致：胶囊形、浅色软底、无边框无投影，
+ * 聚焦时才变成「白底 + 主题色描边 + 主题色图标」。
+ */
+.search {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    height: 46px;
+    margin: 0;
+    padding: 0 8px 0 12px;
+    border: 1px solid rgba(15, 20, 25, .12);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .62);
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    color: var(--text-2);
+    transition: background var(--mn-dur) var(--mn-ease),
+        border-color var(--mn-dur) var(--mn-ease),
+        box-shadow var(--mn-dur) var(--mn-ease),
+        color var(--mn-dur) var(--mn-ease);
+}
+
+.search:focus-within {
+    background: #fff;
+    border-color: var(--accent);
+    color: var(--accent);
+    box-shadow: 0 0 0 3.5px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+.search input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border: 0;
+    outline: 0;
+    background: none;
+    color: var(--text);
+    font: inherit;
+    font-size: 15px;
+}
+
+/*
+ * 占位符别用 --text-3（42% 太淡）：浅底上直接糊成一片。
+ *
+ * 壁纸模式下更糟 —— 文字变量会转成白色，而搜索框底下是白色玻璃，
+ * 白字白底，提示语几乎看不见。所以壁纸模式单独把搜索框改成深色玻璃，
+ * 白字压在上面才清楚（mtab 的搜索框也是深色那条）。
+ */
+.search input::placeholder {
+    color: var(--text-2);
+    opacity: 1;
+}
+
+/*
+ * 壁纸模式：胶囊保持浅底（跟主题原本的「浅色软底」一致），但字必须压回深色。
+ * 以前是浅色底 + 壁纸模式的白色文字 —— 白字压白底，提示语基本看不见。
+ */
+body.has-wallpaper .search {
+    background: rgba(255, 255, 255, .8);
+    border-color: rgba(255, 255, 255, .55);
+    color: rgba(22, 26, 32, .86);
+}
+
+body.has-wallpaper .search:focus-within {
+    background: #fff;
+    border-color: var(--accent);
+    color: var(--accent);
+    box-shadow: 0 0 0 3.5px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+body.has-wallpaper .search input {
+    color: #161a20;
+}
+
+body.has-wallpaper .search input::placeholder {
+    color: rgba(22, 26, 32, .52);
+}
+
+body.has-wallpaper .search-clear {
+    color: rgba(22, 26, 32, .55);
+}
+
+.search input::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+}
+
+/* 提交按钮：默认只是个图标，聚焦 / 悬停才染主题色，不再是蓝色实心圆 */
+.search-go {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    transition: background var(--mn-dur) var(--mn-ease), color var(--mn-dur) var(--mn-ease),
+        transform var(--mn-dur) var(--mn-ease);
+}
+
+.search-go:hover {
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+    color: var(--accent);
+}
+
+.search-go:active {
+    transform: scale(.94);
+}
+
+/* ---------- 搜索引擎切换 ---------- */
+
+.engine {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 32px;
+    padding: 0 2px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    transition: opacity var(--mn-dur) var(--mn-ease);
+}
+
+.engine:hover {
+    opacity: .72;
+}
+
+/* 搜索引擎图标：抓得到 favicon 就用图片，抓不到显示首字 */
+.engine-ico {
+    display: none;
+    width: 19px;
+    height: 19px;
+    border-radius: 5px;
+    object-fit: contain;
+}
+.engine.has-ico .engine-ico {
+    display: block;
+}
+.engine.has-ico .engine-fallback {
+    display: none;
+}
+.engine-fallback {
+    display: grid;
+    place-items: center;
+    width: 19px;
+    height: 19px;
+    border-radius: 5px;
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+    font-size: 11.5px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--accent);
+}
+.engine-caret {
+    flex: none;
+    opacity: .5;
+}
+
+/* 清空按钮：有内容才出现 */
+.search-clear {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text-3);
+    cursor: pointer;
+    transition: background var(--mn-dur) var(--mn-ease), color var(--mn-dur) var(--mn-ease);
+}
+.search-clear[hidden] {
+    display: none;
+}
+.search-clear:hover {
+    background: color-mix(in srgb, var(--text) 8%, transparent);
+    color: var(--text);
+}
+
+.engine-menu {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    z-index: 30;
+    /* 132 装不下 DuckDuckGo，名字会被截成 DuckDuckCo… */
+    min-width: 168px;
+    padding: 6px;
+    border-radius: 12px;
+    background: var(--glass-strong);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: 0 14px 34px rgba(18, 24, 38, .16);
+}
+
+.engine-menu button {
+    /* 一行「图标 + 名字」，图标跟着插件走，不再等外网 favicon */
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 7px 10px;
+    border-radius: 8px;
+    font-size: 13px;
+    text-align: left;
+    white-space: nowrap;
+    color: var(--text-2);
+}
+
+.engine-menu-ico {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    object-fit: contain;
+}
+
+.engine-menu button:hover {
+    color: var(--text);
+    background: color-mix(in srgb, var(--text) 8%, transparent);
+}
+
+.engine-menu button.is-active {
+    color: var(--accent);
+    font-weight: 600;
+}
+
+/*
+ * 壁纸模式下 --glass-strong 只有 28% 白，菜单透得太厉害、字发虚。
+ * 弹出层单独给一档更实的白底。
+ */
+body.has-wallpaper .engine-menu {
+    background: rgba(255, 255, 255, .88);
+    border-color: rgba(255, 255, 255, .62);
+    box-shadow: 0 16px 38px rgba(12, 16, 24, .22);
+}
+
+/* ---------- 通用确认框 ---------- */
+
+/*
+ * 替代 window.confirm()：原生那个在 Chrome 里是贴页面顶部的横条，
+ * 跟弹窗不搭、也不居中。这里自己画一个，屏幕正中、白卡、确定在左取消在右。
+ */
+.cf-sheet {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-top, 90);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+
+.cf-sheet[hidden] {
+    display: none;
+}
+
+.cf-mask {
+    position: absolute;
+    inset: 0;
+    background: rgba(8, 12, 22, .44);
+    animation: cfFade .16s ease;
+}
+
+.cf-card {
+    position: relative;
+    width: min(392px, 100%);
+    padding: 22px 24px 20px;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 24px 70px rgba(8, 12, 22, .34);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    animation: cfPop .18s cubic-bezier(.2, .8, .3, 1);
+}
+
+.cf-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: #1a1a1a;
+}
+
+.cf-text {
+    margin: 10px 0 0;
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: #4b5563;
+    word-break: break-word;
+}
+
+.cf-acts {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.cf-ok,
+.cf-no {
+    flex: 1;
+    height: 40px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background .14s ease, border-color .14s ease, color .14s ease;
+}
+
+.cf-ok {
+    border: 1px solid #3b82f6;
+    background: #3b82f6;
+    color: #fff;
+    font-weight: 600;
+}
+
+.cf-ok:hover {
+    background: #2f74e0;
+    border-color: #2f74e0;
+}
+
+.cf-no {
+    border: 1px solid #e2e6ec;
+    background: #fff;
+    color: #4b5563;
+}
+
+.cf-no:hover {
+    background: #f6f7f9;
+    border-color: #cfd5df;
+}
+
+@keyframes cfFade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes cfPop {
+    from { opacity: 0; transform: translateY(8px) scale(.98); }
+    to { opacity: 1; transform: none; }
+}
+
+/* ---------- 图标网格 ---------- */
+
+/*
+ * 图标网格：正常文档流（CSS Grid）。
+ *
+ * 以前是「每个格子都 position:absolute，JS 算出 left/top 再摆」，好处是 2×2 卡片
+ * 跨格随便塞，坏处是位置得自己算 —— 拖动时被挤开的图标要自己算新坐标，手感永远
+ * 不如库里的插值动画。改成 Grid 之后位置交给 CSS，拖拽交给 Sortable（mtab 同款）。
+ *
+ * 12 列上限 = 12 × 92 + 11 × 4 = 1148px，跟以前的 MAX_COLS 一致。
+ */
+.apps {
+    position: relative;
+    display: grid;
+    /*
+     * 格子宽 = 图标宽，间距交给 gap —— 这是 mtab 的做法（它 --iconWidth:70px，
+     * grid 列就是 70，列距 24）。以前我们格子 92、图标 72 居中、列距 4，
+     * 视觉间距虽然也是 24，但 2x2 卡片撑满两列后两侧只剩 4px，
+     * 跟图标之间的 24 对不上，看着就是「两边距离不一样」。
+     */
+    grid-template-columns: repeat(auto-fill, var(--icon));
+    grid-auto-flow: row dense;
+    justify-content: center;
+    align-content: start;
+    /*
+     * 行高必须定死：行高是 auto 时，2×2 卡片会按自己内容的高度去撑，
+     * 结果它比「两个正常格子」矮一截，跟旁边怎么都对不齐。
+     *
+     * 96 = 图标 72 + 名字间距 6 + 名字 18（mtab 实测：图标 67 + margin-top 6 + 行高 18 = 91，
+     * 网格行高 92），
+     * 跟 .app / .folder 的实际内容高严格一致（差 1px 卡片就会跟格子错位）。
+     *
+     * 为什么不是以前的 101：mtab 一行只有 92（图标 72 + 名字 20），
+     * 我们名字那一坨占了 29，两行就多出 18px —— 2x2 卡片被撑到 187 高、
+     * 宽只有 168（要跟图标对齐就不能再宽），于是「对齐了就不方」。
+     * 名字 12px / 行高 18 是 mtab 官方演示站的实测值（.iconName 12px/18px + margin-top 6px）。
+     */
+    --cell-h: calc(var(--icon) + 24px);
+    /* 行距照 mtab 的 gap-y-3（12px） */
+    --row-gap: 12px;
+    /*
+     * 固定行高，不用 minmax(..., auto)：auto 碰到跨两行的 2x2 卡片会把它分摊成
+     * 92 + 97 这种不均匀的行，第三行图标就会比别行低 2~3px。
+     */
+    grid-auto-rows: var(--cell-h);
+    /* 列距 30：mtab 官方演示站量出来 columnGap 就是 30（手机端也是 30） */
+    gap: var(--row-gap) 30px;
+    max-width: 1148px;
+    margin: 0 auto;
+    padding-bottom: 26px;
+}
+
+.app-cell {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    touch-action: manipulation;
+}
+
+/* 2×2 卡片（日历那种）：占两列两行，跟以前 layout() 算出来的尺寸一致 */
+.app-cell[data-span="2"] {
+    grid-column: span 2;
+    grid-row: span 2;
+    /*
+     * 高度算死成「两行 + 一个行间距」，不用 height:100%。
+     *
+     * 100% 在行高 auto 的网格里解析不出来，会退回内容高度 —— 而卡片内容一旦
+     * 高过两行，就把行本身撑大（实测第 3 行被撑到 168px，卡片变成 291px）。
+     * 算死之后卡片再高也只会在内部溢出，不影响行高。
+     */
+    width: 100%;
+    height: calc(2 * var(--cell-h) + var(--row-gap));
+    /*
+     * 左右 10px、上下 2px —— 这组数不是随便写的：
+     *
+     *  · 左右：图标是 72 放在 92 的格子里，两边各留 10，图标之间才有 24 的视觉间距。
+     *    卡片撑满两列就只有 4px，贴在旁边像挤在一起，所以左右也要各让 10。
+     *  · 上下：1×1 的 .app 自己只有 2px 内边距（padding: 2px 0），卡片要是也留 10，
+     *    顶边就比图标低 8px、底边又比第二行图标高一截，看着就是不齐。
+     */
+    /*
+     * 左右各让 10px，卡片边缘正好压在上下两行图标的外沿上。
+     *
+     * 我们的格子是 92 宽、图标 72 居中，图标离格子边各有 10；
+     * mtab 是格子 72、图标撑满，格子之间留 24 —— 两边算下来图标外沿到外沿都是 168。
+     * 卡片要是撑满 188，就比图标多伸出 10，跟上下两列对不齐（看着「两边的距离不一样」）。
+     */
+    /*
+     * 不再左右内缩：格子现在等于图标宽，卡片撑满两列就是 72*2 + 24 = 168，
+     * 左右两侧各留 24 —— 跟图标之间的 24 一模一样（mtab 也是这么算的）。
+     */
+    padding: 0;
+    /* 跟 .app 的 6px 一致，名字才落在和第二行图标同一水平线上 */
+    gap: 6px;
+}
+
+.app {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    /*
+     * 6px 间距、不要上下 padding —— 跟 mtab 的 .itemBox + .iconName(margin-top:6px) 一样，
+     * 一行正好 72 + 6 + 14 = 92。这里多 1px，2x2 卡片就高 2px、跟格子错位。
+     */
+    gap: 6px;
+    padding: 0;
+    width: 100%;
+    border-radius: 14px;
+    transition: transform .18s cubic-bezier(.2, .7, .3, 1);
+}
+
+.app:hover {
+    transform: translateY(-3px);
+}
+
+
+/* 右键菜单 */
+
+/* 右键菜单：配色照 mtab（白底深字、浅灰 hover），保留一层轻毛玻璃 */
+/*
+ * 右键菜单（标签 / 文件夹 / 空白区 / 小组件共用一套外观）
+ *
+ * 数值照着 mtab 的 .mouseMenu 抄：宽 150、内边距 5、圆角 10、
+ * 半透明白 + 20px 模糊、行高 35、字号 13、图标 18、hover #ffffff5e。
+ */
+.app-menu,
+.card-menu {
+    position: fixed;
+    z-index: var(--z-menu, 60);
+    width: 150px;
+    padding: 5px;
+    border: 0;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, .5);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    box-shadow: 0 10px 28px rgba(15, 20, 25, .16), 0 1px 2px rgba(15, 20, 25, .06);
+    color: #1f2329;
+    transform-origin: left top;
+    animation: el9-menu-in .18s cubic-bezier(.2, .7, .3, 1) forwards;
+}
+
+/* mtab 是 scale3d(0,0,1) 展开，0.2s */
+@keyframes el9-menu-in {
+    from {
+        transform: scale3d(.06, .06, 1);
+        opacity: 0;
+    }
+
+    to {
+        transform: scale3d(1, 1, 1);
+        opacity: 1;
+    }
+}
+
+.app-menu button,
+.app-menu a,
+.card-menu .mouseItem {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    width: 100%;
+    min-height: 35px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    font: inherit;
+    font-size: 13px;
+    line-height: 1.3;
+    text-align: left;
+    color: inherit;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color .2s;
+}
+
+.app-menu button svg,
+.app-menu a svg,
+.card-menu .mouseItem svg {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    opacity: .72;
+}
+
+.app-menu button:hover,
+.app-menu a:hover,
+.card-menu .mouseItem.mhover:hover {
+    background: rgba(255, 255, 255, .37);
+}
+
+/* 只有标题的行（比如小组件菜单里的「布局」）不响应 hover */
+.card-menu .mouseItem.is-static {
+    cursor: default;
+    opacity: .9;
+}
+
+.card-menu .mouseItem.is-static:hover {
+    background: transparent;
+}
+
+/*
+ * 布局选择：mtab 的 .layoutSet —— 10px 内边距、5px 间距、胶囊 20px。
+ * 我们只有 1x1 / 2x2 两种，平分两列。
+ */
+.card-menu .layoutSet {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+    margin-bottom: 10px;
+    padding: 0 10px;
+}
+
+.card-menu .layoutSet > div {
+    width: 100%;
+    padding: 0 5px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, .64);
+    font-size: 12px;
+    line-height: 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: background-color .2s;
+}
+
+.card-menu .layoutSet > div:hover {
+    background: #fff;
+}
+
+.card-menu .layoutSet > div.is-on {
+    background: #fff;
+    font-weight: 600;
+}
+
+/* 右侧的快捷小图标（换一张） */
+.app-menu .menu-shortcut {
+    margin-left: auto;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    opacity: .5;
+    transition: background-color .2s, opacity .2s;
+}
+
+.app-menu .menu-shortcut:hover {
+    background: rgba(255, 255, 255, .5);
+    opacity: .9;
+}
+
+/* 移除 / 删除：mtab 里就是普通一项（不上红），保持同一套配色 */
+.app-menu .is-danger,
+.app-menu .is-danger svg {
+    color: inherit;
+    opacity: 1;
+}
+
+.app-menu .is-danger svg {
+    opacity: .72;
+}
+
+.app-menu .is-danger:hover {
+    background: rgba(255, 255, 255, .37);
+}
+
+/* 拖拽排序 */
+
+body.is-sorting .app-cell {
+    cursor: grab;
+}
+
+body.is-sorting .app-cell .app {
+    pointer-events: none;
+}
+
+/* 占位块：原位置留一个淡影，让「从哪来、要去哪」看得出来 */
+.app-cell--ghost {
+    opacity: .28;
+    background: var(--tile, rgba(15, 20, 25, .06));
+    border-radius: 14px;
+}
+
+/* 跟着手走的那一块（forceFallback 生成的 clone） */
+.app-cell--fallback {
+    z-index: var(--z-drag, 9999) !important;
+    cursor: grabbing;
+    transform: scale(1.08);
+    filter: drop-shadow(0 18px 34px rgba(10, 14, 22, .28));
+    pointer-events: none;
+}
+
+.app-cell--fallback .app-name {
+    opacity: .9;
+}
+
+body[data-can-edit="1"] .app-cell {
+    cursor: grab;
+}
+
+body[data-can-edit="1"] .app-cell .app {
+    cursor: grab;
+}
+
+
+
+body.is-sorting .app-cell.is-over {
+    transform: translateX(2px);
+}
+
+/* 轻提示 */
+
+.toast {
+    position: fixed;
+    left: 50%;
+    bottom: 42px;
+    transform: translateX(-50%) translateY(8px);
+    z-index: var(--z-toast, 80);
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    color: #fff;
+    background: rgba(20, 24, 32, .86);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    opacity: 0;
+    transition: opacity .2s ease, transform .2s ease;
+}
+
+.toast.is-show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+/*
+ * 「不允许操作」那类提示（比如访客点备忘录）：浅橙底 + ⚠，跟普通黑胶囊区分开。
+ * 只由 toast(text, 'warn') 挂上，别的提示不受影响。
+ */
+.toast.is-warn {
+    color: #a15c00;
+    background: #fff7e6;
+    border: 1px solid #ffd591;
+    box-shadow: 0 8px 24px rgba(120, 72, 0, .18);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+
+.toast.is-warn::before {
+    content: "\26A0";
+    margin-right: 6px;
+    color: #fa8c16;
+}
+
+.app-icon {
+    position: relative;
+    width: var(--icon);
+    height: var(--icon);
+    border-radius: var(--icon-radius);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    /*
+     * 底色不再给一块实白。
+     *
+     * 以前是 background: var(--tile)（纯白），两种情况下都会显得像「白边」：
+     *   · 首屏图标还没下完 —— 一整块白方块排在网格里，刷新一次全命中缓存才好了；
+     *   · 图标本身四角透明（很多 favicon 导出时带透明边），白底就从边角漏一圈出来。
+     * 改成透明，图片没到就是空位，图片到了直接盖满；真加载失败再由 .is-fallback 兜底。
+     */
+    background: transparent;
+    transition: box-shadow .18s ease;
+}
+
+/*
+ * 立体感只在「图已经到了」之后才画（img 的 onload 给父级挂 is-loaded）。
+ * 没挂之前一律什么都不画 —— 阴影和高光叠在透明底上会显出一层灰玻璃方块，
+ * 还是会被看成「白边」，只是换了颜色。
+ */
+.app-icon.is-loaded,
+.app-icon.is-fallback {
+    /* 苹果那种一点点立体：顶部高光、底部暗边、外面一层落影 */
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, .5),
+        inset 0 -1px 1px rgba(15, 23, 42, .1),
+        0 6px 14px rgba(15, 23, 42, .16),
+        0 1px 3px rgba(15, 23, 42, .12);
+}
+
+/* 玻璃反光：只压在最上面那一小截，淡到不碍事 */
+.app-icon.is-loaded::after,
+.app-icon.is-fallback::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(180deg, rgba(255, 255, 255, .26), rgba(255, 255, 255, 0) 46%);
+}
+
+/* 鼠标落上来，落差和影子一起变深，像被抬起一点 */
+.app:hover .app-icon {
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, .55),
+        inset 0 -1px 1px rgba(15, 23, 42, .1),
+        0 12px 22px rgba(15, 23, 42, .22),
+        0 2px 6px rgba(15, 23, 42, .14);
+}
+
+.app-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.app-icon b {
+    display: none;
+    font-size: 21px;
+    font-weight: 600;
+    color: hsl(var(--hue) 56% 40%);
+}
+
+.app-icon.is-fallback {
+    background: hsl(var(--hue) 68% 94%);
+    box-shadow: inset 0 0 0 1px hsl(var(--hue) 52% 86%);
+}
+
+.app-icon.is-fallback b {
+    display: block;
+}
+
+.app-name {
+    width: 100%;
+    /* mtab 官方站实测：.iconName 是 12px / line-height 18px / margin-top 6px */
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--text);
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+body.has-wallpaper .app-name {
+    text-shadow: 0 1px 2px rgba(0, 0, 0, .32);
+}
+
+/* 深色下把首字母色块压暗，别在一片深色里发光 */
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .app-icon.is-fallback {
+        background: hsl(var(--hue) 34% 24%);
+        border-color: hsl(var(--hue) 30% 34%);
+    }
+
+    :root:not([data-theme="light"]) .app-icon.is-fallback b {
+        color: hsl(var(--hue) 70% 78%);
+    }
+}
+
+:root[data-theme="dark"] .app-icon.is-fallback {
+    background: hsl(var(--hue) 34% 24%);
+    border-color: hsl(var(--hue) 30% 34%);
+}
+
+:root[data-theme="dark"] .app-icon.is-fallback b {
+    color: hsl(var(--hue) 70% 78%);
+}
+
+/* 筛选时用 hidden 属性隐藏（必须显式声明，否则 display:flex 会盖掉 UA 样式） */
+
+.app[hidden],
+.group[hidden] {
+    display: none !important;
+}
+
+/* ---------- 状态 ---------- */
+
+.no-result,
+.empty {
+    padding: 64px 0;
+    text-align: center;
+    color: var(--text-3);
+    font-size: 14px;
+}
+
+.empty-link {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 0;
+    border: 0;
+    border-bottom: 1px solid currentColor;
+    background: none;
+    font: inherit;
+    font-size: 13.5px;
+    color: var(--accent);
+    cursor: pointer;
+}
+
+/* ---------- 响应式 ---------- */
+
+@media (max-width: 640px) {
+    :root {
+        --icon: 62px;
+        --icon-radius: 18px;
+    }
+
+    .page {
+        padding: 0 16px 68px;
+    }
+
+    .toolbar {
+        top: 12px;
+        right: 12px;
+    }
+
+    .add-btn {
+        top: 12px;
+        left: 12px;
+    }
+
+    .drawer-list {
+        grid-template-columns: 1fr;
+        padding: 0 14px 22px;
+    }
+
+    .drawer-pager {
+        padding: 10px 14px max(12px, env(safe-area-inset-bottom));
+    }
+
+    .drawer-head,
+    .drawer-search,
+    .drawer-cats {
+        padding-left: 14px;
+        padding-right: 14px;
+    }
+
+    .drawer-search {
+        margin-left: 14px;
+        margin-right: 14px;
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+    /* 手机上整体比桌面松一档：跟 mtab 手机端一个比例 */
+    .hero {
+        padding: 92px 0 34px;
+    }
+
+    .clock-time {
+        font-size: clamp(46px, 12vw, 58px);
+    }
+
+    .clock {
+        gap: 7px;
+    }
+
+    .clock-date {
+        font-size: 12.5px;
+    }
+
+    .search {
+        height: 50px;
+        margin-top: 20px;
+    }
+
+
+
+
+    /*
+     * 手机端固定 4 列（跟 mtab 手机端一样），宽度均分。
+     * 用 minmax(0,1fr) 而不是 1fr：格子里的长名字会把轨道撑宽、顶出屏幕。
+     */
+    .apps {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        --row-gap: 20px;
+        /* 列距 30：mtab 官方演示站量出来 columnGap 就是 30（手机端也是 30） */
+    gap: var(--row-gap) 30px;
+        max-width: none;
+    }
+
+    .app-icon b {
+        font-size: 18px;
+    }
+
+    .app-name {
+        font-size: 12px;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+    }
+}
+
+/* ---------- 文件夹 ---------- */
+
+.app-folder .folder {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    /* 跟 .app 一样：6 + 14 = 20，一行 92，不然文件夹那格会把行撑高 */
+    gap: 6px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    border-radius: 14px;
+    transition: transform .18s cubic-bezier(.2, .7, .3, 1);
+}
+.app-folder .folder:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+
+.folder-inner {
+    width: var(--icon);
+    height: var(--icon);
+    border-radius: var(--icon-radius);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 3px;
+    padding: 7px;
+    /*
+     * 底下是毛玻璃，上面压一层自上而下的白光 —— 跟图标同一套立体感，
+     * 只多不给：高光走 48% 就收干净，别把里面的小图标洗白。
+     */
+    background:
+        linear-gradient(180deg, rgba(255, 255, 255, .38), rgba(255, 255, 255, 0) 48%),
+        color-mix(in srgb, var(--tile) 78%, transparent);
+    box-shadow:
+        inset 0 0 0 1px var(--tile-border),
+        inset 0 1px 0 rgba(255, 255, 255, .5),
+        0 8px 18px rgba(18, 24, 38, .16),
+        0 2px 4px rgba(18, 24, 38, .1);
+    backdrop-filter: blur(10px) saturate(140%);
+    -webkit-backdrop-filter: blur(10px) saturate(140%);
+    transition: box-shadow .18s ease, transform .18s ease;
+}
+
+/* 跟图标一致：抬起来的时候影子也拉长 */
+.app-folder .folder:hover .folder-inner {
+    box-shadow:
+        inset 0 0 0 1px var(--tile-border),
+        inset 0 1px 0 rgba(255, 255, 255, .55),
+        0 14px 26px rgba(18, 24, 38, .22),
+        0 3px 6px rgba(18, 24, 38, .14);
+}
+
+.folder-mini {
+    border-radius: 6px;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    /* 跟大图标一样不给实底：小图标没下完时别在文件夹里露四个白点 */
+    background: transparent;
+}
+.folder-mini img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+.folder-mini b {
+    font-size: 10px;
+    font-weight: 600;
+    color: hsl(var(--hue) 56% 40%);
+}
+.folder-mini.is-empty {
+    background: rgba(146, 160, 176, .16);
+}
+
+.app-folder.is-drop .folder-inner {
+    box-shadow: 0 0 0 3px var(--accent), 0 14px 28px rgba(18, 24, 38, .18);
+    transform: scale(1.05);
+}
+
+/* 弹层 */
+
+.folder-modal {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-menu, 60);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 22px;
+}
+.folder-modal[hidden] {
+    display: none;
+}
+.folder-modal-mask {
+    position: absolute;
+    inset: 0;
+    background: rgba(14, 18, 26, .34);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+}
+.folder-modal-box {
+    position: relative;
+    width: min(660px, 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+/*
+ * 文件夹名：直接是一个输入框（照 mtab 的 #iconGroupBox .groupName）
+ * 200×45、圆角 6、25px 白字居中、平时透明，hover/聚焦才显出底色。
+ */
+.folder-modal-name {
+    width: 200px;
+    height: 45px;
+    margin: 0 0 22px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    font: inherit;
+    font-size: 25px;
+    line-height: 45px;
+    text-align: center;
+    color: #f6f6f6;
+    text-shadow: 0 1px 12px rgba(0, 0, 0, .35);
+    outline: 0;
+    transition: background-color .2s;
+}
+
+.folder-modal-name:hover,
+.folder-modal-name:focus {
+    background: rgba(255, 255, 255, .3);
+}
+
+/* 面板：跟 mtab 的 .iconGroupItem 一样按内容宽度走，4 列、圆角 20、#ffffff4d */
+.folder-modal-panel {
+    width: max-content;
+    max-width: 100%;
+    min-height: 168px;
+    max-height: min(64vh, 520px);
+    overflow: auto;
+    padding: 20px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, .3);
+    box-shadow: 0 28px 70px rgba(10, 14, 22, .26), inset 0 0 0 1px rgba(255, 255, 255, .28);
+    backdrop-filter: blur(26px) saturate(160%);
+    -webkit-backdrop-filter: blur(26px) saturate(160%);
+}
+
+/* 固定 4 列，跟 mtab 的 grid-template-columns:repeat(4, iconWidth) 一致 */
+.folder-modal-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 92px);
+    gap: 18px 4px;
+    justify-items: center;
+}
+.folder-modal-grid .app-name {
+    color: #fff;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, .3);
+}
+.folder-modal-empty {
+    /* 空文件夹的提示要占满整行，不然会被挤进 4 列网格的第一格（一行就一两个字） */
+    grid-column: 1 / -1;
+    margin: 22px 0 6px;
+    padding: 0 20px;
+    text-align: center;
+    font-size: 13px;
+    line-height: 1.7;
+    color: rgba(255, 255, 255, .82);
+}
+
+:root[data-theme="dark"] .folder-modal-panel {
+    background: rgba(22, 26, 34, .45);
+}
+
+.folder-app {
+    width: 92px;
+}
+
+/* 图标跟桌面一样 72：原来 64，在 92 的格子里显得空 */
+.folder-app .app-icon {
+    width: var(--icon);
+    height: var(--icon);
+}
+
+.folder-modal-rename {
+    width: 220px;
+    padding: 6px 10px;
+    border: 0;
+    border-radius: 10px;
+    font: inherit;
+    font-size: 15px;
+    text-align: center;
+    color: #fff;
+    background: rgba(255, 255, 255, .22);
+    outline: 1px solid rgba(255, 255, 255, .4);
+}
+
+.folder-app.is-dragging {
+    z-index: 6;
+    cursor: grabbing;
+    filter: drop-shadow(0 16px 30px rgba(10, 14, 22, .30));
+    transition: none;
+}
+.folder-app.is-dragging.is-out {
+    opacity: .82;
+}
+
+/* Sortable 拖拽（文件夹内排序） */
+.folder-app--ghost {
+    opacity: .28;
+}
+.folder-app--chosen {
+    cursor: grabbing;
+}
+.folder-app--drag {
+    opacity: .96;
+}
+
+/* ---------- 通用弹窗（确认 / 输入 / 备忘录） ---------- */
+
+.sheet {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-sheet, 70);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 22px;
+}
+.sheet[hidden] {
+    display: none;
+}
+.sheet-mask {
+    position: absolute;
+    inset: 0;
+    background: rgba(14, 18, 26, .34);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+}
+.sheet-box {
+    position: relative;
+    width: min(420px, 100%);
+    padding: 20px 22px 16px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, .97);
+    box-shadow: 0 18px 48px rgba(10, 14, 22, .22), inset 0 0 0 1px rgba(15, 20, 25, .06);
+    backdrop-filter: blur(24px) saturate(160%);
+    -webkit-backdrop-filter: blur(24px) saturate(160%);
+    color: var(--text);
+}
+.sheet-title {
+    margin: 0 0 8px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+}
+.sheet-text {
+    margin: 0 0 18px;
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: var(--text-2);
+}
+.sheet-text:empty {
+    display: none;
+}
+.sheet-box input,
+.sheet-box textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid rgba(120, 140, 160, .28);
+    border-radius: 10px;
+    font: inherit;
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: var(--text);
+    background: #fff;
+    outline: none;
+    resize: vertical;
+}
+.sheet-box textarea {
+    min-height: 118px;
+}
+.sheet-box input:focus,
+.sheet-box textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+.sheet-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 18px;
+}
+.sheet-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 38px;
+    padding: 0 18px;
+    border-radius: 9px;
+    border: 0;
+    background: #f2f4f7;
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--text-2);
+    cursor: pointer;
+    transition: background var(--mn-dur) var(--mn-ease),
+        border-color var(--mn-dur) var(--mn-ease),
+        transform var(--mn-dur) var(--mn-ease);
+}
+.sheet-btn:hover {
+    background: #e9edf2;
+}
+.sheet-btn:active {
+    transform: scale(.98);
+}
+.sheet-btn.is-primary {
+    background: var(--accent);
+    border-color: transparent;
+    color: #fff;
+    font-weight: 600;
+}
+.sheet-btn.is-primary:hover {
+    filter: brightness(1.05);
+}
+
+:root[data-theme="dark"] .sheet-box {
+    background: rgba(28, 32, 40, .96);
+    box-shadow: 0 30px 70px rgba(0, 0, 0, .5), inset 0 0 0 1px rgba(255, 255, 255, .08);
+}
+:root[data-theme="dark"] .sheet-text {
+    color: var(--text-2);
+}
+:root[data-theme="dark"] .sheet-box input,
+:root[data-theme="dark"] .sheet-box textarea {
+    background: rgba(18, 22, 28, .8);
+    border-color: rgba(255, 255, 255, .14);
+    color: var(--text);
+}
+:root[data-theme="dark"] .sheet-btn {
+    background: rgba(255, 255, 255, .08);
+    color: var(--text-2);
+}
+/* ---------- 备忘录弹窗（标题 / 编辑 / 操作 三段） ---------- */
+
+.note-box {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: min(560px, 100%);
+    max-height: min(88vh, 640px);
+    overflow: hidden;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 24px 60px rgba(15, 20, 25, .22), inset 0 0 0 1px var(--mn-border);
+}
+
+.note-head {
+    position: relative;
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 46px;
+    padding: 0 44px;
+    background: #f3f4f6;
+    border-bottom: 1px solid var(--mn-border);
+}
+.note-title {
+    margin: 0;
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--mn-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.note-close {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 30px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: #4b4b4b;
+    cursor: pointer;
+    transition: background-color .15s ease, color .15s ease;
+}
+.note-close > svg {
+    width: 16px;
+    height: 16px;
+}
+.note-close:hover {
+    background: #e81123;
+    color: #ffffff;
+}
+.note-close:active {
+    transform: translateY(-50%) scale(.94);
+}
+.note-close:focus-visible {
+    outline: 2px solid #e81123;
+    outline-offset: 2px;
+}
+
+.note-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+    padding: 18px 20px 16px;
+    overflow: auto;
+}
+.note-body textarea {
+    flex: 1;
+    min-height: 190px;
+    padding: 13px 14px;
+    border: 1px solid #e4e8ec;
+    border-radius: 8px;
+    background: #fff;
+    font: inherit;
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--mn-text);
+    outline: none;
+    resize: none;
+    transition: border-color var(--mn-dur) var(--mn-ease),
+        box-shadow var(--mn-dur) var(--mn-ease);
+}
+.note-body textarea::placeholder {
+    color: var(--mn-text-3);
+}
+.note-body textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.note-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--mn-text-3);
+}
+.note-count {
+    flex: none;
+    font-variant-numeric: tabular-nums;
+}
+
+.note-actions {
+    flex: none;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 12px 20px;
+    background: #f3f4f6;
+    border-top: 1px solid var(--mn-border);
+}
+.note-btn {
+    height: 36px;
+    min-width: 74px;
+    padding: 0 16px;
+    border: 1px solid #e0e4e8;
+    border-radius: 8px;
+    background: #e9ebee;
+    font: inherit;
+    font-size: 14px;
+    color: #47535f;
+    cursor: pointer;
+    transition: filter var(--mn-dur) var(--mn-ease);
+}
+.note-btn:hover {
+    filter: brightness(.97);
+}
+.note-btn.is-primary {
+    border-color: transparent;
+    background: var(--accent);
+    color: #fff;
+    font-weight: 600;
+}
+.note-btn.is-primary:hover {
+    filter: brightness(1.06);
+}
+
+:root[data-theme="dark"] .note-box {
+    background: #1b1f26;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .55), inset 0 0 0 1px rgba(255, 255, 255, .07);
+}
+:root[data-theme="dark"] .note-head,
+:root[data-theme="dark"] .note-actions {
+    background: #23272f;
+    border-color: rgba(255, 255, 255, .07);
+}
+:root[data-theme="dark"] .note-body textarea {
+    background: rgba(255, 255, 255, .04);
+    border-color: rgba(255, 255, 255, .12);
+    color: var(--mn-text);
+}
+:root[data-theme="dark"] .note-btn {
+    background: rgba(255, 255, 255, .08);
+    border-color: rgba(255, 255, 255, .12);
+    color: #dfe7ee;
+}
+:root[data-theme="dark"] .note-btn.is-primary {
+    background: var(--accent);
+    border-color: transparent;
+    color: #fff;
+}
+
+:root[data-theme="dark"] .sheet-btn {
+    background: rgba(255, 255, 255, .08);
+    border-color: rgba(255, 255, 255, .14);
+    color: #e6edf4;
+}
+
+/* 有备忘录的图标：右上角一个小圆点 */
+.app-cell.has-note::after {
+    content: '';
+    position: absolute;
+    top: 5px;
+    left: calc(50% + 24px);
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, .92);
+    pointer-events: none;
+}
+:root[data-theme="dark"] .app-cell.has-note::after {
+    box-shadow: 0 0 0 2px rgba(23, 27, 34, .9);
+}
+
+/* ---------- 纪念日：编辑面板 ---------- */
+
+.card-modal {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-card-modal, 72);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 22px;
+}
+.card-modal[hidden] {
+    display: none;
+}
+.card-modal-mask {
+    position: absolute;
+    inset: 0;
+    background: rgba(14, 18, 26, .34);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+}
+.card-modal-box {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: min(880px, 100%);
+    max-height: min(88vh, 700px);
+    overflow: hidden;
+    border-radius: var(--mn-r-xl);
+    background: #fff;
+    box-shadow: var(--mn-shadow-pop), inset 0 0 0 1px var(--mn-border);
+}
+
+/* 顶栏：标题居中，关闭在右 */
+.cm-head {
+    position: relative;
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 54px;
+    border-bottom: 1px solid var(--mn-border);
+}
+.cm-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--mn-text);
+}
+.cm-close {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 30px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: #4b4b4b;
+    cursor: pointer;
+    transition: background-color .15s ease, color .15s ease;
+}
+.cm-close:hover {
+    background: #e81123;
+    color: #ffffff;
+}
+.cm-close:active {
+    transform: translateY(-50%) scale(.94);
+}
+.cm-close:focus-visible {
+    outline: 2px solid #e81123;
+    outline-offset: 2px;
+}
+
+.cm-body {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    min-height: 0;
+}
+
+/* 左栏表单 */
+.cm-form {
+    display: flex;
+    flex-direction: column;
+    gap: 17px;
+    min-width: 0;
+    padding: 20px 22px 22px;
+    overflow: auto;
+}
+.cm-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.cm-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--mn-text);
+}
+.cm-form input[type="text"],
+.cm-form input[type="date"] {
+    width: 100%;
+    padding: 11px 13px;
+    border: 1px solid var(--mn-border-strong);
+    border-radius: var(--mn-r-md);
+    background: #fff;
+    font: inherit;
+    font-size: 14px;
+    color: var(--mn-text);
+    outline: none;
+    transition: border-color var(--mn-dur) var(--mn-ease), box-shadow var(--mn-dur) var(--mn-ease);
+}
+.cm-form input::placeholder {
+    color: var(--mn-text-3);
+}
+.cm-form input[type="text"]:focus,
+.cm-form input[type="date"]:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3.5px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+/* 起始时间：按钮 + 浮层日历。日历本体在 assets/calendar.css 的 .el9-cal，跟提醒事项共用 */
+.cm-date {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 11px 13px;
+    border: 1px solid var(--mn-border-strong);
+    border-radius: var(--mn-r-md);
+    background: #fff;
+    font: inherit;
+    font-size: 14px;
+    color: var(--mn-text);
+    text-align: left;
+    outline: none;
+    cursor: pointer;
+    transition: border-color var(--mn-dur) var(--mn-ease), box-shadow var(--mn-dur) var(--mn-ease);
+}
+.cm-date {
+    /* 主体是输入框了，光标该是竖线不是手型 */
+    cursor: text;
+}
+
+/*
+ * 日期行 = 日期框 + 公历/农历分段。三个格子（含右边「重复模式」下拉）都是 46 高，
+ * 以前日期框被两层 padding 撑到 70，跟旁边的控件对不齐。
+ */
+.cm-daterow {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+}
+
+.cm-daterow .cm-date {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 46px;
+    padding: 0 13px;
+}
+
+.cm-daterow .cm-seg--cal {
+    flex: none;
+    align-items: stretch;
+    padding: 4px;
+}
+
+.cm-daterow .cm-seg--cal button {
+    height: auto;
+    min-height: 34px;
+    padding: 0 12px;
+}
+
+.cm-date:hover { border-color: var(--mn-text-3); }
+.cm-date:focus-visible,
+.cm-date:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3.5px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+.cm-date span {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.cm-date.is-empty span { color: var(--mn-text-3); }
+.cm-date svg { flex: none; color: var(--mn-text-3); }
+
+/*
+ * 日期输入框：以前整块是个按钮，只能点日历翻月 —— 翻到去年的日子要点十几次箭头。
+ * 现在框里直接敲 2026-11-14（也认 2026/11/14、2026年11月14日、20261114、11-14），
+ * 右边那颗小日历留着开面板挑。
+ *
+ * 注意这里带了 [type="text"]：`.cm-form input[type="text"]` 会把**所有**文本框
+ * 都上一套 padding 11 + 边框 + 白底，日期框外面本来已经有一层 .cm-date 的框，
+ * 不盖掉就是「框里套框」，而且 11+11 的 padding 把这一格顶到 70 高，
+ * 旁边「重复模式」只有 46，整行就错位了。
+ */
+.cm-date input[type="text"] {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    font: inherit;
+    font-size: 14px;
+    line-height: 1.35;
+    color: var(--mn-text);
+    letter-spacing: .2px;
+    outline: none;
+    box-shadow: none;
+}
+
+/* 焦点高亮交给外层的 .cm-date（:focus-within），输入框自己不要再冒一圈 */
+.cm-date input[type="text"]:focus {
+    border: 0;
+    box-shadow: none;
+}
+
+.cm-date input::placeholder {
+    color: var(--mn-text-3);
+    letter-spacing: .2px;
+}
+
+.cm-date-pick {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    margin: -4px -5px -4px 4px;
+    padding: 0;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--mn-text-3);
+    cursor: pointer;
+    transition: background var(--mn-dur) var(--mn-ease), color var(--mn-dur) var(--mn-ease);
+}
+
+.cm-date-pick:hover {
+    background: #eef2f7;
+    color: var(--mn-text-2);
+}
+
+/*
+ * 手机上输入框字号不能小于 16px：iOS Safari 会给「小字的输入框」自动放大整页，
+ * 敲完日期页面还停在放大状态，很难受。
+ */
+@media (max-width: 640px) {
+    .cm-date input {
+        font-size: 16px;
+    }
+}
+
+/* 弹窗有 overflow:hidden、字段下方放不下整张日历，所以跟提醒事项一样居中浮起来 */
+.cm-cal-mask {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    background: rgba(16, 24, 40, .18);
+}
+.cm-cal {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    z-index: 6;
+    width: min(300px, calc(100% - 40px));
+    padding: 10px 12px 8px;
+    border: 1px solid #e4e8ef;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 24px 60px rgba(16, 24, 40, .3);
+    transform: translate(-50%, -50%);
+}
+.cm-cal-mask[hidden],
+.cm-cal[hidden] { display: none; }
+
+/* 字体颜色 / 背景色板 */
+.cm-colors,
+.cm-swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.cm-swatches {
+    display: grid;
+    grid-template-columns: repeat(9, 28px);
+    gap: 9px;
+}
+.cm-dot,
+.cm-swatch {
+    position: relative;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid rgba(15, 20, 25, .12);
+    border-radius: 7px;
+    cursor: pointer;
+    box-shadow: none;
+    transition: transform var(--mn-dur) var(--mn-ease);
+}
+.cm-dot:hover,
+.cm-swatch:hover {
+    transform: scale(1.08);
+}
+.cm-dot.is-active,
+.cm-swatch.is-active {
+    box-shadow: 0 0 0 2px var(--accent);
+}
+/* 浅色块上也看得见勾 */
+.cm-dot.is-active::after {
+    content: '';
+    position: absolute;
+    left: 9px;
+    top: 5px;
+    width: 6px;
+    height: 11px;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: rotate(42deg);
+}
+.cm-dot.is-custom {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-image: conic-gradient(#f87171, #fbbf24, #34d399, #60a5fa, #a78bfa, #f87171);
+    color: #fff;
+}
+.cm-dot.is-custom::after {
+    content: '+';
+    font-size: 15px;
+    line-height: 1;
+    font-weight: 600;
+}
+.cm-dot.is-custom.is-active::after {
+    content: '+' !important;
+    position: static;
+    width: auto;
+    height: auto;
+    border: 0;
+    transform: none;
+}
+.cm-dot.is-custom input,
+.cm-swatch.is-custom input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+/* 自定义背景色块：彩色渐变 + 加号，原生取色器盖在上面但看不见 */
+.cm-swatch.is-custom {
+    background-image: conic-gradient(#f87171, #fbbf24, #34d399, #60a5fa, #a78bfa, #f87171);
+}
+.cm-swatch.is-custom::after {
+    content: '+';
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-size: 15px;
+    font-weight: 600;
+    color: #fff;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, .3);
+}
+
+/* 背景：图片 / 颜色 分段 */
+.cm-seg {
+    display: flex;
+    padding: 3px;
+    border-radius: 10px;
+    background: #f0f3f6;
+}
+.cm-seg button {
+    flex: 1;
+    height: 34px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--mn-text-2);
+    cursor: pointer;
+    transition: background var(--mn-dur) var(--mn-ease), color var(--mn-dur) var(--mn-ease);
+}
+.cm-seg button.is-active {
+    background: #fff;
+    color: var(--mn-text);
+    font-weight: 600;
+    box-shadow: 0 1px 2px rgba(15, 20, 25, .1);
+}
+.cm-bgimg[hidden],
+.cm-swatches[hidden] {
+    display: none;
+}
+
+/*
+ * 「图片 / 颜色」两套控件叠在同一格里。
+ *
+ * 原来是用 display:none 直接换掉：色块那块 65px、图片输入框 46px，
+ * 一点切换整个弹窗的内容就上下跳 19px，看着就是「闪一下」。
+ * 现在两个都占同一格、隐藏的只压成 visibility:hidden，格子高度恒定。
+ */
+.cm-bgslot {
+    display: grid;
+}
+
+.cm-bgslot > * {
+    grid-area: 1 / 1;
+    align-self: start;
+}
+
+.cm-bgslot > .cm-swatches[hidden] {
+    display: grid;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.cm-bgslot > .cm-bgimg[hidden] {
+    display: block;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+/* 单独显示输入框时，垂直居中在这格里，别顶在最上面 */
+.cm-bgslot > .cm-bgimg {
+    align-self: center;
+}
+
+/* 背景遮罩滑块 */
+.cm-range {
+    width: 100%;
+    height: 22px;
+    margin: 0;
+    appearance: none;
+    -webkit-appearance: none;
+    background: transparent;
+    cursor: pointer;
+}
+.cm-range::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 999px;
+    background: #e3e8ee;
+}
+.cm-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    margin-top: -6px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 4px rgba(15, 20, 25, .28), 0 0 0 1px rgba(15, 20, 25, .12);
+}
+.cm-range::-moz-range-track {
+    height: 4px;
+    border-radius: 999px;
+    background: #e3e8ee;
+}
+.cm-range::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border: 0;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 4px rgba(15, 20, 25, .28);
+}
+
+.cm-done {
+    width: 100%;
+    height: 44px;
+    margin-top: auto;
+    border: 0;
+    border-radius: var(--mn-r-md);
+    background: var(--accent);
+    color: #fff;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: filter var(--mn-dur) var(--mn-ease), transform var(--mn-dur) var(--mn-ease);
+}
+.cm-done:hover {
+    filter: brightness(1.05);
+}
+.cm-done:active {
+    transform: scale(.99);
+}
+
+/* 右栏预览 */
+.cm-preview {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 24px 20px;
+    border-left: 1px solid var(--mn-border);
+    background: #f7f9fb;
+}
+.cm-tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    width: 150px;
+    height: 150px;
+    border-radius: 24px;
+    overflow: hidden;
+    color: #fff;
+    background: #2f6bff;
+    box-shadow: 0 16px 34px rgba(15, 20, 25, .18);
+}
+.cm-tile-shade {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(180deg, rgba(8, 12, 20, .26), rgba(8, 12, 20, .04) 44%, rgba(8, 12, 20, .34));
+}
+.cm-tile-days {
+    position: relative;
+    font-size: 44px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -1px;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, .32);
+}
+.cm-tile-unit {
+    position: relative;
+    font-size: 11px;
+    opacity: .9;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, .34);
+}
+.cm-name {
+    width: 100%;
+    max-width: 240px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: rgba(15, 20, 25, .06);
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+    color: var(--mn-text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.cm-date {
+    margin: 0;
+    font-size: 12.5px;
+    color: var(--mn-text-2);
+    text-align: center;
+}
+
+/* 深色 */
+:root[data-theme="dark"] .card-modal-box {
+    background: #1b1f26;
+    box-shadow: var(--mn-shadow-pop), inset 0 0 0 1px rgba(255, 255, 255, .07);
+}
+:root[data-theme="dark"] .cm-form input[type="text"],
+:root[data-theme="dark"] .cm-form input[type="date"] {
+    background: rgba(255, 255, 255, .05);
+    border-color: rgba(255, 255, 255, .14);
+    color: var(--mn-text);
+}
+:root[data-theme="dark"] .cm-seg {
+    background: rgba(255, 255, 255, .06);
+}
+:root[data-theme="dark"] .cm-seg button.is-active {
+    background: rgba(255, 255, 255, .14);
+    color: var(--mn-text);
+    box-shadow: none;
+}
+:root[data-theme="dark"] .cm-preview {
+    background: #14171c;
+    border-left-color: rgba(255, 255, 255, .07);
+}
+:root[data-theme="dark"] .cm-name {
+    background: rgba(255, 255, 255, .08);
+}
+:root[data-theme="dark"] .cm-range::-webkit-slider-runnable-track {
+    background: rgba(255, 255, 255, .16);
+}
+:root[data-theme="dark"] .cm-range::-moz-range-track {
+    background: rgba(255, 255, 255, .16);
+}
+:root[data-theme="dark"] .cm-dot,
+:root[data-theme="dark"] .cm-swatch {
+    border-color: rgba(255, 255, 255, .16);
+}
+
+/* 抽屉里小组件卡片的缩略图 */
+.li-ico {
+    position: relative;
+}
+.li-widget-mark {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: #fff;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -.5px;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, .35);
+}
+
+/* 用 mtab 那份组件图标时：图标自己带底色，容器不再铺渐变 */
+.li-ico.is-icon {
+    background: transparent;
+}
+
+.li-ico.is-icon img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    object-fit: cover;
+}
+
+/* 拖动图标时把面板滚动关掉：transform 的位移也算 scrollable overflow，
+   不关的话面板会冒出一条根本不是内容撑出来的滚动条 */
+.folder-modal-panel.is-dragging-item {
+    overflow: hidden;
+}
+
+/* 抽屉三段式 tab：胶囊分段，选中用主题色 */
+.drawer-tabs {
+    flex: none;
+    display: flex;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 999px;
+    background: rgba(15, 20, 25, .045);
+}
+.drawer-tabs button {
+    flex: none;
+    height: 32px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--mn-text-2);
+    cursor: pointer;
+    transition: background var(--mn-dur) var(--mn-ease), color var(--mn-dur) var(--mn-ease);
+}
+.drawer-tabs button.is-active {
+    background: var(--accent);
+    color: #fff;
+    font-weight: 600;
+}
+:root[data-theme="dark"] .drawer-tabs {
+    background: rgba(255, 255, 255, .06);
+}
+.drawer-pane[hidden] {
+    display: none;
+}
+
+/* ---------- 抽屉「手动添加」表单 ---------- */
+
+/*
+ * 弹窗从侧栏 600 宽变成 1060 以后，一行一个字段会被拉成 970 宽，太空。
+ * 改成两列（地址和颜色、按钮、提示占整行），限宽居中。
+ */
+.mn-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
+    gap: 16px 18px;
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 4px 20px 24px;
+    overflow: auto;
+    height: 100%;
+}
+
+.mn-field.is-wide,
+.mn-form > .mn-actions,
+.mn-form > .drawer-new-tip {
+    grid-column: 1 / -1;
+}
+.mn-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.mn-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--mn-text-2);
+}
+.mn-field input {
+    height: 42px;
+    padding: 0 12px;
+    border: 1px solid var(--mn-border-strong);
+    border-radius: 10px;
+    background: #fff;
+    font: inherit;
+    font-size: 14px;
+    color: var(--mn-text);
+    outline: none;
+    transition: border-color var(--mn-dur) var(--mn-ease), box-shadow var(--mn-dur) var(--mn-ease);
+}
+.mn-field input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3.5px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+.mn-input-row {
+    display: flex;
+    gap: 8px;
+}
+.mn-input-row input {
+    flex: 1;
+    min-width: 0;
+}
+.mn-fetch {
+    flex: none;
+    height: 42px;
+    padding: 0 14px;
+    border: 1px solid var(--mn-border-strong);
+    border-radius: 10px;
+    background: #fff;
+    font: inherit;
+    font-size: 13px;
+    color: var(--mn-text);
+    cursor: pointer;
+    white-space: nowrap;
+}
+.mn-fetch:hover {
+    background: var(--mn-bg-hover);
+}
+.mn-colors {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.mn-color {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: 8px;
+    cursor: pointer;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .08);
+}
+.mn-color.is-none {
+    background:
+        linear-gradient(45deg, #fff 45%, #d9dee4 45%, #d9dee4 55%, #fff 55%);
+}
+.mn-color.is-active {
+    border-color: var(--accent);
+}
+.mn-actions {
+    display: flex;
+    gap: 8px;
+    /* 两列宽度下把按钮收在 380 以内，别让「保存」变成一条又宽又扁的带子 */
+    max-width: 380px;
+    margin-top: 4px;
+}
+.mn-save {
+    flex: 1;
+    height: 44px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--accent);
+    color: #fff;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: filter var(--mn-dur) var(--mn-ease);
+}
+.mn-save:hover {
+    filter: brightness(1.05);
+}
+.mn-save[disabled] {
+    opacity: .6;
+    cursor: default;
+}
+.mn-save-next {
+    flex: none;
+    height: 44px;
+    padding: 0 16px;
+    border: 1px solid var(--mn-border-strong);
+    border-radius: 12px;
+    background: #fff;
+    font: inherit;
+    font-size: 13.5px;
+    color: var(--mn-text);
+    cursor: pointer;
+    white-space: nowrap;
+}
+.mn-save-next:hover {
+    background: var(--mn-bg-hover);
+}
+:root[data-theme="dark"] .mn-field input {
+    background: rgba(18, 22, 28, .8);
+    border-color: rgba(255, 255, 255, .12);
+    color: inherit;
+}
+
+/* 压着壁纸时描边要用白的，不然看不见 */
+body.has-wallpaper .search {
+    border-color: rgba(255, 255, 255, .28);
+}
+
+/* 深色下的搜索框：软底换成半透明白，聚焦提亮一档 */
+:root[data-theme="dark"] .search {
+    background: rgba(255, 255, 255, .08);
+}
+:root[data-theme="dark"] .search:focus-within {
+    background: rgba(255, 255, 255, .13);
+}
+
+/* ---------- 壁纸选择面板 ---------- */
+
+.wp-box {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: min(720px, 100%);
+    max-height: min(86vh, 600px);
+    overflow: hidden;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 24px 60px rgba(15, 20, 25, .22), inset 0 0 0 1px var(--mn-border);
+}
+
+.wp-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    align-items: start;
+    gap: 12px;
+    padding: 18px 20px 20px;
+    overflow: auto;
+}
+
+/*
+ * 缩略图用 padding-top 撑 16:10（button 上 aspect-ratio 不稳，
+ * 高度会由内容决定，格子互相叠在一起）
+ */
+.wp-item {
+    position: relative;
+    width: 100%;
+    height: 0;
+    padding: 62.5% 0 0;
+    border: 0;
+    border-radius: 10px;
+    background: #eef1f5 center / cover no-repeat;
+    box-shadow: inset 0 0 0 1px rgba(15, 20, 25, .08);
+    cursor: pointer;
+    overflow: hidden;
+    transition: transform var(--mn-dur) var(--mn-ease), box-shadow var(--mn-dur) var(--mn-ease);
+}
+.wp-item:hover {
+    transform: translateY(-2px);
+    box-shadow: inset 0 0 0 1px rgba(15, 20, 25, .08), 0 8px 18px rgba(15, 20, 25, .14);
+}
+.wp-item.is-active {
+    box-shadow: 0 0 0 2px var(--accent), 0 8px 18px rgba(15, 20, 25, .14);
+}
+.wp-item.is-active::after {
+    content: '';
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 12px no-repeat;
+    box-shadow: 0 1px 4px rgba(15, 20, 25, .3);
+}
+
+/* 「无壁纸」那一格 */
+.wp-item.is-none {
+    display: block;
+    font: inherit;
+    font-size: 13px;
+    line-height: 0;
+    color: var(--mn-text-2);
+    background-image: repeating-linear-gradient(45deg, #f3f5f8 0 8px, #eaeef3 8px 16px);
+}
+.wp-item.is-none span {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+}
+
+:root[data-theme="dark"] .wp-box {
+    background: #1b1f26;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .55), inset 0 0 0 1px rgba(255, 255, 255, .07);
+}
+:root[data-theme="dark"] .wp-item {
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1);
+}
+:root[data-theme="dark"] .wp-item.is-none {
+    background-image: repeating-linear-gradient(45deg, #22262d 0 8px, #1a1e24 8px 16px);
+}
+
+.wp-upload-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--mn-border);
+    background: rgba(15, 20, 25, .02);
+    flex-wrap: wrap;
+}
+.wp-upload-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--accent);
+    color: #fff;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: opacity var(--mn-dur) var(--mn-ease), transform var(--mn-dur) var(--mn-ease);
+}
+.wp-upload-btn:hover {
+    opacity: .92;
+}
+.wp-upload-btn:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+.wp-upload-hint {
+    font-size: 12px;
+    color: var(--mn-text-2);
+}
+.wp-item-del {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 22px;
+    height: 22px;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(15, 20, 25, .62);
+    color: #fff;
+    font-size: 14px;
+    line-height: 22px;
+    text-align: center;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity .15s ease, background .15s ease;
+    z-index: 2;
+}
+.wp-item:hover .wp-item-del,
+.wp-item:focus-within .wp-item-del {
+    opacity: 1;
+}
+.wp-item-del:hover {
+    background: #e5484d;
+}
+:root[data-theme="dark"] .wp-upload-bar {
+    border-bottom-color: rgba(255, 255, 255, .08);
+    background: rgba(255, 255, 255, .03);
+}
+
+/* ---------- 纯净模式：只留时钟和搜索 ---------- */
+
+body.is-minimal .apps,
+body.is-minimal .add-btn {
+    display: none;
+}
+
+/*
+ * 不放在正中间：底部垫一块空白把整组往上顶，
+ * 跟 mtab 那样落在视口上三分之一附近，看着才舒展
+ */
+body.is-minimal .page {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0 24px 40vh;
+}
+
+/* 手机上再往上收太多就挤了，留一点 */
+@media (max-width: 640px) {
+    body.is-minimal .page {
+        padding: 0 20px 26vh;
+    }
+}
+
+body.is-minimal .hero {
+    padding: 0;
+}
+
+/* 页脚本来就是贴底不占位的（见 .foot），这里不用再单独写一遍 */
+
+/* 纯净模式按钮的选中态 */
+.tool.is-on {
+    color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+    border-color: color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+/* ---------- 亮度 / 模糊面板 ---------- */
+
+.look-box {
+    position: relative;
+    width: min(520px, 100%);
+    overflow: hidden;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 24px 60px rgba(15, 20, 25, .22), inset 0 0 0 1px var(--mn-border);
+}
+
+.look-body {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding: 22px 22px 26px;
+}
+
+.look-field {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.look-label {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--mn-text);
+}
+
+.look-label b {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--mn-text-2);
+    font-variant-numeric: tabular-nums;
+}
+
+/* 滑块：蓝色轨道 + 白底蓝边圆点（跟 mtab 那个一致） */
+.look-range {
+    width: 100%;
+    height: 20px;
+    margin: 0;
+    appearance: none;
+    -webkit-appearance: none;
+    background: transparent;
+    cursor: pointer;
+}
+.look-range::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 999px;
+    background: linear-gradient(to right,
+        var(--accent) var(--look-fill, 0%),
+        #e6ecf3 var(--look-fill, 0%));
+}
+.look-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 17px;
+    height: 17px;
+    margin-top: -6.5px;
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 4px rgba(15, 20, 25, .16);
+}
+.look-range::-moz-range-track {
+    height: 4px;
+    border-radius: 999px;
+    background: linear-gradient(to right,
+        var(--accent) var(--look-fill, 0%),
+        #e6ecf3 var(--look-fill, 0%));
+}
+.look-range::-moz-range-progress {
+    height: 4px;
+    border-radius: 999px;
+    background: var(--accent);
+}
+.look-range::-moz-range-thumb {
+    width: 15px;
+    height: 15px;
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+    background: #fff;
+}
+
+/*
+ * 壁纸层：父层只负责「满屏 + 裁切」，模糊放到 ::before 上画。
+ *
+ * 为什么这样拆 —— 苹果设备上「四周灰蒙蒙一圈」的根因：
+ *   Safari 的 filter: blur() 会把元素**边界**羽化成半透明（Chrome 是 clamp 边缘像素，
+ *   所以电脑上永远看不出来）。羽化区折回视口里，就透出 body 的 #eef1f7 浅灰。
+ *   更麻烦的是 Safari 还可能把带 filter 的 fixed 层直接裁到视口 —— 父层自己外扩也没用。
+ *
+ * 现在父层不挂 filter（不羽化），::before 往外多铺 80px 再模糊，
+ * 羽化全落在父层的 overflow: hidden 裁剪区外面。两种情况都能兜住。
+ */
+.wallpaper-photo {
+    position: fixed;
+    inset: 0;
+    z-index: -3;
+    overflow: hidden;
+    /*
+     * 父层不画图，只把地址通过 --wp-img 交给 ::before。
+     *
+     * 以前是父层带着 background-image、::before 再 background-image: inherit，
+     * 同一张图被画了两遍：父层那份是「不裁、不模糊」的原图，图一加载完就露出来，
+     * 紧接着 ::before 那份模糊版再压上去 —— 看着就是「闪一下」。
+     */
+    background-color: transparent;
+    background-image: none;
+}
+
+.wallpaper-photo::before {
+    content: "";
+    position: absolute;
+    /* 图到齐了再淡入，不然「灰白 → 壁纸」是硬切 */
+    opacity: 0;
+    /* 比最大模糊半径（24px）大得多，羽化的尾巴全被父层裁掉 */
+    inset: -80px;
+    background-image: var(--wp-img, none);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    filter: var(--wp-filter, none);
+    /* iOS 上单独提一层，免得和父层混合时再压一层灰 */
+    transform: translateZ(0);
+    pointer-events: none;
+    /*
+     * 两个属性写进同一条 transition。
+     * 之前下面又写了一次 transition: filter .12s linear，把 opacity 那条整个覆盖掉，
+     * 于是淡入根本没发生 —— 壁纸是硬切上来的，这才是最刺眼的那一下。
+     */
+    transition: opacity .42s ease, filter .12s linear;
+}
+
+/* 矮屏（手机横屏）：时钟和搜索收一收，别把图标挤没 */
+@media (max-height: 520px) {
+    .hero {
+        padding: 54px 0 16px;
+    }
+
+    .clock-time {
+        font-size: clamp(34px, 5vw, 46px);
+    }
+
+    .search-wrap {
+        margin-top: 14px;
+    }
+
+    .search {
+        height: 42px;
+    }
+}
+
+/* 超窄屏（320 那种）4 列太挤，退回 3 列 */
+@media (max-width: 340px) {
+    .apps {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+/* 拖拽时跟着手走的那个 clone（forceFallback 生成的） */
+.folder-app.sortable-fallback {
+    opacity: .96;
+    cursor: grabbing;
+    filter: drop-shadow(0 16px 30px rgba(10, 14, 22, .32));
+    z-index: var(--z-drag, 9999) !important;
+}
+
+/* 卡片右键菜单的样式跟 .app-menu 合并了（见文件上方） */
+
+/* ---------- 日历弹窗 ---------- */
+
+.cal-sheet {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-sheet, 70);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+
+.cal-sheet[hidden] {
+    display: none;
+}
+
+.cs-mask {
+    position: absolute;
+    inset: 0;
+    background: rgba(8, 12, 20, .42);
+    backdrop-filter: blur(3px);
+}
+
+.cs-panel {
+    position: relative;
+    display: block;
+    width: min(1120px, 100%);
+    max-height: min(760px, 100%);
+    /*
+     * 右栏绝对定位（见 .cs-side），这里用 padding 给它让出位置。
+     *
+     * 为什么不用 flex：flex 行的高度取「最高那一项」，而右栏的宜忌文字长短
+     * 每个月都不一样 —— 切个月面板就跟着变高变矮，看着就是抖一下。
+     * 改成「高度只由左边月历决定」之后，切多少个月都一样高。
+     */
+    padding-right: 336px;
+    border-radius: 20px;
+    background: #fff;
+    color: #1f2329;
+    box-shadow: 0 32px 80px rgba(10, 16, 28, .28);
+    overflow: hidden;
+}
+
+/*
+ * 小组件关闭按钮：统一「形制」，配色与尺寸仍随各自面板。
+ *
+ * 13 个弹层的外壳差别很大：有的在 flex 顶栏里、有的是 mac 风三圆点、
+ * 有的压根没有顶栏、要浮在面板右上角。以前每家自己画 × 或塞一段 SVG，
+ * 于是大小、图标、hover、焦点各搞一套。现在由 .cs-x 统一提供：
+ * 盒子模型、16px 叉号、按下反馈、键盘焦点环；颜色和尺寸交给组件类。
+ *
+ * 血的教训（1.6.48）：基类里千万别写 position:absolute / width / background。
+ * 那会把 flex 顶栏里的按钮抽出来飞到面板右上角，压在「本地处理」这类文字上。
+ * 真要浮在角落的，单独加 .cs-x--float。
+ */
+.cs-x {
+    box-sizing: border-box;
+    flex: none;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    font: inherit;
+    line-height: 1;
+    color: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color .15s ease, color .15s ease,
+                transform .1s ease, box-shadow .15s ease;
+}
+
+.cs-x > svg {
+    display: block;
+    width: var(--cs-x-ico, 16px);
+    height: var(--cs-x-ico, 16px);
+}
+
+.cs-x:active {
+    transform: scale(.94);
+}
+
+.cs-x:focus-visible {
+    outline: 2px solid var(--cs-x-focus, #2f7cf6);
+    outline-offset: 2px;
+}
+
+/* 日历 / 扩展下载：面板没有独立顶栏，按钮浮在右上角 */
+.cs-x--float {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    z-index: 3;
+    width: 34px;
+    height: 30px;
+    border-radius: 6px;
+    background: transparent;
+    color: #4b4b4b;
+}
+
+.cs-x--float:hover {
+    background: #e81123;
+    color: #ffffff;
+}
+
+.cs-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 24px 26px 22px;
+}
+
+.cs-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.cs-year,
+.cs-month {
+    height: 34px;
+    padding: 0 10px;
+    border: 1px solid #e3e6ea;
+    border-radius: 9px;
+    background: #fff;
+    font-size: 14px;
+    color: #1f2329;
+}
+
+.cs-year {
+    width: 96px;
+}
+
+/* 外面这层只为手机端的「2026 年」胶囊存在：桌面上 display:contents 等于没有这层 */
+.cs-year-wrap {
+    display: contents;
+}
+
+.cs-year-suf {
+    display: none;
+}
+
+.cs-step {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border: 1px solid #e3e6ea;
+    border-radius: 50%;
+    background: #fff;
+    color: #5b6472;
+    cursor: pointer;
+}
+
+.cs-step:hover {
+    background: #f4f6f8;
+}
+
+/*
+ * 回到今天：跟 mtab 一样是箭头后面那颗方形图标按钮（以前是右浮的蓝色文字按钮）。
+ * 放在箭头右边，不抢位置。
+ */
+.cs-today {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 1px solid #e3e6ea;
+    border-radius: 9px;
+    background: #fff;
+    color: #4b5563;
+    cursor: pointer;
+    transition: background .15s ease, color .15s ease, border-color .15s ease;
+}
+
+.cs-today:hover {
+    background: #f4f6f8;
+    color: #2f6bff;
+    border-color: #cfdcff;
+}
+
+/*
+ * 一周起始开关：日 / 一 两段式，选中的那半浮起来（mtab 那颗是拨动开关，两段式更好懂）
+ */
+.cs-wkstart {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    /* 跟左边那排 34 高的按钮对齐；原来 30 高 + 22 高的内块太小，两只手指都按不准 */
+    height: 34px;
+    margin-left: auto;
+    padding: 3px;
+    border: 1px solid #e3e6ea;
+    border-radius: 999px;
+    background: #f4f6f8;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.cs-wkstart i {
+    /* 只写「日 / 一」的话，未选中的那个看着像一条横线，所以写全「周日 / 周一」 */
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 26px;
+    border-radius: 999px;
+    font-style: normal;
+    font-size: 13.5px;
+    color: #6b7787;
+    transition: background .18s ease, color .18s ease, box-shadow .18s ease;
+}
+
+.cs-wkstart i.is-on {
+    background: #fff;
+    color: #1a1a1a;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, .16);
+}
+
+.cs-week {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+    padding-bottom: 10px;
+    font-size: 14px;
+    color: #97a0ab;
+    text-align: center;
+}
+
+/* 按「周日 / 周六」上色，不按首尾 —— 切到周一开头时首尾就变成「一」和「日」了 */
+.cs-week span[data-w="0"],
+.cs-week span[data-w="6"] {
+    color: #e5484d;
+}
+
+.cs-grid {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    grid-auto-rows: 1fr;
+    gap: 6px;
+    overflow-y: auto;
+    scrollbar-width: none;
+    /*
+     * 先按下 6 行的位置：切月时会短暂没有格子，不占住高度的话
+     * 弹层会「收一下再弹回来」，看着就是抖一下。
+     */
+    min-height: calc(6 * 76px + 5 * 6px);
+}
+
+.cs-grid::-webkit-scrollbar {
+    display: none;
+}
+
+.cs-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 76px;
+    padding: 8px 2px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    cursor: pointer;
+    /* 「休 / 班」小字绝对定位在左上角 */
+    position: relative;
+    transition: background .14s ease;
+}
+
+.cs-cell:hover {
+    background: #f4f6f8;
+}
+
+.cs-cell.is-pad {
+    cursor: default;
+}
+
+.cs-cell.is-pad:hover {
+    background: transparent;
+}
+
+.cs-num {
+    font-size: 22px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: #1f2329;
+}
+
+.cs-sub {
+    font-size: 13.5px;
+    line-height: 1.25;
+    color: #97a0ab;
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.cs-cell.is-weekend .cs-num {
+    color: #e5484d;
+}
+
+/* 相邻月份（固定 6 行里前后补的那些）：整格灰下去，点它会翻月 */
+.cs-cell.is-out .cs-num {
+    color: #c6ccd4;
+    font-weight: 500;
+}
+
+.cs-cell.is-out .cs-sub {
+    color: #d3d8df;
+}
+
+.cs-cell.is-out.is-weekend .cs-num {
+    color: #e6c4c6;
+}
+
+.cs-sub.is-term {
+    color: #e5484d;
+}
+
+.cs-sub.is-fest {
+    color: #2f6bff;
+}
+
+/* 今天：蓝底白字，跟 mtab 一样 */
+.cs-cell.is-today {
+    background: #2f6bff;
+}
+
+.cs-cell.is-today .cs-num,
+.cs-cell.is-today .cs-sub {
+    color: #fff;
+}
+
+.cs-cell.is-on {
+    box-shadow: inset 0 0 0 1.5px #2f6bff;
+}
+
+.cs-cell.is-today.is-on {
+    box-shadow: none;
+}
+
+
+/* ---------- 法定假期 / 调休 ----------
+ *
+ * 口径：整格铺底色，左上角一个「休 / 班」小字。
+ * 只靠一个小字认不出「这几天是连着的」，整块颜色一眼就看得出假期的起止。
+ *
+ * 配色按国内日历的直觉：**放假用红**（喜庆，也跟「周末红字」一路），
+ * 调休上班用绿（冷色、不刺眼，一眼能跟假期区分开）。
+ * 今天（蓝底）优先，所以每条都用 :not(.is-today) 让开。
+ */
+
+.cs-cell.is-off:not(.is-today) {
+    background: #fdeceb;
+}
+
+.cs-cell.is-off:not(.is-today):hover {
+    background: #fbe0df;
+}
+
+/* 数字跟着转红；农历那行压一档，别和数字抢 */
+.cs-cell.is-off:not(.is-today) .cs-num {
+    color: #e5484d;
+}
+
+.cs-cell.is-off:not(.is-today) .cs-sub {
+    /* 浅粉底上要再深一档，否则「春节」「雨水」这些会糊成一片白 */
+    color: #8a7f83;
+}
+
+.cs-cell.is-work:not(.is-today) {
+    background: #e8f7ee;
+}
+
+.cs-cell.is-work:not(.is-today):hover {
+    background: #dbf1e4;
+}
+
+.cs-cell.is-work:not(.is-today) .cs-num {
+    color: #16a34a;
+}
+
+.cs-cell.is-work:not(.is-today) .cs-sub {
+    color: #6b7570;
+}
+
+/*
+ * 相邻月份（固定 6 行里借位显示的那几天）也带假期数据，
+ * 但底色一律不铺 —— 铺了会让人以为「这个月放了这么多天」。
+ * 只留一个小灰字，扫到就知道那天是休是班，又不抢本月的注意力。
+ */
+.cs-cell.is-out.is-off,
+.cs-cell.is-out.is-work {
+    background: transparent;
+}
+
+.cs-cell.is-out.is-off .cs-off,
+.cs-cell.is-out.is-work .cs-off {
+    color: #cfd5dd;
+}
+
+.cs-cell.is-out.is-off .cs-sub,
+.cs-cell.is-out.is-work .cs-sub {
+    color: #d3d8df;
+}
+
+/* 左上角那个「休 / 班」：休红、班绿，跟底色同一套 */
+.cs-off {
+    position: absolute;
+    top: 7px;
+    left: 9px;
+    font-size: 12px;
+    line-height: 1;
+    font-weight: 700;
+    color: #e5484d;
+}
+
+.cs-off.is-work {
+    color: #16a34a;
+}
+
+/* 今天整格蓝底，小字跟数字一起翻白 */
+.cs-cell.is-today .cs-off {
+    color: rgba(255, 255, 255, .92);
+}
+
+/* 切月时代价最小：旧内容先压暗，别清空（清空会让面板塌一下） */
+.cs-grid.is-loading {
+    opacity: .45;
+    pointer-events: none;
+}
+
+.cs-loading {
+    grid-column: 1 / -1;
+    padding: 30px 0;
+    font-size: 13px;
+    color: #97a0ab;
+    text-align: center;
+}
+
+/* 右侧当天详情 */
+.cs-side {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 336px;
+    padding: 20px 20px 18px;
+    border-left: 1px solid #eceef2;
+    background: #f7f8fa;
+    /* 内容比月历高就在这一列里滚，不去撑面板 */
+    overflow-y: auto;
+    scrollbar-width: none;
+}
+
+.cs-side::-webkit-scrollbar {
+    display: none;
+}
+
+/*
+ * 大数字：不加底色、不做方块，纯靠字号和字重站起来。
+ * 原来是个 74×74 的蓝底白字方块，压着下面三行像块按钮；
+ * 换成纯字之后整列是「大数字 → 说明文字 → 列表」的节奏。
+ */
+.cs-chip {
+    margin: 0;
+    font-size: 78px;
+    font-weight: 500;
+    line-height: .95;
+    letter-spacing: -1.5px;
+    color: #1f2329;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+/* 三行说明：农历 / 干支 / 当年第几天，统一居中、行距放松 */
+.cs-lunar {
+    margin: 20px 0 0;
+    font-size: 14.5px;
+    line-height: 1.7;
+    letter-spacing: .4px;
+    color: #3d4450;
+    text-align: center;
+}
+
+.cs-gz {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.7;
+    color: #3d4450;
+    text-align: center;
+}
+
+.cs-meta {
+    margin: 0;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #e4e7ec;
+    font-size: 13.5px;
+    line-height: 1.8;
+    color: #5b6472;
+    text-align: center;
+}
+
+/* 「第 319 天 / 第 46 周」里的数字挑出来染色，跟参考图一样 */
+.cs-meta b {
+    color: #f0912f;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 黄历：一行一项，左图标 + 右文字 ---------- */
+
+.cs-al {
+    margin: 0;
+}
+
+.cs-al[hidden] {
+    display: none;
+}
+
+/* 月相 / 物候那一组：本身也是列表，只是单独一个容器 */
+.cs-al-list {
+    display: block;
+}
+
+.cs-al-list[hidden] {
+    display: none;
+}
+
+.cs-al-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 12px 0;
+    border-bottom: 1px solid #eef0f3;
+}
+
+.cs-al-row:last-child {
+    border-bottom: 0;
+}
+
+/* 左侧小方块图标：宜 / 忌 共用 */
+.cs-al-badge {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 21px;
+    height: 21px;
+    /* 文字不止一行时，小方块跟第一行对齐 */
+    margin-top: 1px;
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+    color: #fff;
+}
+
+.cs-al-badge.is-yi {
+    background: #2f9e5e;
+}
+
+.cs-al-badge.is-ji {
+    background: #e5484d;
+}
+
+.cs-al-badge.is-moon {
+    background: #f0b429;
+    font-size: 13px;
+}
+
+.cs-al-badge.is-hou {
+    background: #4a9de0;
+    font-size: 12px;
+}
+
+/* 右侧文字一律右对齐，跟左边图标形成两列 */
+.cs-al-text {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: #3d4450;
+    text-align: right;
+    word-break: break-word;
+}
+
+/*
+ * 神位：一行两项（name value name value），5~6 项正好排三行。
+ * 原来一项一行要占 6 行 150 多像素 —— 这是右栏要不要滚动的主要原因。
+ */
+.cs-al-god {
+    display: grid;
+    grid-template-columns: auto 1fr auto 1fr;
+    gap: 11px 8px;
+    margin: 14px 0 0;
+    padding-top: 14px;
+    border-top: 1px dashed #e4e7ec;
+    font-size: 12.5px;
+}
+
+.cs-al-god dt {
+    color: #97a0ab;
+}
+
+.cs-al-god dd {
+    margin: 0;
+    padding-right: 6px;
+    color: #3d4450;
+}
+
+.cs-al.is-loading .cs-al-text {
+    color: #c2c8d0;
+}
+
+/*
+ * 矮窗口（笔记本半屏那种 620 上下）：按默认 76 的格子，第六行会被挤出面板。
+ * 这里压一档，保证 6 行整整齐齐露出来 —— 日历少一行比字小一圈难受得多。
+ */
+@media (max-height: 700px) and (min-width: 821px) {
+    .cs-main {
+        padding: 18px 22px 16px;
+    }
+
+    .cs-bar {
+        margin-bottom: 12px;
+    }
+
+    .cs-week {
+        padding-bottom: 6px;
+    }
+
+    .cs-cell {
+        min-height: 64px;
+        padding: 6px 2px;
+        gap: 3px;
+    }
+
+    .cs-grid {
+        min-height: calc(6 * 64px + 5 * 6px);
+    }
+
+    .cs-num {
+        font-size: 18px;
+    }
+
+    /* 窄屏也别掉到 11.5 —— 中文在这个尺寸上发虚 */
+    .cs-sub {
+        font-size: 12.5px;
+    }
+}
+
+@media (max-width: 520px) {
+    /* 窄屏放不下 4 个 92px 的格子，退到 3 列 */
+    .folder-modal-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px 4px;
+    }
+
+    .folder-modal-panel {
+        width: 100%;
+    }
+
+    .folder-modal-name {
+        width: 160px;
+        font-size: 20px;
+    }
+}
+
+@media (max-width: 820px) {
+    .cal-sheet {
+        padding: 0;
+    }
+
+    .cs-panel {
+        width: 100%;
+        height: 100%;
+        max-height: 100%;
+        padding-right: 0;
+        border-radius: 0;
+        /* 手机上右栏（当天详情 / 宜忌 / 神位）整块不要了，只剩月历撑满整屏 */
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    /*
+     * 工具栏：桌面那一排是「年份框 + 月份下拉 + 两颗箭头 + 今天 + 周日/周一切换」，
+     * 直接搬到 390 宽的手机上会挤成一条（年份框 96 宽、gap 10，加起来 412 > 362）。
+     * 手机上按日历 App 的通行做法：年份/月份去掉边框做成「2026年11月」标题，
+     * 尺寸压一档、gap 收窄，一行就能排开，右边那颗周起始开关自然靠右。
+     */
+    /*
+     * 工具栏：桌面那排是「年份框 + 月份下拉 + 两箭头 + 今天 + 周起始」，直接搬进 390 宽会挤爆
+     * （96 + 78 + 34×3 + 100 + gap 50 > 362）。手机上照日历 App 的排法铺成两行：
+     *   第一行  [ 2026 ]              [ 周日 | 周一 ]     ← 右上角还浮着关闭叉号
+     *   第二行  十一月  [ ‹ ] [ › ]              [ 今天 ]
+     * 用 grid 排而不是 flex-wrap：DOM 顺序是「年 → 月 → 箭头 → 今天 → 周起始」，
+     * 要让「周起始」跳到第一行，只能靠显式的行列指定。
+     */
+    .cs-bar {
+        display: grid;
+        grid-template-columns: auto auto auto 1fr;
+        align-items: center;
+        gap: 2px 6px;
+        margin-bottom: 8px;
+        /* 右上角那颗浮动的关闭按钮（34 宽 + right 12），不让位的话会压住周起始开关 */
+        padding-right: 46px;
+    }
+
+    .cs-year,
+    .cs-month {
+        border: 0;
+        background: transparent;
+        color: #1f2329;
+        font-family: inherit;
+    }
+
+    /* 年份做成胶囊（参考图左上角那颗），点到它照样能改年份 */
+    .cs-year-wrap {
+        display: block;
+        position: relative;
+        grid-area: 1 / 1 / 2 / 2;
+        justify-self: start;
+        width: 84px;
+        height: 34px;
+    }
+
+    .cs-year {
+        width: 100%;
+        height: 34px;
+        padding: 0 24px 0 12px;
+        border-radius: 999px;
+        background: #f3f4f6;
+        font-size: 15px;
+        font-weight: 600;
+        text-align: left;
+    }
+
+    .cs-year-suf {
+        display: block;
+        position: absolute;
+        top: 50%;
+        right: 11px;
+        font-style: normal;
+        font-size: 15px;
+        font-weight: 600;
+        color: #1f2329;
+        pointer-events: none;
+        transform: translateY(-50%);
+    }
+
+    /* 手机上别露出 number input 那对上下小箭头（会多出 20px 还很难点） */
+    .cs-year::-webkit-outer-spin-button,
+    .cs-year::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+
+    .cs-year {
+        -moz-appearance: textfield;
+        appearance: textfield;
+    }
+
+    /* 月份 = 30px 大标题（还是那个 select，点它照样能出月份列表） */
+    .cs-month {
+        grid-area: 2 / 1 / 3 / 2;
+        justify-self: start;
+        height: 40px;
+        padding: 0;
+        font-size: 29px;
+        font-weight: 800;
+        letter-spacing: .5px;
+        -webkit-appearance: none;
+        appearance: none;
+    }
+
+    .cs-step {
+        width: 34px;
+        height: 34px;
+        border: 0;
+        border-radius: 50%;
+        background: #f3f4f6;
+        color: #4b5563;
+    }
+
+    .cs-step[data-cal-step="-1"] { grid-area: 2 / 2 / 3 / 3; }
+    .cs-step[data-cal-step="1"]  { grid-area: 2 / 3 / 3 / 4; }
+
+    /*
+     * 「今天」按钮和「周日/周一」开关手机上不要了（老卢 1.7.8 要求）：
+     * 手机日历只用来看月份和翻月，右上角还浮着关闭叉号，这一排再挤三颗按钮太碎。
+     * 桌面上两个都留着。
+     */
+    .cs-today,
+    .cs-wkstart {
+        display: none;
+    }
+
+    .cs-main {
+        /* 撑满整屏：工具栏和星期行按内容排，剩下的全给日历网格 */
+        flex: 1;
+        min-height: 0;
+        padding: 12px 14px 8px;
+    }
+
+    .cs-week {
+        gap: 0;
+        padding-bottom: 6px;
+        font-size: 12.5px;
+        color: #9aa3af;
+    }
+
+    .cs-grid {
+        flex: 1;
+        min-height: 0;
+        overflow: hidden;
+        /* 2px 缝：假期整格铺了底色，无缝会连成一条带子，看不出是一天一天 */
+        gap: 2px;
+        /* 6 行等分剩余高度，整屏不留空 */
+        grid-auto-rows: 1fr;
+    }
+
+    /* 右栏（当天详情 / 宜忌 / 神位 / 星座）手机上整块不要了，月历独占一屏 */
+    .cs-side {
+        display: none;
+    }
+
+    /*
+     * 日格：桌面是 76 高的圆角块，手机上改成「数字 + 农历」各占一行的方阵。
+     * 今天不给整格铺蓝 —— 格子在手机上又高又宽，铺出来是个竖条，
+     * 改成只给数字套一个 42 的圆（参考图里那种圆），农历文字跟着变蓝。
+     */
+    .cs-cell {
+        min-height: 0;
+        aspect-ratio: auto;
+        gap: 2px;
+        padding: 0;
+        border-radius: 0;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+    }
+
+    .cs-cell:hover {
+        background: transparent;
+    }
+
+    .cs-cell.is-today {
+        border-radius: 0;
+        background: transparent;
+    }
+
+    .cs-cell.is-today .cs-sub {
+        color: #2f6bff;
+    }
+
+    /* 假期 / 调休整格底色：手机上格子是方阵，给个圆角才像「一格」 */
+    .cs-cell.is-off,
+    .cs-cell.is-work {
+        border-radius: 8px;
+    }
+
+    /* 手机上「今天」不铺底（只画数字后面的蓝圆），白色角标会消失，改回绿的 */
+    .cs-cell.is-today .cs-off {
+        color: #e5484d;
+    }
+
+    .cs-cell.is-today .cs-off.is-work {
+        color: #16a34a;
+    }
+
+    /* 选中的（不是今天）：数字后面一层浅蓝圆，别再给整格描边 */
+    .cs-cell.is-on {
+        box-shadow: none;
+    }
+
+    /*
+     * 圆用伪元素画在数字背后，数字本身保持原样（不改宽高、不加负 margin）。
+     * 之前是给 .cs-num 实打实一个 42×42 的方块 + margin:-6px 0 -2px，
+     * 数字被那一坨撑着往上挪了几像素，跟同排的 08 / 11 就不在一条水平线上了。
+     * 现在线盒尺寸一点没变，圆只是「画上去」的。
+     */
+    .cs-cell.is-today .cs-num,
+    .cs-cell.is-on:not(.is-today) .cs-num {
+        position: relative;
+        z-index: 0;
+    }
+
+    .cs-cell.is-today .cs-num {
+        color: #fff;
+    }
+
+    .cs-cell.is-on:not(.is-today) .cs-num {
+        color: #2f6bff;
+    }
+
+    .cs-cell.is-today .cs-num::before,
+    .cs-cell.is-on:not(.is-today) .cs-num::before {
+        content: '';
+        position: absolute;
+        left: 50%;
+        /* 数字的视觉中心比线盒中心高一点点，往下挪 1px 才对得上 */
+        top: calc(50% + 1px);
+        z-index: -1;
+        width: 40px;
+        height: 40px;
+        margin: -20px 0 0 -20px;
+        border-radius: 50%;
+    }
+
+    .cs-cell.is-today .cs-num::before {
+        background: #2f6bff;
+    }
+
+    .cs-cell.is-on:not(.is-today) .cs-num::before {
+        background: #eaf0ff;
+    }
+
+    .cs-num {
+        font-size: 23px;
+        font-weight: 600;
+    }
+
+    .cs-sub {
+        font-size: 11.5px;
+        line-height: 1.2;
+    }
+}
+
+body.wallpaper-ready .wallpaper-photo::before {
+    opacity: 1;
+}
+
+
+/* ---------- 添加弹窗：手机端 ---------- */
+
+@media (max-width: 720px) {
+    .drawer {
+        /* 手机上不做「居中悬浮」，直接铺满，省掉 24px 边距换可用宽度 */
+        width: 100%;
+        max-width: 100%;
+        height: 100%;
+        max-height: 100%;
+        border: 0;
+        border-radius: 0;
+    }
+
+    .drawer-head {
+        padding: 12px 14px 10px;
+        gap: 10px;
+    }
+
+    .drawer-tabs button {
+        height: 30px;
+        padding: 0 13px;
+        font-size: 12.5px;
+    }
+
+    .drawer-search {
+        width: calc(100% - 28px);
+        height: 42px;
+        margin-bottom: 12px;
+    }
+
+    /* 分类在手机上从左边起，居中会让第一个「全部」被推到屏幕外看不见 */
+    .drawer-cats {
+        justify-content: flex-start;
+        gap: 14px;
+        padding: 0 14px;
+    }
+
+    .drawer-cats button {
+        padding: 5px 8px 12px;
+        font-size: 13.5px;
+    }
+
+    .drawer-list {
+        grid-template-columns: 1fr;
+        padding: 0 14px 18px;
+    }
+
+    .mn-form {
+        grid-template-columns: 1fr;
+        padding: 4px 14px 20px;
+    }
+
+    .mn-actions {
+        max-width: none;
+    }
+
+    /* 手机上只剩「共 N 个」一行，用 flex 居中；grid 的 0/auto/0 会把字压成竖排 */
+    .drawer-pager {
+        display: flex;
+        justify-content: center;
+        padding: 8px 14px 10px;
+    }
+
+    .pager-side {
+        display: none;
+    }
+}
+
+/* ---------- 手机端：小组件弹窗铺满屏 ---------- */
+
+/*
+ * 扫雷 472 高、计算器 550 高、2048 473 高 —— 这些在 844 屏上居中悬着，
+ * 四周露出一圈壁纸，看着像「没加载完」。手机上统一铺满，圆角也去掉，
+ * 跟系统弹窗的行为一致；内部再按比例把内容撑开。
+ */
+@media (max-width: 720px) {
+    #calc-sheet,
+    #conv-sheet,
+    #sweeper-sheet,
+    #game2048-sheet,
+    #food-sheet,
+    #image-sheet,
+    #devtools-sheet,
+    #amt-sheet,
+    #note-sheet {
+        padding: 0;
+        align-items: stretch;
+    }
+
+    /* 这三个外面还套了一层 root，通配掉中间层，里面的 app 再各自撑满 */
+    #food-sheet > div:not(.cs-mask),
+    #image-sheet > div:not(.cs-mask),
+    #note-sheet > div:not(.cs-mask),
+    #calc-sheet .clc-panel,
+    #conv-sheet .cv-panel,
+    #sweeper-sheet .sw-panel,
+    #game2048-sheet .g2-panel,
+    #devtools-sheet .dt-root,
+    #amt-sheet .ac-root,
+    #food-sheet .fd-app,
+    #image-sheet .ic-app,
+    #note-sheet .noteApp {
+        width: 100%;
+        max-width: 100%;
+        height: 100%;
+        max-height: 100%;
+        margin: 0;
+        border-radius: 0;
+    }
+}
+
+/*
+ * 版本号贴左、签名贴右（见 .foot 的 space-between）。
+ *
+ * 之前是「版本号 + 圆点 + 签名」挤在中间一行，看着像一句注释；
+ * 也会出现「版本号还在左边」的错觉（绝对定位那版留下的印象）。
+ */
+.foot-ver {
+    font-size: 11.5px;
+    letter-spacing: .2px;
+    opacity: .62;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+/* 签名靠右；只剩签名没有版本号时也靠右，别滑回左边 */
+.foot-bio {
+    margin-left: auto;
+    text-align: right;
+}
+
+/*
+ * 手机底部只留版本号。
+ *
+ * 签名那行在 390 屏上会折成两三行，而版本号是绝对定位贴左下角的，
+ * 两者直接叠在一起（字压字）。手机上签名本来也没地方放，砍掉。
+ */
+@media (max-width: 720px) {
+    /*
+     * 手机上页脚不再贴视口底，改成跟内容的最后一行后面。
+     * 贴底的话它永远盖在图标名字上（body 是 flex 列、文档整体滚动，
+     * fixed 的页脚不会让内容避开它），看着就是「版本号和名字叠在一起」。
+     */
+    .foot {
+        position: static;
+        justify-content: flex-start;
+        padding: 2px 16px calc(14px + env(safe-area-inset-bottom));
+    }
+
+    /* 页脚已经进文档流占位，底部那 68px 的预留就不需要了 */
+    .page {
+        padding-bottom: 12px;
+    }
+
+    /* 签名在 390 屏上要折两三行，手机上只留版本号（它自己就贴左了） */
+    .foot-bio {
+        display: none;
+    }
+
+    .foot-ver {
+        font-size: 11px;
+        opacity: .45;
+    }
+}
+
+/* ---------- 手机端：纪念日弹窗改上下堆叠 ---------- */
+
+/*
+ * .cm-body 是「表单 1fr + 预览固定 320px」的网格。
+ * 手机上面板只有 346 宽，预览吃掉 320，表单只剩 26px —— 标签全竖排、输入框看不见。
+ * 改成上下：预览在上（先看到效果），表单在下面滚。
+ */
+@media (max-width: 720px) {
+    .card-modal {
+        padding: 0;
+        align-items: stretch;
+    }
+
+    .card-modal-box {
+        width: 100%;
+        height: 100%;
+        max-height: 100%;
+        border-radius: 0;
+    }
+
+    .cm-body {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto minmax(0, 1fr);
+        overflow-y: auto;
+    }
+
+    .cm-preview {
+        order: -1;
+        border-left: 0;
+        border-bottom: 1px solid var(--mn-border);
+        padding: 16px 14px;
+    }
+
+    .cm-form {
+        padding: 16px 14px 20px;
+        overflow: visible;
+    }
+}
+
+/* ---------- 手机端：长按弹菜单（访客） ---------- */
+
+/*
+ * 手机没有右键，nav.js 给访客挂了 480ms 长按弹同一个菜单。
+ * 但 iOS 长按链接会先弹自己的「拷贝 / 打开」气泡，把这个菜单压住 ——
+ * -webkit-touch-callout: none 才能按住它（user-select 管不到这层）。
+ */
+@media (max-width: 720px) {
+    .app-cell {
+        -webkit-touch-callout: none;
+    }
+}
+
+/* ---------- 游戏战绩面板（1.6.48，扫雷 / 2048 共用一套 DOM） ---------- */
+
+.gs-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-top, 90);   /* 压在 cal-sheet(70) 之上 */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+
+.gs-overlay[hidden] {
+    display: none;
+}
+
+.gs-mask {
+    position: absolute;
+    inset: 0;
+    background: rgba(8, 12, 20, .42);
+    backdrop-filter: blur(3px);
+}
+
+.gs-panel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: min(560px, 100%);
+    max-height: min(680px, 100%);
+    border-radius: 14px;
+    background: #ffffff;
+    color: #1d1d1f;
+    box-shadow: 0 26px 70px rgba(8, 12, 22, .34);
+    overflow: hidden;
+    font-size: 13px;
+}
+
+.gs-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 18px 12px;
+    border-bottom: 1px solid #e5e5ea;
+}
+
+.gs-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.gs-body {
+    padding: 16px 18px 18px;
+    overflow-y: auto;
+}
+
+.gs-kpis,
+.gs-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+
+.gs-kpi {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 14px 8px;
+    border-radius: 10px;
+    background: #f5f5f7;
+}
+
+.gs-kpi-v {
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.1;
+}
+
+.gs-kpi-l {
+    font-size: 12px;
+    color: #6e6e73;
+}
+
+.gs-sec {
+    margin-top: 20px;
+}
+
+.gs-sec h3 {
+    margin: 0 0 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #1d1d1f;
+}
+
+.gs-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+}
+
+.gs-table th,
+.gs-table td {
+    padding: 8px 6px;
+    text-align: left;
+    border-bottom: 1px solid #f0f0f2;
+}
+
+.gs-table th {
+    color: #8e8e93;
+    font-weight: 500;
+}
+
+.gs-table .is-win {
+    color: #d8453f;            /* 中文语境：胜用红 */
+    font-weight: 600;
+}
+
+.gs-table .is-lose {
+    color: #6e6e73;
+}
+
+.gs-empty {
+    margin: 0;
+    padding: 18px 0;
+    text-align: center;
+    color: #8e8e93;
+    font-size: 12.5px;
+}
+
+.gs-foot {
+    padding: 10px 18px;
+    border-top: 1px solid #e5e5ea;
+    color: #8e8e93;
+    font-size: 12px;
+}
+
+@media (max-width: 600px) {
+    .gs-overlay {
+        padding: 0;
+    }
+
+    .gs-panel {
+        width: 100%;
+        height: 100%;
+        max-height: none;
+        border-radius: 0;
+    }
+
+    .gs-kpi-v {
+        font-size: 19px;
+    }
+}
+
+/* ==========================================================================
+   iTab 风格左侧毛玻璃分类侧栏（桌面端） + 底部毛玻璃胶囊栏（移动端）
+   ========================================================================== */
+
+/* 确保分类筛选/访客隐藏对卡片、文件夹和普通站点全部生效，不被显式 display 覆盖 */
+.app-cell[hidden],
+.app-card[hidden],
+.app-folder[hidden] {
+    display: none !important;
+}
+
+.itab-rail {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 25;
+    width: 72px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 16px 6px 14px;
+    background: rgba(255, 255, 255, .58);
+    border-right: 1px solid rgba(18, 24, 38, .08);
+    backdrop-filter: blur(22px) saturate(165%);
+    -webkit-backdrop-filter: blur(22px) saturate(165%);
+    color: var(--text-2);
+    transition: transform .26s cubic-bezier(.4, 0, .2, 1),
+                opacity .22s ease,
+                background-color .2s ease;
+    user-select: none;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .itab-rail {
+        background: rgba(18, 22, 30, .66);
+        border-right-color: rgba(255, 255, 255, .08);
+    }
+}
+
+:root[data-theme="dark"] .itab-rail {
+    background: rgba(18, 22, 30, .66);
+    border-right-color: rgba(255, 255, 255, .08);
+}
+
+body.has-wallpaper .itab-rail {
+    background: rgba(14, 18, 26, .34);
+    border-right-color: rgba(255, 255, 255, .14);
+    color: rgba(255, 255, 255, .78);
+}
+
+.itab-list {
+    flex: 1;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    padding: 4px 0;
+}
+
+.itab-list::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+}
+
+/* 分类较少时在侧栏垂直居中，多于视口高度时平滑滚动 */
+.itab-list::before,
+.itab-list::after {
+    content: "";
+    flex: 1 0 4px;
+}
+
+.itab-item {
+    position: relative;
+    flex: none;
+    width: 60px;
+    min-height: 52px;
+    padding: 7px 3px 6px;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    color: inherit;
+    background: transparent;
+    transition: background-color .16s ease, color .16s ease, transform .14s ease;
+}
+
+.itab-item::before {
+    content: "";
+    position: absolute;
+    left: -6px;
+    top: 50%;
+    width: 3px;
+    height: 0;
+    border-radius: 0 3px 3px 0;
+    background: var(--accent);
+    transform: translateY(-50%);
+    opacity: 0;
+    transition: height .2s cubic-bezier(.4, 0, .2, 1), opacity .18s ease;
+}
+
+body.has-wallpaper .itab-item::before {
+    background: #ffffff;
+}
+
+.itab-item:hover {
+    background: rgba(15, 20, 25, .06);
+    color: var(--text);
+}
+
+body.has-wallpaper .itab-item:hover {
+    background: rgba(255, 255, 255, .14);
+    color: #ffffff;
+}
+
+.itab-item:active {
+    transform: scale(.94);
+}
+
+.itab-item.is-active {
+    background: color-mix(in srgb, var(--accent) 13%, transparent);
+    color: var(--accent);
+    font-weight: 600;
+}
+
+body.has-wallpaper .itab-item.is-active {
+    background: rgba(255, 255, 255, .24);
+    color: #ffffff;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22);
+}
+
+.itab-item.is-active::before {
+    height: 22px;
+    opacity: 1;
+}
+
+.itab-ico {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    flex: none;
+}
+
+.itab-ico svg {
+    display: block;
+}
+
+.itab-label {
+    display: block;
+    max-width: 56px;
+    font-size: 11px;
+    line-height: 1.2;
+    letter-spacing: .01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.itab-foot {
+    flex: none;
+    width: 100%;
+    padding-top: 8px;
+    margin-top: 4px;
+    border-top: 1px solid rgba(18, 24, 38, .07);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+body.has-wallpaper .itab-foot {
+    border-top-color: rgba(255, 255, 255, .14);
+}
+
+.itab-add,
+.itab-collapse {
+    width: 38px;
+    height: 36px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    color: inherit;
+    transition: background-color .16s ease, color .16s ease, transform .14s ease;
+}
+
+.itab-add:hover,
+.itab-collapse:hover {
+    background: rgba(15, 20, 25, .07);
+    color: var(--text);
+}
+
+body.has-wallpaper .itab-add:hover,
+body.has-wallpaper .itab-collapse:hover {
+    background: rgba(255, 255, 255, .16);
+    color: #ffffff;
+}
+
+.itab-add:active,
+.itab-collapse:active {
+    transform: scale(.92);
+}
+
+/* 桌面端折叠后：左侧边缘轻透悬浮展开把手 */
+.itab-expand {
+    position: fixed;
+    left: 0;
+    top: 50%;
+    z-index: 24;
+    width: 22px;
+    height: 54px;
+    border-radius: 0 12px 12px 0;
+    display: grid;
+    place-items: center;
+    background: rgba(255, 255, 255, .64);
+    border: 1px solid rgba(18, 24, 38, .08);
+    border-left: 0;
+    backdrop-filter: blur(18px) saturate(150%);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+    color: var(--text-2);
+    transform: translate(-100%, -50%);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform .24s cubic-bezier(.4, 0, .2, 1),
+                opacity .2s ease,
+                width .16s ease,
+                background-color .16s ease,
+                color .16s ease;
+}
+
+body.has-wallpaper .itab-expand {
+    background: rgba(14, 18, 26, .42);
+    border-color: rgba(255, 255, 255, .16);
+    color: rgba(255, 255, 255, .82);
+}
+
+.itab-expand:hover {
+    width: 28px;
+    color: var(--text);
+}
+
+body.has-wallpaper .itab-expand:hover {
+    background: rgba(14, 18, 26, .62);
+    color: #ffffff;
+}
+
+/* 桌面端：为 72px 侧栏留出视觉对称空间，不遮挡左上角按钮与页脚 */
+@media (min-width: 768px) {
+    body.has-itab .add-btn {
+        left: 90px;
+        transition: left .24s cubic-bezier(.4, 0, .2, 1), color .18s ease, opacity .18s ease;
+    }
+
+    body.has-itab .page {
+        max-width: calc(var(--max) + 72px);
+        padding-left: calc(72px + 24px);
+        transition: padding-left .24s cubic-bezier(.4, 0, .2, 1), max-width .24s cubic-bezier(.4, 0, .2, 1);
+    }
+
+    body.has-itab .foot {
+        padding-left: calc(72px + 24px);
+        transition: padding-left .24s cubic-bezier(.4, 0, .2, 1), color .2s ease, text-shadow .2s ease;
+    }
+
+    /* 折叠态：侧栏收起，内容区与按钮回归全宽居中，边缘显现展开把手 */
+    body.has-itab.is-itab-collapsed .itab-rail {
+        transform: translateX(-100%);
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    body.has-itab.is-itab-collapsed:not(.is-minimal) .itab-expand {
+        transform: translate(0, -50%);
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    body.has-itab.is-itab-collapsed .add-btn {
+        left: 18px;
+    }
+
+    body.has-itab.is-itab-collapsed .page,
+    body.has-itab.is-minimal .page {
+        max-width: var(--max);
+        padding-left: 24px;
+    }
+
+    body.has-itab.is-itab-collapsed .foot,
+    body.has-itab.is-minimal .foot {
+        padding-left: 24px;
+    }
+}
+
+/* 纯净模式下侧栏优雅收起 */
+body.is-minimal .itab-rail {
+    transform: translateX(-100%);
+    opacity: 0;
+    pointer-events: none;
+}
+
+body.is-minimal .cat-empty {
+    display: none;
+}
+
+/* 分类切换轻量淡入动效 */
+.apps.is-cat-switching {
+    animation: itab-fade-in .2s cubic-bezier(.22, .68, .3, 1);
+}
+
+@keyframes itab-fade-in {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* 空分类提示卡片 */
+.cat-empty {
+    margin: 28px auto 0;
+    padding: 28px 24px;
+    max-width: 340px;
+    border-radius: 16px;
+    text-align: center;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+}
+
+.cat-empty[hidden] {
+    display: none;
+}
+
+.cat-empty-text {
+    margin: 0 0 14px;
+    font-size: 13.5px;
+    color: var(--text-2);
+}
+
+.cat-empty-actions {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+}
+
+.cat-empty-btn {
+    height: 34px;
+    padding: 0 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    color: var(--text);
+    background: rgba(128, 128, 128, .12);
+    transition: background-color .16s ease, transform .14s ease;
+}
+
+.cat-empty-btn:hover {
+    background: rgba(128, 128, 128, .2);
+}
+
+.cat-empty-btn.is-primary {
+    background: var(--accent);
+    color: #ffffff;
+}
+
+.cat-empty-btn.is-primary:hover {
+    filter: brightness(1.06);
+}
+
+body.has-wallpaper .cat-empty {
+    background: rgba(16, 20, 28, .38);
+    border-color: rgba(255, 255, 255, .18);
+}
+
+body.has-wallpaper .cat-empty-btn:not(.is-primary) {
+    background: rgba(255, 255, 255, .18);
+    color: #ffffff;
+}
+
+/* 移动端：变为底部毛玻璃横向胶囊分类栏，零横向溢出 */
+@media (max-width: 767px) {
+    .itab-rail {
+        top: auto;
+        right: 0;
+        left: 0;
+        bottom: 0;
+        width: 100%;
+        height: calc(56px + env(safe-area-inset-bottom));
+        flex-direction: row;
+        padding: 6px 10px calc(6px + env(safe-area-inset-bottom));
+        border-right: 0;
+        border-top: 1px solid rgba(18, 24, 38, .08);
+    }
+
+    body.has-wallpaper .itab-rail {
+        border-top-color: rgba(255, 255, 255, .16);
+        background: rgba(14, 18, 26, .48);
+    }
+
+    .itab-list {
+        flex-direction: row;
+        align-items: center;
+        overflow-x: auto;
+        overflow-y: hidden;
+        padding: 0 2px;
+        gap: 6px;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .itab-list::before,
+    .itab-list::after {
+        display: none;
+    }
+
+    .itab-item {
+        width: auto;
+        min-width: 60px;
+        min-height: 38px;
+        height: 38px;
+        padding: 0 12px;
+        flex-direction: row;
+        gap: 5px;
+        border-radius: 999px;
+    }
+
+    .itab-item::before {
+        display: none;
+    }
+
+    .itab-ico {
+        width: 17px;
+        height: 17px;
+    }
+
+    .itab-ico svg {
+        width: 16px;
+        height: 16px;
+    }
+
+    .itab-label {
+        max-width: 96px;
+        font-size: 12.5px;
+    }
+
+    .itab-foot {
+        width: auto;
+        padding-top: 0;
+        padding-left: 6px;
+        margin-top: 0;
+        margin-left: 4px;
+        border-top: 0;
+        border-left: 1px solid rgba(18, 24, 38, .08);
+        flex-direction: row;
+    }
+
+    body.has-wallpaper .itab-foot {
+        border-left-color: rgba(255, 255, 255, .16);
+    }
+
+    .itab-collapse,
+    .itab-expand {
+        display: none !important;
+    }
+
+    body.is-minimal .itab-rail {
+        transform: translateY(100%);
+    }
+
+    body.has-itab .foot {
+        padding-bottom: calc(68px + env(safe-area-inset-bottom));
+    }
+
+    body.has-itab .page {
+        padding-bottom: calc(20px + env(safe-area-inset-bottom));
+    }
+}
+
+/* ---------- 移动到分类弹窗 ---------- */
+
+.cat-move-modal {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-sheet, 70);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.cat-move-modal[hidden] {
+    display: none;
+}
+
+.cat-move-mask {
+    position: absolute;
+    inset: 0;
+    background: rgba(10, 14, 22, .42);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+}
+
+.cat-move-box {
+    position: relative;
+    width: min(340px, 100%);
+    max-height: min(460px, 82vh);
+    display: flex;
+    flex-direction: column;
+    border-radius: 16px;
+    background: var(--panel);
+    color: var(--panel-text);
+    border: 1px solid var(--panel-line);
+    box-shadow: 0 24px 64px rgba(10, 14, 24, .28);
+    overflow: hidden;
+    animation: itab-fade-in .18s cubic-bezier(.22, .68, .3, 1);
+}
+
+.cat-move-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 16px 6px;
+}
+
+.cat-move-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.cat-move-x {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    color: var(--panel-text-2);
+    transition: background-color .14s ease, color .14s ease;
+}
+
+.cat-move-x:hover {
+    background: var(--mn-bg-hover);
+    color: var(--panel-text);
+}
+
+.cat-move-sub {
+    margin: 0 16px 10px;
+    font-size: 12.5px;
+    color: var(--panel-text-2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.cat-move-list {
+    padding: 4px 10px 12px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.cat-move-opt {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    text-align: left;
+    font-size: 13.5px;
+    color: var(--panel-text);
+    transition: background-color .14s ease, color .14s ease;
+}
+
+.cat-move-opt:hover {
+    background: var(--mn-bg-hover);
+}
+
+.cat-move-opt.is-current {
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+    color: var(--accent);
+    font-weight: 600;
+}
+
+.cat-move-opt-check {
+    font-size: 12px;
+    color: var(--accent);
+    flex: none;
+}
+
+/* ---------- 新建 / 编辑自定义分类弹窗 ---------- */
+
+.cat-edit-box {
+    width: min(380px, 100%);
+    max-height: min(540px, 86vh);
+}
+
+.cat-edit-form {
+    padding: 8px 16px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    overflow-y: auto;
+}
+
+.cat-edit-field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.cat-edit-label {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--panel-text-2);
+}
+
+.cat-edit-field input {
+    height: 38px;
+    padding: 0 12px;
+    border: 1px solid var(--panel-line);
+    border-radius: 10px;
+    background: var(--panel);
+    color: var(--panel-text);
+    font: inherit;
+    font-size: 13.5px;
+    outline: none;
+    transition: border-color .16s ease, box-shadow .16s ease;
+}
+
+.cat-edit-field input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+.cat-edit-icons {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+}
+
+.cat-icon-opt {
+    height: 40px;
+    border-radius: 10px;
+    border: 1px solid var(--panel-line);
+    display: grid;
+    place-items: center;
+    color: var(--panel-text-2);
+    background: transparent;
+    transition: background-color .14s ease, border-color .14s ease, color .14s ease, transform .12s ease;
+}
+
+.cat-icon-opt:hover {
+    background: var(--mn-bg-hover);
+    color: var(--panel-text);
+}
+
+.cat-icon-opt.is-active {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 13%, transparent);
+    color: var(--accent);
+}
+
+.cat-restore-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding-top: 8px;
+    border-top: 1px solid var(--panel-line);
+}
+
+.cat-restore-wrap[hidden] {
+    display: none;
+}
+
+.cat-restore-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.cat-restore-chip {
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 999px;
+    border: 1px dashed var(--panel-line);
+    font-size: 12px;
+    color: var(--panel-text-2);
+    transition: border-color .14s ease, color .14s ease, background-color .14s ease;
+}
+
+.cat-restore-chip:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+
+.cat-edit-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding-top: 4px;
+}
+
+.cat-edit-cancel,
+.cat-edit-submit {
+    height: 35px;
+    padding: 0 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    transition: background-color .15s ease, filter .15s ease;
+}
+
+.cat-edit-cancel {
+    color: var(--panel-text-2);
+    background: var(--mn-bg-hover);
+}
+
+.cat-edit-cancel:hover {
+    color: var(--panel-text);
+}
+
+.cat-edit-submit {
+    background: var(--accent);
+    color: #ffffff;
+}
+
+.cat-edit-submit:hover {
+    filter: brightness(1.06);
+}

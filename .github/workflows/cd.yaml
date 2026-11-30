@@ -7,14 +7,16 @@ on:
 
 jobs:
   cd:
-    uses: halo-sigs/reusable-workflows/.github/workflows/plugin-cd.yaml@v3
-    secrets:
-      halo-pat: ${{ secrets.HALO_PAT }}
+    uses: halo-sigs/reusable-workflows/.github/workflows/plugin-cd.yaml@v5
     permissions:
       contents: write
     with:
-      app-id: app-UUaHP
-      node-version: 22
-      pnpm-version: 9
-      java-version: 21
-      ui-path: ui
+      app-id: "app-UUaHP"
+      sync-github-readme: true
+      ui-path: "ui"
+      artifacts-path: "build/libs"
+      node-version: "22"
+      pnpm-version: "9"
+      java-version: "21"
+    secrets:
+      halo-pat: ${{ secrets.HALO_PAT }}

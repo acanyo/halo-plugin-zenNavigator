@@ -4,15 +4,19 @@ on:
   push:
     branches:
       - master
+      - main
   pull_request:
     branches:
       - master
+      - main
+  workflow_dispatch:
 
 jobs:
   ci:
-    uses: halo-sigs/reusable-workflows/.github/workflows/plugin-ci.yaml@v3
+    uses: halo-sigs/reusable-workflows/.github/workflows/plugin-ci.yaml@v5
     with:
       ui-path: "ui"
-      pnpm-version: 9
-      node-version: 22
-      java-version: 21
+      node-version: "22"
+      pnpm-version: "9"
+      java-version: "21"
+      artifacts-path: "build/libs"

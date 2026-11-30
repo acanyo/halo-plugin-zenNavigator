@@ -9,8 +9,12 @@ import cc.lik.zenNavigator.entity.NavSite;
 import cc.lik.zenNavigator.finders.NavFinder;
 import cc.lik.zenNavigator.vo.NavGroupVo;
 import cc.lik.zenNavigator.vo.NavSiteVo;
-import io.github.resilience4j.core.StringUtils;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Component;
 import reactor.core.publisher.Flux;
@@ -24,7 +28,7 @@ import run.halo.app.extension.index.query.QueryFactory;
 @Component
 @RequiredArgsConstructor
 public class NavFinderImpl implements NavFinder {
-    
+
     private final ReactiveExtensionClient client;
 
     @Override
@@ -37,13 +41,14 @@ public class NavFinderImpl implements NavFinder {
     public Mono<ListResult<NavGroupVo>> listGroups(Integer page, Integer size) {
         return this.client.listBy(NavGroup.class, ListOptions.builder().build(),
                 PageRequestImpl.of(page, size, defaultGroupSort()))
-            .flatMap(listResult -> Flux.fromStream(listResult.get())
-                .map(group -> NavGroupVo.from(group).build())
-                .collectList()
-                .map(list -> new ListResult<>(
-                    listResult.getPage(), listResult.getSize(), listResult.getTotal(), list
-                ))
-            );
+            .map(listResult -> new ListResult<>(
+                listResult.getPage(),
+                listResult.getSize(),
+                listResult.getTotal(),
+                listResult.getItems().stream()
+                    .map(group -> NavGroupVo.from(group).build())
+                    .toList()
+            ));
     }
 
     @Override
@@ -66,13 +71,14 @@ public class NavFinderImpl implements NavFinder {
     public Mono<ListResult<NavSiteVo>> listSites(Integer page, Integer size) {
         return this.client.listBy(NavSite.class, ListOptions.builder().build(),
                 PageRequestImpl.of(page, size, defaultSiteSort()))
-            .flatMap(listResult -> Flux.fromStream(listResult.get())
-                .map(NavSiteVo::from)
-                .collectList()
-                .map(list -> new ListResult<>(
-                    listResult.getPage(), listResult.getSize(), listResult.getTotal(), list
-                ))
-            );
+            .map(listResult -> new ListResult<>(
+                listResult.getPage(),
+                listResult.getSize(),
+                listResult.getTotal(),
+                listResult.getItems().stream()
+                    .map(NavSiteVo::from)
+                    .toList()
+            ));
     }
 
     @Override
@@ -95,21 +101,42 @@ public class NavFinderImpl implements NavFinder {
             .map(NavSiteVo::from);
     }
 
+    /**
+     * Fetch all groups and sites in two parallel queries (avoiding N+1 DB lookups),
+     * then assemble each group's site list in O(G + S).
+     */
     @Override
     public Flux<NavGroupVo> getFullNavigation() {
-        return this.client.listAll(NavGroup.class, ListOptions.builder().build(), defaultGroupSort())
-            .concatMap(group -> {
-                var builder = NavGroupVo.from(group);
-                // 设置站点列表到分类中
-                return this.listSitesByGroup(group.getMetadata().getName())
-                    .collectList()
-                    .doOnNext(builder::sites)
-                    .then(Mono.fromSupplier(builder::build));
+        Mono<List<NavGroup>> groupsMono = this.client
+            .listAll(NavGroup.class, ListOptions.builder().build(), defaultGroupSort())
+            .collectList();
+        Mono<List<NavSiteVo>> sitesMono = this.listAllSites().collectList();
+
+        return Mono.zip(groupsMono, sitesMono)
+            .flatMapMany(tuple -> {
+                List<NavGroup> groups = tuple.getT1();
+                List<NavSiteVo> sites = tuple.getT2();
+
+                Map<String, List<NavSiteVo>> sitesByGroup = new LinkedHashMap<>();
+                for (NavSiteVo site : sites) {
+                    String groupName = site.getSpec() != null ? site.getSpec().getGroupName() : null;
+                    if (StringUtils.isNotBlank(groupName)) {
+                        sitesByGroup.computeIfAbsent(groupName, k -> new ArrayList<>()).add(site);
+                    }
+                }
+
+                List<NavGroupVo> result = new ArrayList<>(groups.size());
+                for (NavGroup group : groups) {
+                    String groupKey = group.getMetadata().getName();
+                    List<NavSiteVo> matchedSites = sitesByGroup.getOrDefault(groupKey, List.of());
+                    result.add(NavGroupVo.from(group).sites(matchedSites).build());
+                }
+                return Flux.fromIterable(result);
             });
     }
 
     /**
-     * 分类默认排序
+     * 分类默认排序：按优先级升序，其次创建时间降序
      */
     static Sort defaultGroupSort() {
         return Sort.by(
@@ -120,10 +147,11 @@ public class NavFinderImpl implements NavFinder {
     }
 
     /**
-     * 站点默认排序
+     * 站点默认排序：按优先级升序（支持后台拖拽排序），其次创建时间升序
      */
     static Sort defaultSiteSort() {
         return Sort.by(
+            asc("spec.priority"),
             asc("metadata.creationTimestamp"),
             asc("metadata.name")
         );

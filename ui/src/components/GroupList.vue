@@ -2,234 +2,401 @@
 import type { NavGroup, NavGroupList, NavSiteList } from "../types/index";
 import { axiosInstance } from "@halo-dev/api-client";
 import {
-    Dialog,
-    IconList,
-    VButton,
-    VCard,
-    VDropdownItem,
-    VEmpty,
-    VEntity,
-    VEntityField,
-    VLoading,
-    VStatusDot,
+  Dialog,
+  IconAddCircle,
+  IconList,
+  Toast,
+  VButton,
+  VDropdown,
+  VDropdownItem,
+  VLoading,
 } from "@halo-dev/components";
 import { useQuery } from "@tanstack/vue-query";
 import { useRouteQuery } from "@vueuse/router";
-import { ref, watch } from "vue";
+import { computed, ref, watch } from "vue";
 import { VueDraggable } from "vue-draggable-plus";
 import GroupEditingModal from "./GroupEditingModal.vue";
 
 const emit = defineEmits<{
-    (event: "select", group?: string): void;
+  (event: "select", group: string): void;
+  (event: "loaded", groups: NavGroup[]): void;
 }>();
 
 const groupEditingModal = ref(false);
-
 const updateGroup = ref<NavGroup>();
-
-const selectedGroup = useRouteQuery<string>("nav-group");
-
+const selectedGroup = useRouteQuery<string>("nav-group", "");
 const groups = ref<NavGroup[]>([]);
+const totalSiteCount = ref(0);
 
 async function computeGroupCounts() {
-    if (!groups.value?.length) return;
-    const promises = groups.value.map(async (group) => {
-        try {
-            const { data } = await axiosInstance.get<NavSiteList>(
-                "/apis/api.zenNavigator.lik.cc/v1alpha1/navsites",
-                { params: { page: 1, size: 1, group: group.metadata.name } }
-            );
-            const count = data.total ?? (data.items?.length || 0);
-            group.status = { ...(group.status || {}), siteCount: count } as any;
-        } catch (e) {
-            group.status = { ...(group.status || {}), siteCount: 0 } as any;
-        }
-    });
-    await Promise.all(promises);
+  try {
+    const { data: allData } = await axiosInstance.get<NavSiteList>(
+      "/apis/api.zenNavigator.lik.cc/v1alpha1/navsites",
+      { params: { page: 1, size: 1 } }
+    );
+    totalSiteCount.value = allData.total ?? 0;
+  } catch {
+    totalSiteCount.value = 0;
+  }
+
+  if (!groups.value?.length) return;
+  await Promise.all(
+    groups.value.map(async (group) => {
+      try {
+        const { data } = await axiosInstance.get<NavSiteList>(
+          "/apis/api.zenNavigator.lik.cc/v1alpha1/navsites",
+          { params: { page: 1, size: 1, group: group.metadata.name } }
+        );
+        const count = data.total ?? (data.items?.length || 0);
+        group.status = { ...(group.status || {}), siteCount: count };
+      } catch {
+        group.status = { ...(group.status || {}), siteCount: 0 };
+      }
+    })
+  );
 }
 
 const { refetch, isLoading } = useQuery<NavGroup[]>({
-    queryKey: ["plugin:zen-navigator:groups"],
-    queryFn: async () => {
-        const { data } = await axiosInstance.get<NavGroupList>("/apis/zenNavigator.lik.cc/v1alpha1/navgroup");
-        return data.items
-                .map((group) => {
-                    if (group.spec) {
-                        group.spec.priority = group.spec.priority || 0;
-                    }
-                    return group;
-                })
-                .sort((a, b) => {
-                    return (a.spec?.priority || 0) - (b.spec?.priority || 0);
-                });
-    },
-    refetchInterval(data) {
-        const hasDeletingGroup = data?.some((group) => !!group.metadata.deletionTimestamp);
-        return hasDeletingGroup ? 1000 : false;
-    },
-    async onSuccess(data) {
-        groups.value = data;
-        await computeGroupCounts();
-
-        if (selectedGroup.value) {
-            const groupNames = data.map((group) => group.metadata.name);
-            if (groupNames.includes(selectedGroup.value)) {
-                emit("select", selectedGroup.value);
-            } else if (data.length) {
-                handleSelectedClick(data[0]);
-            }
-        } else if (data.length) {
-            handleSelectedClick(data[0]);
-        } else {
-            selectedGroup.value = "";
-            emit("select", "");
+  queryKey: ["plugin:zen-navigator:groups"],
+  queryFn: async () => {
+    const { data } = await axiosInstance.get<NavGroupList>(
+      "/apis/zenNavigator.lik.cc/v1alpha1/navgroup"
+    );
+    return (data.items || [])
+      .map((group) => {
+        if (group.spec) {
+          group.spec.priority = group.spec.priority || 0;
         }
-    },
-    refetchOnWindowFocus: false,
+        return group;
+      })
+      .sort((a, b) => (a.spec?.priority || 0) - (b.spec?.priority || 0));
+  },
+  refetchInterval(data) {
+    return data?.some((g) => !!g.metadata.deletionTimestamp) ? 1000 : false;
+  },
+  async onSuccess(data) {
+    groups.value = data;
+    emit("loaded", data);
+    await computeGroupCounts();
+
+    if (selectedGroup.value) {
+      const names = data.map((g) => g.metadata.name);
+      if (names.includes(selectedGroup.value)) {
+        emit("select", selectedGroup.value);
+      } else {
+        selectedGroup.value = "";
+        emit("select", "");
+      }
+    } else {
+      emit("select", "");
+    }
+  },
+  refetchOnWindowFocus: false,
 });
 
-// compute counts when groups change (fallback)
 watch(
-    () => groups.value?.map(g => g.metadata.name).join(','),
-    async () => {
-        await computeGroupCounts();
-    },
-    { immediate: true }
+  () => groups.value?.map((g) => g.metadata.name).join(","),
+  async () => {
+    await computeGroupCounts();
+  }
 );
 
+const isAllSelected = computed(() => !selectedGroup.value);
+
 const handleSaveInBatch = async () => {
-    try {
-        const promises = groups.value?.map((group: NavGroup, index: number) => {
-            if (group.spec) {
-                group.spec.priority = index;
-            }
-            return axiosInstance.put(`/apis/zenNavigator.lik.cc/v1alpha1/navgroup/${group.metadata.name}`, group);
-        });
-        if (promises) {
-            await Promise.all(promises);
-        }
-    } catch (e) {
-        console.error(e);
-    } finally {
-        await refetch();
-        await computeGroupCounts();
-    }
+  try {
+    await Promise.all(
+      groups.value.map((group, index) => {
+        const updated: NavGroup = {
+          ...group,
+          spec: { ...group.spec, priority: index },
+        };
+        return axiosInstance.put(
+          `/apis/zenNavigator.lik.cc/v1alpha1/navgroup/${group.metadata.name}`,
+          updated
+        );
+      })
+    );
+    Toast.success("分组顺序已更新");
+  } catch (e) {
+    console.error(e);
+    Toast.error("保存分组顺序失败");
+  } finally {
+    await refetch();
+  }
 };
 
-const handleDelete = async (group: NavGroup) => {
-    Dialog.warning({
-        title: "确定要删除该分组吗？",
-        description: "该操作不可恢复。",
-        confirmType: "danger",
-        onConfirm: async () => {
-            try {
-                await axiosInstance.delete(`/apis/zenNavigator.lik.cc/v1alpha1/navgroup/${group.metadata.name}`);
-            } catch (e) {
-                console.error(e);
-            } finally {
-                await refetch();
-                await computeGroupCounts();
-            }
-        },
-    });
+const handleDelete = (group: NavGroup) => {
+  Dialog.warning({
+    title: `确定删除分组「${group.spec?.name}」吗？`,
+    description: "分组删除后不可恢复，分组下原有站点将保留在「全部站点」中。",
+    confirmType: "danger",
+    onConfirm: async () => {
+      try {
+        await axiosInstance.delete(
+          `/apis/zenNavigator.lik.cc/v1alpha1/navgroup/${group.metadata.name}`
+        );
+        Toast.success("分组已删除");
+      } catch (e) {
+        console.error(e);
+        Toast.error("删除分组失败");
+      } finally {
+        await refetch();
+      }
+    },
+  });
 };
 
 const handleOpenEditingModal = (group?: NavGroup) => {
-    groupEditingModal.value = true;
-    updateGroup.value = group;
+  updateGroup.value = group;
+  groupEditingModal.value = true;
+};
+
+const handleSelectAll = () => {
+  selectedGroup.value = "";
+  emit("select", "");
 };
 
 const handleSelectedClick = (group: NavGroup) => {
-    selectedGroup.value = group.metadata.name;
-    emit("select", group.metadata.name);
+  selectedGroup.value = group.metadata.name;
+  emit("select", group.metadata.name);
 };
 
 defineExpose({
-    refetch,
+  refetch,
+  groups,
 });
-
-function onGroupEditingModalClose() {
-    groupEditingModal.value = false;
-    refetch();
-}
 </script>
+
 <template>
-    <GroupEditingModal v-if="groupEditingModal" :group="updateGroup" @close="onGroupEditingModalClose" />
-    <VCard :body-class="[':uno: !p-0']" title="类型">
-        <VLoading v-if="isLoading" />
-        <Transition v-else-if="!groups || !groups.length" appear name="fade">
-            <VEmpty message="你可以尝试刷新或者新建类型分组" title="当前没有类型分组">
-                <template #actions>
-                    <VSpace>
-                        <VButton size="sm" @click="refetch()"> 刷新</VButton>
-                    </VSpace>
-                </template>
-            </VEmpty>
-        </Transition>
-        <Transition v-else appear name="fade">
-            <div class=":uno: w-full overflow-x-auto">
-                <table class=":uno: w-full border-spacing-0">
-                    <VueDraggable
-                            v-model="groups"
-                            class=":uno: divide-y divide-gray-100"
-                            group="group"
-                            handle=".drag-element"
-                            item-key="metadata.name"
-                            tag="tbody"
-                            @update="handleSaveInBatch"
-                    >
-                        <VEntity
-                                v-for="group in groups"
-                                :key="group.metadata.name"
-                                :is-selected="selectedGroup === group.metadata.name"
-                                class=":uno: group"
-                                @click="handleSelectedClick(group)"
-                        >
-                            <template #prepend>
-                                <div
-                                        class=":uno: drag-element absolute inset-y-0 left-0 hidden w-3.5 cursor-move items-center bg-gray-100 transition-all group-hover:flex hover:bg-gray-200"
-                                >
-                                    <IconList class=":uno: size-3.5" />
-                                </div>
-                            </template>
+  <GroupEditingModal
+    v-if="groupEditingModal"
+    :group="updateGroup"
+    @close="groupEditingModal = false; refetch()"
+  />
 
-                            <template #start>
-                                <VEntityField
-                                        :title="group.spec?.name"
-                                        :description="`${group.status?.siteCount || 0} 个站点`"
-                                ></VEntityField>
-                            </template>
-
-                            <template #end>
-                                <VEntityField v-if="group.metadata.deletionTimestamp">
-                                    <template #description>
-                                        <VStatusDot v-tooltip="`删除中`" state="warning" animate />
-                                    </template>
-                                </VEntityField>
-                            </template>
-
-                            <template #dropdownItems>
-                                <VDropdownItem @click="handleOpenEditingModal(group)"> 修改 </VDropdownItem>
-                                <VDropdownItem type="danger" @click="handleDelete(group)"> 删除 </VDropdownItem>
-                            </template>
-                        </VEntity>
-                    </VueDraggable>
-                </table>
-            </div>
-        </Transition>
-
-        <template v-if="!isLoading" #footer>
-            <Transition appear name="fade">
-                <!-- @unocss-skip-start -->
-                <VButton
-                        v-permission="['plugin:zen-navigator:manage']"
-                        block
-                        type="secondary"
-                        @click="handleOpenEditingModal(undefined)"
-                >
-                    新增类型
-                </VButton>
-            </Transition>
+  <aside class="zn-rail">
+    <div class="zn-rail-head">
+      <span class="zn-rail-title">站点分组</span>
+      <VButton
+        v-permission="['plugin:zen-navigator:manage']"
+        size="xs"
+        @click="handleOpenEditingModal(undefined)"
+      >
+        <template #icon>
+          <IconAddCircle class=":uno: size-full" />
         </template>
-    </VCard>
+        新建
+      </VButton>
+    </div>
+
+    <div v-if="isLoading" class="zn-rail-loading">
+      <VLoading />
+    </div>
+
+    <div v-else class="zn-rail-body">
+      <button
+        type="button"
+        class="zn-rail-item"
+        :class="{ 'is-active': isAllSelected }"
+        @click="handleSelectAll"
+      >
+        <span class="zn-rail-dot is-all" />
+        <span class="zn-rail-name">全部站点</span>
+        <span class="zn-rail-badge">{{ totalSiteCount }}</span>
+      </button>
+
+      <div class="zn-rail-sep" />
+
+      <div v-if="!groups.length" class="zn-rail-empty">
+        暂无自定义分组<br />可点击右上角新建，或通过 JSON 导入自动创建
+      </div>
+
+      <VueDraggable
+        v-else
+        v-model="groups"
+        class="zn-rail-list"
+        group="group"
+        handle=".zn-rail-drag"
+        item-key="metadata.name"
+        @update="handleSaveInBatch"
+      >
+        <div
+          v-for="group in groups"
+          :key="group.metadata.name"
+          class="zn-rail-item"
+          :class="{ 'is-active': selectedGroup === group.metadata.name }"
+          @click="handleSelectedClick(group)"
+        >
+          <span class="zn-rail-drag" title="拖拽排序" @click.stop>
+            <IconList class=":uno: size-3.5" />
+          </span>
+          <span class="zn-rail-name" :title="group.spec?.name">{{ group.spec?.name }}</span>
+          <span class="zn-rail-badge">{{ group.status?.siteCount || 0 }}</span>
+
+          <div
+            v-permission="['plugin:zen-navigator:manage']"
+            class="zn-rail-more"
+            @click.stop
+          >
+            <VDropdown>
+              <button type="button" class="zn-rail-more-btn" aria-label="分组操作">⋯</button>
+              <template #popper>
+                <VDropdownItem @click="handleOpenEditingModal(group)">重命名 / 排序</VDropdownItem>
+                <VDropdownItem type="danger" @click="handleDelete(group)">删除分组</VDropdownItem>
+              </template>
+            </VDropdown>
+          </div>
+        </div>
+      </VueDraggable>
+    </div>
+  </aside>
 </template>
+
+<style scoped>
+.zn-rail {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.zn-rail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-bottom: 1px solid #f1f5f9;
+}
+.zn-rail-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #0f172a;
+}
+.zn-rail-loading {
+  padding: 28px 0;
+}
+.zn-rail-body {
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.zn-rail-sep {
+  height: 1px;
+  background: #f1f5f9;
+  margin: 6px 6px;
+}
+.zn-rail-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.zn-rail-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #334155;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+.zn-rail-item:hover {
+  background: #f8fafc;
+  color: #0f172a;
+}
+.zn-rail-item.is-active {
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-weight: 600;
+}
+.zn-rail-item.is-active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 7px;
+  bottom: 7px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: #2563eb;
+}
+.zn-rail-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #2563eb;
+  flex-shrink: 0;
+}
+.zn-rail-drag {
+  display: inline-flex;
+  align-items: center;
+  color: #94a3b8;
+  cursor: grab;
+  opacity: 0.45;
+  transition: opacity 0.14s ease;
+  flex-shrink: 0;
+}
+.zn-rail-item:hover .zn-rail-drag {
+  opacity: 1;
+}
+.zn-rail-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.zn-rail-badge {
+  font-size: 11px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #64748b;
+  flex-shrink: 0;
+}
+.zn-rail-item.is-active .zn-rail-badge {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+.zn-rail-more {
+  opacity: 0;
+  transition: opacity 0.14s ease;
+  flex-shrink: 0;
+}
+.zn-rail-item:hover .zn-rail-more,
+.zn-rail-item.is-active .zn-rail-more {
+  opacity: 1;
+}
+.zn-rail-more-btn {
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #64748b;
+  cursor: pointer;
+  line-height: 22px;
+  font-size: 14px;
+}
+.zn-rail-more-btn:hover {
+  background: rgba(15, 23, 42, 0.08);
+  color: #0f172a;
+}
+.zn-rail-empty {
+  padding: 18px 10px;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #94a3b8;
+}
+</style>

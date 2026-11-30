@@ -1,288 +1,2014 @@
 <!DOCTYPE html>
-<html lang="zh" class="scroll-smooth" xmlns:th="http://www.thymeleaf.org">
+<html lang="zh-CN" data-theme="light" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title th:text="${navigation.siteName}">导航站</title>
-    <meta name="theme-color" content="#3b8ef5">
-    <meta name="description" content="导航站 - 您的网站导航首选">
-    <meta name="keywords" content="导航,网址导航,网站导航">
-    <meta name="author" content="导航站">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="msapplication-TileColor" content="#3b8ef5">
-    <!-- Tailwind CSS -->
-    <link rel="stylesheet" th:href="'/plugins/ZenNavigator/assets/static/css/tailwind.css?version=' + ${pluginVersion}">
-    <!-- 导航样式 -->
-    <link rel="stylesheet" th:href="'/plugins/ZenNavigator/assets/static/css/nav-styles.css?version=' + ${pluginVersion}">
-    <link rel="stylesheet" th:href="'/plugins/ZenNavigator/assets/static/css/nav.css?version=' + ${pluginVersion}">
-    <!-- Remix Icon -->
-    <link rel="stylesheet" th:href="'/plugins/ZenNavigator/assets/static/css/remixicon.css?version=' + ${pluginVersion}">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="apple-mobile-web-app-title" content="导航站">
-    <meta name="format-detection" content="telephone=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="referrer" content="no-referrer">
+    <title th:text="${pageTitle}">禅导航</title>
+    <link rel="stylesheet" th:href="|${assetBase}/assets/nav.css?v=${assetVer}|">
+    <link rel="stylesheet" th:href="|${assetBase}/assets/calendar.css?v=${assetVer}|">
+    <th:block th:each="dir : ${toolCssDirs}">
+        <link rel="stylesheet" th:href="|${assetBase}/tools/${dir}/card.css?v=${assetVer}|">
+    </th:block>
+    <style th:utext="|:root { --accent: ${accent}; }|"></style>
+    <link rel="preload" as="image" th:if="${wpPreload != ''}" th:href="${wpPreload}" fetchpriority="high">
+    <script>
+        (function () {
+            var origFetch = window.fetch;
+            if (!origFetch) { return; }
+            function getXsrf() {
+                var m = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]+)/);
+                return m ? decodeURIComponent(m[1]) : '';
+            }
+            window.fetch = function (input, init) {
+                if (init && init.method && String(init.method).toUpperCase() === 'POST') {
+                    var url = typeof input === 'string' ? input : (input && input.url ? input.url : '');
+                    if (!url || url.charAt(0) === '/' || url.indexOf(window.location.origin) === 0) {
+                        var tok = getXsrf();
+                        if (tok) {
+                            init = Object.assign({}, init);
+                            if (init.headers instanceof Headers) {
+                                if (!init.headers.has('X-XSRF-TOKEN')) {
+                                    init.headers.set('X-XSRF-TOKEN', tok);
+                                }
+                            } else {
+                                var h = Object.assign({}, init.headers || {});
+                                if (!h['X-XSRF-TOKEN']) {
+                                    h['X-XSRF-TOKEN'] = tok;
+                                }
+                                init.headers = h;
+                            }
+                        }
+                    }
+                }
+                return origFetch.call(this, input, init);
+            };
+        })();
+    </script>
 </head>
-<body class="font-sans antialiased bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 min-h-screen flex flex-col transition-colors duration-300">
-    <!-- 页面加载动画 -->
-    <div id="page-loader" class="fixed inset-0 z-[100] flex items-center justify-center bg-white dark:bg-gray-900 transition-opacity duration-500">
-        <div class="relative w-16 h-16">
-            <div class="absolute top-0 left-0 w-full h-full border-4 border-primary-200 dark:border-primary-900 rounded-full animate-pulse"></div>
-            <div class="absolute top-0 left-0 w-full h-full border-t-4 border-primary-500 rounded-full animate-spin"></div>
-            <!-- 使用网站logo，如果没有则使用默认图标 -->
-            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 overflow-hidden">
-                <img th:if="${navigation.logo != null and navigation.logo != ''}" 
-                     th:src="${navigation.logo}" 
-                     class="w-full h-full object-contain"
-                     alt="加载中">
-                <i th:unless="${navigation.logo != null and navigation.logo != ''}" 
-                   class="ri-navigation-fill text-3xl text-primary-500"></i>
+<body th:class="${(hasWallpaper ? 'has-wallpaper' : '') + (isAdmin ? ' is-admin' : '') + (navCategories != null and !navCategories.isEmpty() ? ' has-itab' : '')}"
+      th:data-engine="${engineUrl}"
+      th:data-engine-key="${engine}"
+      th:data-engine-name="${engineName}"
+      th:data-engines="${engineListJson}"
+      th:data-engine-icons="${engineIconsJson}"
+      th:data-newtab="${newtab}"
+      th:data-sort-url="${sortUrl}"
+      th:data-sort-token="${canEdit ? sortToken : ''}"
+      th:data-api="${apiUrl}"
+      th:data-panel="${isAdmin ? panelUrl : ''}"
+      th:data-assets="${assetBase}"
+      th:data-icon-ver="${iconVer}"
+      th:data-can-edit="${canEdit ? '1' : '0'}"
+      th:data-login="${loginUrl}"
+      th:data-wallpaper="${wallpaperRaw}"
+      th:data-wallpapers="${wallpapersJson}"
+      th:data-custom-wallpapers="${customWallpapersJson}"
+      th:data-wp-upload="${allowCustomWallpaper ? '1' : '0'}"
+      th:data-wp-max-mb="${maxWallpaperSizeMb}"
+      th:data-wp-brightness="${wpBrightness}"
+      th:data-wp-blur="${wpBlur}"
+      th:style="${scrimStyle}">
+
+<div class="wallpaper" aria-hidden="true"></div>
+<div class="wallpaper-photo" id="wallpaper-photo" aria-hidden="true"
+     th:style="${wpStyle != '' ? wpStyle : null}"></div>
+<div class="scrim" aria-hidden="true"></div>
+
+<nav class="itab-rail" id="itab-rail" aria-label="站点分类" th:if="${navCategories != null and !navCategories.isEmpty()}">
+    <div class="itab-list" id="itab-list" role="tablist">
+        <button th:each="cat : ${navCategories}"
+                type="button"
+                role="tab"
+                class="itab-item"
+                th:classappend="${cat.id == 'all' ? ' is-active' : ''}"
+                th:attr="aria-selected=${cat.id == 'all' ? 'true' : 'false'}"
+                th:data-itab-cat="${cat.id}"
+                th:data-itab-name="${cat.name}"
+                th:data-itab-icon="${cat.icon}"
+                th:data-itab-custom="${cat.custom ? '1' : '0'}"
+                th:title="${cat.name}">
+            <span class="itab-ico" aria-hidden="true">
+                <th:block th:switch="${cat.icon}">
+                    <svg th:case="'home'" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5.5 9.5V20a1 1 0 0 0 1 1h4v-5.5a1.5 1.5 0 0 1 3 0V21h4a1 1 0 0 0 1-1V9.5"/></svg>
+                    <svg th:case="'ai'" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/></svg>
+                    <svg th:case="'code'" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/><line x1="14" y1="4" x2="10" y2="20"/></svg>
+                    <svg th:case="'design'" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".8" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".8" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".8" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".8" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.6-.7 1.6-1.6 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H16c3.3 0 6-2.7 6-6 0-4.9-4.5-8.6-10-8.6z"/></svg>
+                    <svg th:case="'tool'" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0 5 5l-9.2 9.2a2.1 2.1 0 1 1-3-3l9.2-9.2a4 4 0 0 0-2-2z"/></svg>
+                    <svg th:case="'cloud'" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H7a4.5 4.5 0 0 1-.4-9A6 6 0 0 1 18.2 8a4 4 0 0 1-.7 11z"/></svg>
+                    <svg th:case="'news'" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h11A1.5 1.5 0 0 1 18 5.5V19a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2V5.5z"/><path d="M18 8h2a1 1 0 0 1 1 1v9a2 2 0 0 1-2 2h-1"/><line x1="8" y1="9" x2="14" y2="9"/><line x1="8" y1="13" x2="14" y2="13"/><line x1="8" y1="16.5" x2="12" y2="16.5"/></svg>
+                    <svg th:case="'media'" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><polygon points="10 9.5 15.5 12 10 14.5" fill="currentColor" stroke="none"/></svg>
+                    <svg th:case="'drive'" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 6.6A1.6 1.6 0 0 1 5.2 5h4l1.8 2h7.8a1.6 1.6 0 0 1 1.6 1.6v8.8a1.6 1.6 0 0 1-1.6 1.6H5.2a1.6 1.6 0 0 1-1.6-1.6V6.6z"/></svg>
+                    <svg th:case="'shop'" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L6 7z"/><path d="M9 7V6a3 3 0 0 1 6 0v1"/></svg>
+                    <svg th:case="'office'" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8.5 7V5.5A1.5 1.5 0 0 1 10 4h4a1.5 1.5 0 0 1 1.5 1.5V7"/><line x1="3" y1="12.5" x2="21" y2="12.5"/></svg>
+                    <svg th:case="'study'" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5v-16z"/><path d="M4 19a2 2 0 0 1 2-2h14"/></svg>
+                    <svg th:case="'game'" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="7" width="19" height="10" rx="5"/><line x1="7.5" y1="10" x2="7.5" y2="14"/><line x1="5.5" y1="12" x2="9.5" y2="12"/><circle cx="15.5" cy="11" r=".8" fill="currentColor"/><circle cx="17.5" cy="13" r=".8" fill="currentColor"/></svg>
+                    <svg th:case="'bookmark'" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 4h11A1.5 1.5 0 0 1 19 5.5V20l-7-4.4L5 20V5.5A1.5 1.5 0 0 1 6.5 4z"/></svg>
+                    <svg th:case="*" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg>
+                </th:block>
+            </span>
+            <span class="itab-label" th:text="${cat.name}">主页</span>
+        </button>
+    </div>
+    <div class="itab-foot">
+        <button type="button" class="itab-add" id="itab-cat-add" title="新建自定义分类" aria-label="新建自定义分类">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+        <button type="button" class="itab-collapse" id="itab-collapse" title="折叠分类栏" aria-label="折叠分类栏">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="11 17 6 12 11 7"/><polyline points="18 17 13 12 18 7"/></svg>
+        </button>
+    </div>
+</nav>
+
+<button type="button" class="itab-expand" id="itab-expand" title="展开分类栏" aria-label="展开分类栏"
+        th:if="${navCategories != null and !navCategories.isEmpty()}">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+</button>
+
+<button class="add-btn" id="add-btn" type="button"
+        th:title="${canEdit ? '添加链接' : '添加链接（需登录）'}"
+        th:aria-label="${canEdit ? '添加链接' : '添加链接（需登录）'}">
+    <svg viewBox="1 1 46 46" width="23" height="23" fill="none" stroke="currentColor" stroke-width="3"
+         stroke-linecap="round" stroke-linejoin="round">
+        <path d="M25 40H7C5.34315 40 4 38.6569 4 37V11C4 9.34315 5.34315 8 7 8H41C42.6569 8 44 9.34315 44 11V24.9412"></path>
+        <path d="M4 11C4 9.34315 5.34315 8 7 8H41C42.6569 8 44 9.34315 44 11V20H4V11Z"></path>
+        <path d="M32 35H44"></path>
+        <path d="M38 29V41"></path>
+        <circle cx="10" cy="14" r="2" fill="currentColor" stroke="none"></circle>
+        <circle cx="16" cy="14" r="2" fill="currentColor" stroke="none"></circle>
+    </svg>
+</button>
+
+<div class="toolbar">
+    <button class="tool" id="minimal-toggle" type="button" title="纯净模式" aria-label="纯净模式">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7"
+             stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
+            <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
+        </svg>
+    </button>
+
+    <a th:class="${isLogin ? 'avatar' : 'avatar is-guest'}"
+       th:href="${userUrl}"
+       th:title="${userHint}" th:aria-label="${userHint}">
+        <th:block th:if="${isLogin}">
+            <b th:text="${userFirstChar}">U</b>
+            <img th:if="${avatarUrl != ''}" th:src="${avatarUrl}" alt="" referrerpolicy="no-referrer"
+                 onload="this.parentNode.classList.add('has-img')" onerror="this.remove();">
+        </th:block>
+        <svg th:unless="${isLogin}" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor"
+             stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9.2"></circle>
+            <circle cx="12" cy="10" r="3.4"></circle>
+            <path d="M18 19.4a6.6 6.6 0 0 0-12 0"></path>
+        </svg>
+    </a>
+</div>
+
+<main class="page">
+    <section class="hero">
+        <div class="clock" id="clock">
+            <span class="clock-time" id="clock-time">--:--:--</span>
+            <span class="clock-date" id="clock-date"></span>
+            <script>
+                (function () {
+                    var t = document.getElementById('clock-time');
+                    var dEl = document.getElementById('clock-date');
+                    var d = new Date();
+                    var p = function (n) { return n < 10 ? '0' + n : '' + n; };
+                    var wk = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+                    if (t) { t.textContent = p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds()); }
+                    if (dEl) { dEl.textContent = (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日 ' + wk[d.getDay()]; }
+                })();
+            </script>
+        </div>
+
+        <div class="search-wrap">
+            <form class="search" id="search-form" role="search" autocomplete="off">
+                <button class="engine" id="engine-btn" type="button" aria-haspopup="listbox" aria-expanded="false"
+                        aria-label="切换搜索引擎" title="切换搜索引擎">
+                    <img class="engine-ico" id="engine-ico" th:src="${engineIcon}" alt=""
+                         referrerpolicy="no-referrer"
+                         onload="this.parentNode.classList.add('has-ico')"
+                         onerror="this.parentNode.classList.remove('has-ico');this.remove();">
+                    <b class="engine-fallback" id="engine-fallback" th:text="${engineFirstChar}">百</b>
+                    <svg class="engine-caret" viewBox="0 0 24 24" width="11" height="11" fill="none"
+                         stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M6 9.5L12 15l6-5.5"></path>
+                    </svg>
+                </button>
+
+                <input id="search-input" type="search" spellcheck="false"
+                       placeholder="搜索网页，回车直达"
+                       aria-label="搜索站点">
+
+                <button class="search-clear" id="search-clear" type="button" aria-label="清空" hidden>
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor"
+                         stroke-width="2" stroke-linecap="round">
+                        <path d="M6 6l12 12M18 6L6 18"></path>
+                    </svg>
+                </button>
+
+                <button class="search-go" type="submit" aria-label="搜索" title="搜索">
+                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor"
+                         stroke-width="1.9" stroke-linecap="round">
+                        <circle cx="11" cy="11" r="6.4"></circle>
+                        <path d="M15.8 15.8L20 20"></path>
+                    </svg>
+                </button>
+            </form>
+
+            <div class="engine-menu" id="engine-menu" role="listbox" hidden>
+                <button th:each="item : ${engineList}" type="button" role="option"
+                        th:data-key="${item.key}"
+                        th:data-url="${item.url}"
+                        th:class="${item.key == engine ? 'is-active' : ''}">
+                    <img th:if="${item.icon != ''}" class="engine-menu-ico" th:src="${item.icon}" alt=""
+                         referrerpolicy="no-referrer" loading="lazy"
+                         onerror="this.remove();">
+                    <span th:text="${item.name}">百度</span>
+                </button>
             </div>
+        </div>
+    </section>
+
+    <div class="apps" id="apps" th:utext="${tilesHtml}"></div>
+
+    <p class="no-result" id="no-result" hidden>没有匹配的站点</p>
+
+    <div class="cat-empty" id="cat-empty" hidden>
+        <p class="cat-empty-text" id="cat-empty-text">该分类下暂无站点</p>
+        <div class="cat-empty-actions">
+            <button type="button" class="cat-empty-btn is-primary" id="cat-empty-add">添加站点</button>
+            <button type="button" class="cat-empty-btn" id="cat-empty-home">返回主页</button>
         </div>
     </div>
 
-<!-- 顶部导航栏 -->
-    <header class="fixed top-0 left-0 right-0 z-50 backdrop-blur-lg bg-white/80 dark:bg-gray-900/80 border-b border-gray-200/50 dark:border-gray-700/50 shadow-sm transition-all duration-300">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-        <!-- 左侧Logo和导航 -->
-            <div class="flex items-center gap-4 md:gap-6">
-                <a href="#" class="flex items-center gap-2 group text-xl font-bold text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 transition-colors" id="site-logo">
-                    <div class="flex items-center justify-center w-9 h-9 rounded-full bg-primary-50 dark:bg-primary-900/30 text-primary-500 dark:text-primary-400 transition-all duration-300 group-hover:bg-primary-100 dark:group-hover:bg-primary-800/40 overflow-hidden">
-                        <!-- 使用动态logo，如果存在则显示，否则显示默认图标 -->
-                        <img th:if="${navigation.logo != null and navigation.logo != ''}" 
-                             th:src="${navigation.logo}" 
-                             class="w-6 h-6 group-hover:scale-110 transition-transform duration-300" 
-                             alt="网站Logo">
-                        <i th:unless="${navigation.logo != null and navigation.logo != ''}" 
-                           class="ri-navigation-fill text-2xl group-hover:rotate-45 transition-transform duration-300"></i>
-                    </div>
-                    <span th:text="${navigation.siteName}" class="hidden sm:block transition-all duration-300">网站Logo</span>
-                </a>
-                
-            <!-- 移动端菜单按钮 -->
-                <button class="p-2 rounded-lg text-gray-700 dark:text-gray-200 hover:bg-gray-100/70 dark:hover:bg-gray-800/70 transition-all duration-200 md:hidden" id="mobile-menu-button" aria-label="打开菜单">
-                    <span id="menu-icon">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-                        </svg>
-                    </span>
-                </button>
-                
-            <!-- 导航菜单 -->
-                <nav class="hidden md:flex items-center gap-3" id="top-menu">
-                    <!-- 首页链接 -->
-                    <a href="/" class="px-4 py-2 rounded-lg text-gray-700 dark:text-gray-200 hover:bg-primary-50 dark:hover:bg-primary-900/30 hover:text-primary-600 dark:hover:text-primary-400 transition-all duration-200 font-medium relative after:absolute after:bottom-0 after:left-1/2 after:-translate-x-1/2 after:w-0 after:h-0.5 after:bg-primary-500 after:transition-all after:duration-300 hover:after:w-1/2">
-                        首页
-                    </a>
-                    <!-- 顶部菜单 -->
-                    <a th:each="category : ${groups}" 
-                       th:if="${category.spec.inTopMenu}" 
-                       th:href="'#' + ${category.metadata.name}" 
-                       class="px-4 py-2 rounded-lg text-gray-700 dark:text-gray-200 hover:bg-primary-50 dark:hover:bg-primary-900/30 hover:text-primary-600 dark:hover:text-primary-400 transition-all duration-200 font-medium relative after:absolute after:bottom-0 after:left-1/2 after:-translate-x-1/2 after:w-0 after:h-0.5 after:bg-primary-500 after:transition-all after:duration-300 hover:after:w-1/2"
-                       th:text="${category.spec.name}">分类</a>
-                </nav>
-            </div>
+    <div class="empty" id="empty-state" th:if="${totalSites < 1}">
+        <th:block th:if="${canEdit}">
+            <p>这一页还是空的，点左上角的「＋」从站库挑几个。</p>
+            <button class="empty-link" type="button" id="empty-add">开始添加 →</button>
+        </th:block>
+        <p th:unless="${canEdit}">这一页还没有站点。</p>
+    </div>
+</main>
+
+<footer class="foot" th:if="${showCopyright}">
+    <span class="foot-ver" th:if="${navtabVer != ''}" th:text="|v${navtabVer}|">v2.1.0</span>
+    <span class="foot-bio" th:if="${siteBio != ''}" th:text="${siteBio}">化繁为简，专注所需</span>
+</footer>
+
+<div class="drawer-mask" id="drawer-mask" hidden></div>
+<div class="drawer" id="drawer" hidden role="dialog" aria-modal="true" aria-label="添加">
+    <header class="drawer-head">
+        <div class="drawer-tabs" id="drawer-tabs" role="tablist">
+            <button type="button" class="is-active" data-tab="online" role="tab">在线添加</button>
+            <button type="button" data-tab="manual" role="tab">手动添加</button>
+            <button type="button" data-tab="widget" role="tab">卡片组件</button>
         </div>
-        
-        <!-- 通知区域 -->
-        <div id="notification-area" class="fixed left-1/2 -translate-x-1/2 top-6 w-[380px] opacity-0 pointer-events-none transition-all duration-500 z-[60]">
-            <div class="relative overflow-hidden bg-white/90 dark:bg-gray-800/90 backdrop-blur-xl rounded-2xl shadow-lg border border-gray-100/50 dark:border-gray-700/50">
-                <div class="px-4 py-3.5 flex items-start gap-3">
-                    <div class="notification-icon flex items-center justify-center w-8 h-8 rounded-full bg-primary-50 dark:bg-primary-900/30">
-                        <i class="ri-notification-4-line text-primary-500 dark:text-primary-400"></i>
-                    </div>
-                    <div class="flex-1">
-                        <h4 class="notification-title text-gray-800 dark:text-gray-100 font-medium text-[15px] leading-5"></h4>
-                        <div class="notification-content text-gray-600 dark:text-gray-300 text-sm mt-0.5 leading-5"></div>
-                    </div>
-                    <button class="absolute top-2 right-2 w-7 h-7 flex items-center justify-center rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors" id="close-notification">
-                        <i class="ri-close-line text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 transition-colors"></i>
-                    </button>
-                </div>
-            </div>
+
+        <div class="drawer-dots">
+            <button class="drawer-dot is-refresh" id="drawer-refresh" type="button"
+                    title="重新拉取站库" aria-label="重新拉取站库">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"></path><path d="M20 4v7h-7"></path></svg>
+            </button>
+            <button class="drawer-dot is-close" id="drawer-close" type="button"
+                    title="关闭" aria-label="关闭">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+            </button>
         </div>
     </header>
 
-<!-- 主要内容区 -->
-    <main class="flex-1 container mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-16">
-        
-        
-        <!-- 分类内容 -->
-        <div class="space-y-8" id="nav-categories">
-            <!-- 空数据提示 -->
-            <div th:if="${groups == null or groups.isEmpty()}" class="text-center py-16">
-                <div class="max-w-md mx-auto">
-                    <i class="ri-folder-open-line text-6xl text-gray-300 dark:text-gray-600 mb-4"></i>
-                    <h3 class="text-lg font-medium text-gray-700 dark:text-gray-300 mb-2">暂无导航数据</h3>
-                    <p class="text-sm text-gray-500 dark:text-gray-400">请先在管理后台添加导航分类和站点</p>
-                </div>
-            </div>
-            
-            <!-- 导航分类 -->
-            <div th:each="category : ${groups}" th:id="${category.metadata.name}" class="bg-white/80 dark:bg-gray-800/60 backdrop-blur-sm rounded-xl p-6 shadow-sm border border-gray-100/50 dark:border-gray-700/50 transition-all duration-300 hover:shadow-md hover:border-primary-200/50 dark:hover:border-primary-700/30 animate-fade-in">
-                <div class="flex items-center gap-3 mb-5 pb-2 border-b border-gray-100 dark:border-gray-800">
-                    <div class="w-8 h-8 flex items-center justify-center">
-                        <!-- 如果是Remix Icon -->
-                        <i th:if="${category.spec.icon != null and category.spec.icon.startsWith('ri-')}" 
-                           th:class="${category.spec.icon + ' text-2xl text-primary-500'}"></i>
-                        <!-- 如果是图片URL -->
-                        <img th:if="${category.spec.icon != null and !category.spec.icon.startsWith('ri-')}" 
-                             th:src="${category.spec.icon}" 
-                             class="w-8 h-8 object-cover" 
-                             th:alt="${category.spec.name + ' 图标'}" 
-                             loading="lazy" 
-                             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                        <!-- 默认图标（当图片加载失败时显示） -->
-                        <i th:if="${category.spec.icon != null and !category.spec.icon.startsWith('ri-')}" 
-                           class="ri-folder-line text-2xl text-primary-500" 
-                           style="display: none;"></i>
-                        <!-- 没有图标时的默认显示 -->
-                        <i th:if="${category.spec.icon == null or category.spec.icon == ''}" 
-                           class="ri-folder-line text-2xl text-primary-500"></i>
-                    </div>
-                    <h2 class="text-xl font-bold text-gray-800 dark:text-gray-100" th:text="${category.spec.name}">分类名称</h2>
-                    <button class="category-toggle ml-auto text-gray-400 hover:text-primary-500 transition-colors">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 rotate-0 transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                        </svg>
-                    </button>
-                </div>
-                
-                <!-- 分类内容 -->
-                <div class="category-content opacity-100 transition-opacity duration-300">
-                    <!-- 站点列表 -->
-                    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 md:gap-5 mt-6">
-                        <!-- 空站点提示 -->
-                        <div th:if="${category.sites == null or category.sites.isEmpty()}" class="col-span-full text-center py-8">
-                            <i class="ri-link text-3xl text-gray-300 dark:text-gray-600 mb-2"></i>
-                            <p class="text-sm text-gray-500 dark:text-gray-400">该分类下暂无站点</p>
-                        </div>
-                        
-                        <a th:each="site : ${category.sites}" 
-                           th:href="${site.spec.url}" 
-                           th:data-url="${site.spec.url}"
-                           class="nav-site flex flex-col items-center p-4 rounded-lg bg-white/90 dark:bg-gray-800/90 border border-gray-100 dark:border-gray-700 hover:border-primary-300 dark:hover:border-primary-600 hover:shadow-md transition-all duration-200 hover:-translate-y-1 hover:bg-white dark:hover:bg-gray-800 cursor-pointer group"
-                           target="_blank"
-                           rel="noopener noreferrer"
-                           tabindex="0">
-                            <div class="mb-3 rounded-lg overflow-hidden shadow-sm transition-all duration-300 group-hover:shadow-md w-12 h-12 flex items-center justify-center bg-gray-100 dark:bg-gray-700">
-                                <!-- 如果是Remix Icon -->
-                                <i th:if="${site.spec.icon != null and site.spec.icon.startsWith('ri-')}" 
-                                   th:class="${site.spec.icon + ' text-2xl text-primary-500 transition-transform duration-300 group-hover:scale-110'}"></i>
-                                <!-- 如果是图片URL -->
-                                <img th:if="${site.spec.icon != null and !site.spec.icon.startsWith('ri-')}" 
-                                     th:src="${site.spec.icon}" 
-                                     class="w-12 h-12 object-cover transition-transform duration-300 group-hover:scale-110" 
-                                     th:alt="${site.spec.name + ' 图标'}" 
-                                     loading="lazy" 
-                                     onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                                <!-- 默认图标（当图片加载失败时显示） -->
-                                <i th:if="${site.spec.icon != null and !site.spec.icon.startsWith('ri-')}" 
-                                   class="ri-link text-2xl text-primary-500 transition-transform duration-300 group-hover:scale-110" 
-                                   style="display: none;"></i>
-                                <!-- 没有图标时的默认显示 -->
-                                <i th:if="${site.spec.icon == null or site.spec.icon == ''}" 
-                                   class="ri-link text-2xl text-primary-500 transition-transform duration-300 group-hover:scale-110"></i>
-                            </div>
-                            <div class="text-center w-full">
-                                <div class="font-medium text-gray-800 dark:text-gray-200 transition-colors duration-200 group-hover:text-primary-600 dark:group-hover:text-primary-400 text-sm md:text-base" th:text="${site.spec.name}">站点名称</div>
-                                <div class="text-xs text-gray-500 dark:text-gray-400 mt-1 line-clamp-2 transition-colors duration-200" th:text="${site.spec.description}">站点描述</div>
-                                <div class="text-xs text-gray-400 dark:text-gray-500 mt-1 truncate" th:text="${site.spec.url}">网址</div>
-                            </div>
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </main>
-
-<!-- 悬浮按钮组 -->
-<div class="fixed right-4 md:right-8 bottom-4 md:bottom-8 flex flex-col gap-4 z-50">
-    <!-- 灵动岛按钮 -->
-    <button id="dynamic-island" 
-            class="w-10 h-10 md:w-12 md:h-12 rounded-full bg-white/90 dark:bg-gray-800/90 shadow-md flex items-center justify-center text-gray-700 dark:text-gray-200 hover:bg-primary-50 dark:hover:bg-primary-900/30 hover:text-primary-600 dark:hover:text-primary-400 transition-all duration-300 backdrop-blur-sm border border-gray-100/50 dark:border-gray-700/50 group"
-            aria-label="消息中心"
-            data-tooltip="消息中心">
-        <i class="ri-notification-4-line text-lg group-hover:scale-110 transition-transform duration-300"></i>
-    </button>
-
-    <!-- 主题切换按钮 -->
-    <button class="w-10 h-10 md:w-12 md:h-12 rounded-full bg-white/90 dark:bg-gray-800/90 shadow-md flex items-center justify-center text-gray-700 dark:text-gray-200 hover:bg-primary-50 dark:hover:bg-primary-900/30 hover:text-primary-600 dark:hover:text-primary-400 transition-all duration-300 backdrop-blur-sm border border-gray-100/50 dark:border-gray-700/50 group"
-            id="theme-toggle"
-            aria-label="切换主题"
-            data-tooltip="切换主题">
-        <span id="theme-icon" class="transition-transform duration-500">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+    <div class="drawer-pane" id="pane-online">
+        <label class="drawer-search">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9"
+                 stroke-linecap="round">
+                <circle cx="11" cy="11" r="6.4"></circle>
+                <path d="M15.8 15.8L20 20"></path>
             </svg>
-        </span>
-    </button>
-    
-    <!-- 返回顶部按钮 -->
-    <button class="w-10 h-10 md:w-12 md:h-12 rounded-full bg-white/90 dark:bg-gray-800/90 shadow-md flex items-center justify-center text-gray-700 dark:text-gray-200 hover:bg-primary-50 dark:hover:bg-primary-900/30 hover:text-primary-600 dark:hover:text-primary-400 transition-all duration-300 backdrop-blur-sm border border-gray-100/50 dark:border-gray-700/50 group opacity-0 pointer-events-none transition-all duration-300"
-            id="back-to-top"
-            aria-label="返回顶部"
-            data-tooltip="返回顶部">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 group-hover:-translate-y-1 transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18" />
+            <input id="lib-q" type="search" placeholder="搜索标题、描述、链接" autocomplete="off">
+        </label>
+
+        <div class="drawer-cats" id="lib-cats"></div>
+        <div class="drawer-list" id="lib-list">
+            <p class="drawer-tip">加载中…</p>
+        </div>
+        <div class="drawer-pager" id="lib-pager" hidden>
+            <div class="pager-side is-left">
+                <a th:if="${isAdmin}" class="drawer-manage" th:href="${panelUrl}">管理默认页 →</a>
+            </div>
+            <span class="pager-info" id="lib-page-info"></span>
+            <div class="pager-side is-right"></div>
+        </div>
+    </div>
+
+    <div class="drawer-pane" id="pane-manual" hidden>
+        <form class="mn-form" id="new-form" autocomplete="off">
+            <label class="mn-field is-wide">
+                <span class="mn-label">网络地址</span>
+                <span class="mn-input-row">
+                    <input type="text" id="new-url" maxlength="1000" placeholder="请输入带 http 开头的网址">
+                    <button type="button" class="mn-fetch" id="new-fetch">获取图标</button>
+                </span>
+            </label>
+
+            <label class="mn-field">
+                <span class="mn-label">链接名称</span>
+                <input type="text" id="new-name" maxlength="100" placeholder="标签名称">
+            </label>
+
+            <label class="mn-field">
+                <span class="mn-label">网址简介</span>
+                <input type="text" id="new-desc" maxlength="200" placeholder="简单介绍标签（非必填）">
+            </label>
+
+            <label class="mn-field">
+                <span class="mn-label">文字图标</span>
+                <input type="text" id="new-text" maxlength="5"
+                       placeholder="1-5 个字符（可选，取不到图标时用它代替）">
+            </label>
+
+            <label class="mn-field">
+                <span class="mn-label">图片图标</span>
+                <input type="text" id="new-icon" maxlength="500"
+                       placeholder="粘贴图标地址，支持 png / jpg / ico / svg / webp">
+            </label>
+
+            <div class="mn-field is-wide">
+                <span class="mn-label">背景颜色</span>
+                <div class="mn-colors" id="new-colors"></div>
+            </div>
+
+            <div class="mn-actions">
+                <button type="submit" class="mn-save">保存</button>
+                <button type="button" class="mn-save-next" id="new-save-next">保存并继续 →</button>
+            </div>
+
+            <p th:if="${canEdit}" class="drawer-new-tip">自己新增的站点记在你名下；管理员保存后会同步成为默认页展示给访客。图标留空自动取 favicon，取不到就用文字图标。</p>
+            <p th:unless="${canEdit}" class="drawer-new-tip">没登录也能加，只是会留在这台设备上：换台电脑看不到，清一下浏览器记录就没了。登录后会跟着账号走。</p>
+        </form>
+    </div>
+
+    <div class="drawer-pane" id="pane-widget" hidden>
+        <div class="drawer-list" id="widget-list"></div>
+    </div>
+</div>
+
+<script type="application/json" id="folders-data" th:utext="${foldersJson}"></script>
+<script type="application/json" id="hidden-cats-data" th:utext="${hiddenDefaultCatsJson}"></script>
+
+<div class="folder-modal" id="folder-modal" hidden>
+    <div class="folder-modal-mask" data-folder-close></div>
+    <div class="folder-modal-box" role="dialog" aria-modal="true">
+        <input class="folder-modal-name" id="folder-modal-name" type="text" maxlength="60"
+               autocomplete="off" spellcheck="false" aria-label="文件夹名称">
+        <div class="folder-modal-panel">
+            <div class="folder-modal-grid" id="folder-modal-grid"></div>
+        </div>
+    </div>
+</div>
+
+<div class="app-menu" id="grid-menu" hidden>
+    <button type="button" data-act="new-folder"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 6.6A1.6 1.6 0 015.2 5h3l1.7 2h5.9A1.6 1.6 0 0117.4 8.6v7A1.6 1.6 0 0115.8 17.2H5.2A1.6 1.6 0 013.6 15.6V6.6z"/></svg><span>新建文件夹</span></button>
+    <button type="button" data-act="add-link"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 4h7A1.5 1.5 0 0115 5.5V19l-5-3.2L5 19V5.5A1.5 1.5 0 016.5 4z"/></svg><span>添加书签</span></button>
+    <button type="button" data-act="add-widget"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.4" height="6.4" rx="1.6"/><rect x="13.6" y="4" width="6.4" height="6.4" rx="1.6"/><rect x="4" y="13.6" width="6.4" height="6.4" rx="1.6"/><rect x="13.6" y="13.6" width="6.4" height="6.4" rx="1.6"/></svg><span>添加小组件</span></button>
+    <th:block th:if="${canEdit}">
+        <button type="button" data-act="wallpaper">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"
+                 stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3.4" y="4.4" width="17.2" height="15.2" rx="3"></rect>
+                <circle cx="9" cy="9.6" r="1.6"></circle>
+                <path d="M4.2 16.6l3.9-3.6a1.8 1.8 0 012.4 0l3.3 3.1a1.8 1.8 0 002.4 0l3.5-3.2"></path>
+            </svg>
+            <span>更换壁纸</span>
+            <span class="menu-shortcut" data-act="wallpaper-random" role="button" title="随机换一张" aria-label="随机换一张">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7"
+                     stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M19.4 11.4a7.6 7.6 0 10-1.6 6"></path>
+                    <path d="M19.8 17.6v-5.2h-5.2"></path>
+                </svg>
+            </span>
+        </button>
+        <button type="button" data-act="look">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"
+                 stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9.4 17.4V13a5.2 5.2 0 111.6 3.8v.6a1.4 1.4 0 001.4 1.4h.8"></path>
+                <path d="M9.8 20.4h4.4"></path>
+            </svg>
+            <span>亮度遮罩</span>
+        </button>
+    </th:block>
+    <button th:unless="${canEdit}" type="button" class="is-danger" data-act="reset-guest">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"
+             stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4.8 8.4A7.6 7.6 0 1119.2 15"></path>
+            <path d="M4.4 3.6v5h5"></path>
         </svg>
+        <span>清空本地改动</span>
     </button>
 </div>
 
-<!-- 页脚 -->
-    <footer class="py-6 mt-8 bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm border-t border-gray-200/30 dark:border-gray-700/30 text-gray-600 dark:text-gray-400">
-        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-center gap-2 text-sm">
-                <span>Copyright © <span th:text="${currentYear}">2025</span></span>
-                <a href="#" class="text-primary-500 hover:text-primary-600 dark:text-primary-400 dark:hover:text-primary-300 transition-colors" th:text="${navigation.siteName}">导航站</a>
-                <span class="hidden sm:inline" th:if="${navigation.showCopyright}">|</span>
-                <span class="hidden sm:inline" th:if="${navigation.showCopyright}">By <a href="https://www.lik.cc" target="_blank" class="text-primary-500 hover:text-primary-600 dark:text-primary-400 dark:hover:text-primary-300 transition-colors">Handsome</a></span>
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-red-500 animate-pulse-slow" fill="currentColor" viewBox="0 0 24 24">
-                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+<div class="card-modal cm-modal--anniv" id="card-modal" hidden>
+    <div class="card-modal-mask" data-card-close></div>
+    <div class="card-modal-box">
+        <header class="cm-head">
+            <h3 class="cm-title">纪念日</h3>
+            <button type="button" class="cm-close" data-card-close aria-label="关闭">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+                     stroke-width="2" stroke-linecap="round">
+                    <path d="M6 6l12 12M18 6L6 18"></path>
                 </svg>
+            </button>
+        </header>
+
+        <div class="cm-body cm-body--anniv">
+            <aside class="cm-tpl">
+                <h4 class="cm-tpl-title">组件模板</h4>
+                <div class="cm-tpl-grid" id="cf-tpl"></div>
+            </aside>
+
+            <div class="cm-main">
+                <div class="cm-stage">
+                    <div class="cm-stage-tile">
+                        <div class="cm-tile cm-tile--big" id="cf-preview"></div>
+                        <div class="cm-name" id="cf-preview-name"></div>
+                    </div>
+                </div>
+
+                <form class="cm-form cm-form--grid" id="card-form" onsubmit="return false;">
+                    <input type="hidden" id="cf-id" value="0">
+
+                    <div class="cm-cell">
+                        <label class="cm-label" for="cf-title">组件名称</label>
+                        <input type="text" id="cf-title" maxlength="20" placeholder="显示在方块下面">
+                    </div>
+
+                    <div class="cm-cell">
+                        <label class="cm-label" for="cf-kicker">描述语</label>
+                        <input type="text" id="cf-kicker" maxlength="20" placeholder="卡片里那行小字">
+                    </div>
+
+                    <div class="cm-cell">
+                        <label class="cm-label" for="cf-date">起始时间</label>
+                        <div class="cm-daterow">
+                            <div class="cm-date">
+                                <input type="text" id="cf-date" data-cf-date-input inputmode="numeric"
+                                       maxlength="10" placeholder="2026-11-14" autocomplete="off" spellcheck="false">
+                                <button type="button" class="cm-date-pick" data-cf-date aria-label="打开日历">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+                                         stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <rect x="3.5" y="5" width="17" height="15.5" rx="2.5"></rect>
+                                        <path d="M3.5 9.5h17M8 3.5v3M16 3.5v3"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                            <div class="cm-seg cm-seg--cal" id="cf-calmode">
+                                <button type="button" data-cal="solar" class="is-active">公历</button>
+                                <button type="button" data-cal="lunar">农历</button>
+                            </div>
+                        </div>
+                        <div class="cm-cal-mask" data-cf-cal-mask hidden></div>
+                        <div class="el9-cal cm-cal" data-cf-cal hidden></div>
+                    </div>
+
+                    <div class="cm-cell">
+                        <label class="cm-label" for="cf-repeat">重复模式</label>
+                        <div class="cm-select">
+                            <select id="cf-repeat">
+                                <option value="none">不重复</option>
+                                <option value="year">每年</option>
+                                <option value="quarter">每季度</option>
+                                <option value="month">每月</option>
+                                <option value="week">每周</option>
+                            </select>
+                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"
+                                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M6 9l6 6 6-6"></path>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <div class="cm-cell">
+                        <span class="cm-label">文字颜色</span>
+                        <div class="cm-colors" id="cf-color"></div>
+                    </div>
+
+                    <div class="cm-cell">
+                        <span class="cm-label">主题色</span>
+                        <div class="cm-colors cm-colors--bg" id="cf-bg"></div>
+                    </div>
+
+                    <div class="cm-actions">
+                        <button type="button" class="cm-btn" data-card-clone>保存为新组件</button>
+                        <button type="button" class="cm-btn is-primary" data-card-save>保存配置</button>
+                    </div>
+                </form>
             </div>
         </div>
-    </footer>
-
-<!-- 背景容器 -->
-    <div class="fixed inset-0 -z-10 overflow-hidden" id="bg-container">
-        <!-- 背景图片会通过JavaScript动态添加 -->
     </div>
+</div>
 
-    <!-- 移动端导航菜单 -->
-    <div id="mobile-menu" class="fixed top-16 left-0 right-0 bg-white/90 dark:bg-gray-900/90 backdrop-blur-lg shadow-lg z-50 transition-all duration-300 md:hidden hidden">
-        <div class="p-4">
-            <nav class="flex flex-col space-y-2">
-                <!-- 首页 -->
-                <a href="/" class="mobile-menu-item">
-                    <i class="ri-home-5-line mr-3"></i>
-                    <span>首页</span>
-                </a>
-                
-                <!-- 分类导航 -->
-                <a th:each="category : ${groups}" 
-                   th:if="${category.spec.inTopMenu}"
-                   th:href="'#' + ${category.metadata.name}"
-                   class="mobile-menu-item">
-                    <i th:class="${category.spec.icon + ' mr-3'}"></i>
-                    <span th:text="${category.spec.name}">分类名称</span>
-                </a>
-            </nav>
+<div class="card-modal cm-modal--cd" id="cd-modal" hidden>
+    <div class="card-modal-mask" data-cd-close></div>
+    <div class="card-modal-box">
+        <header class="cm-head">
+            <h3 class="cm-title">倒数时间</h3>
+            <button type="button" class="cm-close" data-cd-close aria-label="关闭">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+                     stroke-width="2" stroke-linecap="round">
+                    <path d="M6 6l12 12M18 6L6 18"></path>
+                </svg>
+            </button>
+        </header>
+
+        <div class="cm-body cm-body--cd">
+            <div class="cd-stage">
+                <div class="app-card--cd is-2x2 cd-stage-card">
+                    <div class="cm-tile cd-tile cd-preview" id="cd-preview"></div>
+                </div>
+            </div>
+
+            <div class="cd-fields">
+                <div class="cd-field">
+                    <label class="cm-label" for="cd-name">组件名称</label>
+                    <input type="text" id="cd-name" maxlength="20" placeholder="显示在方块下面">
+                </div>
+
+                <div class="cd-field">
+                    <label class="cm-label" for="cd-event">事件名称</label>
+                    <input type="text" id="cd-event" maxlength="20" placeholder="卡片里那行小字">
+                </div>
+
+                <div class="cd-field">
+                    <label class="cm-label" for="cd-date">日期</label>
+                    <div class="cm-date">
+                        <input type="text" id="cd-date" data-cd-date-input inputmode="numeric"
+                               maxlength="10" placeholder="2026-11-14" autocomplete="off" spellcheck="false">
+                        <button type="button" class="cm-date-pick" data-cd-date aria-label="打开日历">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+                                 stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="3.5" y="5" width="17" height="15.5" rx="2.5"></rect>
+                                <path d="M3.5 9.5h17M8 3.5v3M16 3.5v3"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="cd-field">
+                    <label class="cm-label" for="cd-repeat">重复模式</label>
+                    <div class="cd-select">
+                        <select id="cd-repeat">
+                            <option value="none">不重复</option>
+                            <option value="day">每天</option>
+                            <option value="week">每周</option>
+                            <option value="month">每月</option>
+                            <option value="quarter">每季度</option>
+                            <option value="year">每年</option>
+                        </select>
+                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"
+                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M6 9l6 6 6-6"></path>
+                        </svg>
+                    </div>
+                </div>
+
+                <div class="cd-field">
+                    <span class="cm-label">文字颜色</span>
+                    <div class="cm-colors cd-colors" id="cd-color"></div>
+                </div>
+
+                <div class="cd-field">
+                    <span class="cm-label">氛围光色</span>
+                    <div class="cm-colors cd-colors" id="cd-glow"></div>
+                </div>
+
+                <div class="cd-actions">
+                    <button type="button" class="cd-btn" data-cd-clone>创建新组件</button>
+                    <button type="button" class="cd-btn is-primary" data-cd-save>保存配置</button>
+                </div>
+            </div>
+
+            <div class="cm-cal-mask" data-cd-cal-mask hidden></div>
+            <div class="el9-cal cm-cal" data-cd-cal hidden></div>
         </div>
     </div>
+</div>
 
-    <!-- 将后端数据传递给前端的脚本 -->
-    <script th:inline="javascript">
-        window.navigationData = {
-            bgImages: /*[[${navigation.bgImages}]]*/ [],
-            theme: /*[[${navigation.theme}]]*/ 'light',
-            transparency: /*[[${navigation.transparency}]]*/ 0.1,
-            enableSmart: /*[[${navigation.enableSmart}]]*/ true,
-            content: /*[[${navigation.content}]]*/ '',
-            siteName: /*[[${navigation.siteName}]]*/ '导航站'
-        };
-    </script>
-    
-    <!-- JavaScript文件 -->
-    <script defer th:src="'/plugins/ZenNavigator/assets/static/js/nav-scripts.js?version=' + ${pluginVersion}"></script>
+<div class="sheet" id="ask-modal" hidden>
+    <div class="sheet-mask" data-ask-close></div>
+    <div class="sheet-box">
+        <h3 class="sheet-title" id="ask-title"></h3>
+        <p class="sheet-text" id="ask-text"></p>
+        <input type="text" id="ask-input" maxlength="60" hidden>
+        <div class="sheet-actions">
+            <button type="button" class="sheet-btn" data-ask-close>取消</button>
+            <button type="button" class="sheet-btn is-primary" data-ask-ok>确定</button>
+        </div>
+    </div>
+</div>
+
+<div class="sheet sheet--note" id="note-modal" hidden>
+    <div class="sheet-mask" data-note-close></div>
+    <div class="note-box">
+        <header class="note-head">
+            <h3 class="note-title" id="note-title">备忘录</h3>
+            <button type="button" class="note-close" data-note-close aria-label="关闭">
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor"
+                     stroke-width="2.6" stroke-linecap="round">
+                    <path d="M6 6l12 12M18 6L6 18"></path>
+                </svg>
+            </button>
+        </header>
+
+        <div class="note-body">
+            <textarea id="note-text" maxlength="2000" placeholder="在这里记录一些备忘信息..."></textarea>
+            <div class="note-foot">
+                <span class="note-hint">备忘录内容仅自己可见，标签删除后备忘录将被删除</span>
+                <span class="note-count" id="note-count">0/2000</span>
+            </div>
+        </div>
+
+        <footer class="note-actions">
+            <button type="button" class="note-btn" data-note-close>取消</button>
+            <button type="button" class="note-btn is-primary" data-note-save>保存</button>
+        </footer>
+    </div>
+</div>
+
+<div class="sheet sheet--wallpaper" id="wp-modal" hidden>
+    <div class="sheet-mask" data-wp-close></div>
+    <div class="wp-box">
+        <header class="note-head">
+            <h3 class="note-title">更换壁纸</h3>
+            <button type="button" class="note-close" data-wp-close aria-label="关闭">
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor"
+                     stroke-width="2.6" stroke-linecap="round">
+                    <path d="M6 6l12 12M18 6L6 18"></path>
+                </svg>
+            </button>
+        </header>
+        <div class="wp-upload-bar" th:if="${allowCustomWallpaper}">
+            <input type="file" id="wp-upload-input"
+                   accept="image/jpeg,image/png,image/webp,image/gif,image/avif" hidden>
+            <button type="button" class="wp-upload-btn" id="wp-upload-btn">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor"
+                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 16V4M7 9l5-5 5 5"></path>
+                    <path d="M5 14v5h14v-5"></path>
+                </svg>
+                <span>上传自定义壁纸</span>
+            </button>
+            <span class="wp-upload-hint"
+                  th:text="|支持 JPG / PNG / WebP / GIF / AVIF，最大 ${maxWallpaperSizeMb} MB|">支持 JPG / PNG / WebP / GIF / AVIF，最大 5 MB</span>
+        </div>
+        <div class="wp-grid" id="wp-grid"></div>
+    </div>
+</div>
+
+<div class="sheet sheet--look" id="look-modal" hidden>
+    <div class="sheet-mask" data-look-close></div>
+    <div class="look-box">
+        <header class="note-head">
+            <h3 class="note-title">背景亮度及模糊遮罩</h3>
+            <button type="button" class="note-close" data-look-close aria-label="关闭">
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor"
+                     stroke-width="2.6" stroke-linecap="round">
+                    <path d="M6 6l12 12M18 6L6 18"></path>
+                </svg>
+            </button>
+        </header>
+
+        <div class="look-body">
+            <div class="look-field">
+                <span class="look-label">壁纸亮度<b id="look-brightness-value">100%</b></span>
+                <input type="range" class="look-range" id="look-brightness" min="0" max="100" step="1" value="100"
+                       aria-label="壁纸亮度">
+            </div>
+
+            <div class="look-field">
+                <span class="look-label">模糊遮罩<b id="look-blur-value">0%</b></span>
+                <input type="range" class="look-range" id="look-blur" min="0" max="100" step="1" value="0"
+                       aria-label="模糊遮罩">
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="app-menu" id="folder-menu" hidden>
+    <button type="button" data-act="open-folder"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 5H19v5.5"/><path d="M19 5l-7.5 7.5"/><path d="M17.5 14v4A1.5 1.5 0 0116 19.5H6A1.5 1.5 0 014.5 18V8A1.5 1.5 0 016 6.5h4"/></svg><span>打开</span></button>
+    <button type="button" data-act="rename"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 19.5l.9-3.9 9.6-9.6 3 3-9.6 9.6-3.9.9z"/><path d="M13.4 7.6l3 3"/></svg><span>重命名</span></button>
+    <button type="button" class="is-danger" data-act="delete"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14"/><path d="M9.2 7V5.3A1.3 1.3 0 0110.5 4h3A1.3 1.3 0 0114.8 5.3V7"/><path d="M6.6 7l.8 11.1A1.5 1.5 0 008.9 19.6h6.2a1.5 1.5 0 001.5-1.5L17.4 7"/></svg><span>删除文件夹</span></button>
+</div>
+
+<div class="app-menu" id="app-menu" hidden>
+    <button type="button" data-act="open"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 5H19v5.5"/><path d="M19 5l-7.5 7.5"/><path d="M17.5 14v4A1.5 1.5 0 0116 19.5H6A1.5 1.5 0 014.5 18V8A1.5 1.5 0 016 6.5h4"/></svg><span>打开</span></button>
+    <button type="button" data-act="copy"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 5.5h-9a1 1 0 00-1 1v9"/></svg><span>复制链接</span></button>
+    <button type="button" data-act="move-cat"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 6.6A1.6 1.6 0 015.2 5h3.5l1.7 2h8.4A1.6 1.6 0 0120.4 8.6v8.8A1.6 1.6 0 0118.8 19H5.2a1.6 1.6 0 01-1.6-1.6V6.6z"/><path d="M10 13h5"/><path d="M12.8 10.6L15.2 13l-2.4 2.4"/></svg><span>移动到分类</span></button>
+    <button th:if="${canEdit}" type="button" data-act="note"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5.5A1.5 1.5 0 016.5 4h11A1.5 1.5 0 0119 5.5v9.2l-4.8 5.3H6.5A1.5 1.5 0 015 18.5v-13z"/><path d="M14.2 20v-4.4a1 1 0 011-1H19"/></svg><span>备忘录</span></button>
+    <a th:if="${isAdmin}" data-act="edit" href="#"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 19.5l.9-3.9 9.6-9.6 3 3-9.6 9.6-3.9.9z"/><path d="M13.4 7.6l3 3"/></svg><span>编辑</span></a>
+    <button th:unless="${canEdit}" type="button" data-act="rename"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 19.5l.9-3.9 9.6-9.6 3 3-9.6 9.6-3.9.9z"/><path d="M13.4 7.6l3 3"/></svg><span>重命名</span></button>
+    <button type="button" class="is-danger" data-act="remove"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14"/><path d="M9.2 7V5.3A1.3 1.3 0 0110.5 4h3A1.3 1.3 0 0114.8 5.3V7"/><path d="M6.6 7l.8 11.1A1.5 1.5 0 008.9 19.6h6.2a1.5 1.5 0 001.5-1.5L17.4 7"/></svg><span th:text="${canEdit ? '移除' : '从本机移除'}">移除</span></button>
+</div>
+
+<div class="cat-move-modal" id="cat-move-modal" hidden>
+    <div class="cat-move-mask" data-cat-move-close></div>
+    <div class="cat-move-box" role="dialog" aria-modal="true" aria-labelledby="cat-move-title">
+        <header class="cat-move-head">
+            <h3 class="cat-move-title" id="cat-move-title">移动到分类</h3>
+            <button type="button" class="cat-move-x" data-cat-move-close aria-label="关闭">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+        </header>
+        <p class="cat-move-sub" id="cat-move-sub"></p>
+        <div class="cat-move-list" id="cat-move-list"></div>
+    </div>
+</div>
+
+<div class="app-menu" id="itab-cat-menu" hidden>
+    <button type="button" data-cat-act="edit"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 19.5l.9-3.9 9.6-9.6 3 3-9.6 9.6-3.9.9z"/><path d="M13.4 7.6l3 3"/></svg><span>编辑分类</span></button>
+    <button type="button" class="is-danger" data-cat-act="delete"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14"/><path d="M9.2 7V5.3A1.3 1.3 0 0110.5 4h3A1.3 1.3 0 0114.8 5.3V7"/><path d="M6.6 7l.8 11.1A1.5 1.5 0 008.9 19.6h6.2a1.5 1.5 0 001.5-1.5L17.4 7"/></svg><span>删除分类</span></button>
+    <button type="button" data-cat-act="hide"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17.9 17.9A10.1 10.1 0 0112 20c-6.2 0-9.5-8-9.5-8a16.8 16.8 0 014.4-5.4"/><path d="M9.9 4.3A9.6 9.6 0 0112 4c6.2 0 9.5 8 9.5 8a17.3 17.3 0 01-2.5 3.6"/><line x1="3" y1="3" x2="21" y2="21"/></svg><span>隐藏此分类</span></button>
+</div>
+
+<div class="cat-move-modal" id="cat-edit-modal" hidden>
+    <div class="cat-move-mask" data-cat-edit-close></div>
+    <div class="cat-move-box cat-edit-box" role="dialog" aria-modal="true" aria-labelledby="cat-edit-title">
+        <header class="cat-move-head">
+            <h3 class="cat-move-title" id="cat-edit-title">新建分类</h3>
+            <button type="button" class="cat-move-x" data-cat-edit-close aria-label="关闭">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+        </header>
+        <form class="cat-edit-form" id="cat-edit-form" autocomplete="off">
+            <label class="cat-edit-field">
+                <span class="cat-edit-label">分类名称</span>
+                <input type="text" id="cat-edit-name" maxlength="24" placeholder="例如：办公、AI 工具、摸鱼">
+            </label>
+            <div class="cat-edit-field">
+                <span class="cat-edit-label">选择图标</span>
+                <div class="cat-edit-icons" id="cat-edit-icons"></div>
+            </div>
+            <div class="cat-restore-wrap" id="cat-restore-wrap" hidden>
+                <span class="cat-edit-label">恢复已隐藏的默认分类</span>
+                <div class="cat-restore-list" id="cat-restore-list"></div>
+            </div>
+            <div class="cat-edit-actions">
+                <button type="button" class="cat-edit-cancel" data-cat-edit-close>取消</button>
+                <button type="submit" class="cat-edit-submit" id="cat-edit-save">保存</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<div class="cf-sheet" id="el9-confirm" hidden>
+    <div class="cf-mask" data-cf-cancel></div>
+    <div class="cf-card" role="alertdialog" aria-modal="true" aria-labelledby="cf-title">
+        <h3 class="cf-title" id="cf-title">确认</h3>
+        <p class="cf-text" id="cf-text"></p>
+        <div class="cf-acts">
+            <button class="cf-ok" type="button" id="cf-ok">确定</button>
+            <button class="cf-no" type="button" data-cf-cancel>取消</button>
+        </div>
+    </div>
+</div>
+
+<div class="cal-sheet" id="cal-sheet" hidden>
+    <div class="cs-mask" data-cal-close></div>
+    <div class="cs-panel" role="dialog" aria-modal="true" aria-label="日历">
+        <button class="cs-x cs-x--float" type="button" data-cal-close aria-label="关闭"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+
+        <div class="cs-main">
+            <div class="cs-bar">
+                <span class="cs-year-wrap">
+                    <input class="cs-year" id="cs-year" type="number" min="1900" max="2100" inputmode="numeric" aria-label="年份">
+                    <i class="cs-year-suf" aria-hidden="true">年</i>
+                </span>
+                <select class="cs-month" id="cs-month" aria-label="月份"></select>
+                <button class="cs-step" type="button" data-cal-step="-1" aria-label="上个月">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"
+                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14.5 5.5L8 12l6.5 6.5"></path>
+                    </svg>
+                </button>
+                <button class="cs-step" type="button" data-cal-step="1" aria-label="下个月">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"
+                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9.5 5.5L16 12l-6.5 6.5"></path>
+                    </svg>
+                </button>
+                <button class="cs-today" type="button" id="cs-today" title="回到今天" aria-label="回到今天">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor"
+                         stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3.6" y="5.2" width="16.8" height="15.2" rx="3"></rect>
+                        <path d="M3.6 10h16.8M8.4 3.4v3.2M15.6 3.4v3.2"></path>
+                        <path d="M10 15.6l2 1.7 3.2-3.4"></path>
+                    </svg>
+                </button>
+                <button class="cs-wkstart" type="button" id="cs-wkstart"
+                        aria-label="每周从周几开始" title="每周从周几开始">
+                    <i data-wk="0">周日</i><i data-wk="1">周一</i>
+                </button>
+            </div>
+            <div class="cs-week" id="cs-week"></div>
+            <div class="cs-grid" id="cs-grid"></div>
+        </div>
+
+        <aside class="cs-side">
+            <div class="cs-date" id="cs-date" hidden></div>
+            <div class="cs-chip" id="cs-chip">0</div>
+            <p class="cs-lunar" id="cs-lunar"></p>
+            <p class="cs-gz" id="cs-gz"></p>
+            <p class="cs-meta" id="cs-meta"></p>
+
+            <div class="cs-al" id="cs-al" hidden>
+                <div class="cs-al-row">
+                    <span class="cs-al-badge is-yi">宜</span>
+                    <p class="cs-al-text" id="cs-al-yi"></p>
+                </div>
+                <div class="cs-al-row">
+                    <span class="cs-al-badge is-ji">忌</span>
+                    <p class="cs-al-text" id="cs-al-ji"></p>
+                </div>
+                <div class="cs-al-list" id="cs-al-pair" hidden></div>
+                <dl class="cs-al-god" id="cs-al-god"></dl>
+            </div>
+        </aside>
+    </div>
+</div>
+
+<div class="cal-sheet" id="ext-sheet" hidden>
+    <div class="cs-mask" data-ext-close></div>
+    <div class="ext-panel" role="dialog" aria-modal="true" aria-label="扩展下载"
+         th:data-ext-base="${extBase}" th:data-ext-nav="${navUrl}">
+        <button class="cs-x cs-x--float" type="button" data-ext-close aria-label="关闭"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+
+        <header class="ext-head">
+            <img class="ext-head-ico" th:src="|${assetBase}/assets/widgets/ext.png?v=${assetVer}|"
+                 alt="" draggable="false">
+            <div class="ext-head-txt">
+                <h1>扩展下载</h1>
+                <p>装上以后，浏览器新开标签页就是你的导航页</p>
+            </div>
+        </header>
+
+        <div class="ext-body">
+            <section class="ext-sec">
+                <h2>支持</h2>
+                <ul class="ext-browsers">
+                    <li>Chrome</li>
+                    <li>Edge</li>
+                    <li>Brave / Vivaldi</li>
+                </ul>
+                <p class="ext-dim">其它 Chromium 内核浏览器也能用，Firefox 暂不支持。</p>
+            </section>
+
+            <section class="ext-sec">
+                <h2>安装</h2>
+                <ol class="ext-steps">
+                    <li><span>下载并解压成一个文件夹</span></li>
+                    <li><span>打开 <code>chrome://extensions/</code>（Edge 用 <code>edge://extensions/</code>），开启右上角的「开发者模式」</span></li>
+                    <li><span>点「加载已解压的扩展程序」，选中解压出来的文件夹</span></li>
+                </ol>
+            </section>
+        </div>
+
+        <footer class="ext-foot">
+            <button class="ext-dl" type="button" data-ext-download>下载扩展</button>
+        </footer>
+    </div>
+</div>
+
+<div class="cal-sheet" id="amt-sheet" hidden>
+    <div class="cs-mask" data-amt-close></div>
+    <div class="ac-root" role="dialog" aria-modal="true" aria-label="金额转写">
+        <div class="ac-dots">
+            <button class="ac-dot ac-dot--close cs-x" type="button" data-amt-close aria-label="关闭"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+        </div>
+
+        <div class="ac-scroll">
+            <div class="ac-content">
+                <section class="ac-workspace">
+                    <div class="ac-section-heading">
+                        <div>
+                            <h1>金额转写</h1>
+                            <p>输入数字，即时生成中文大写金额</p>
+                        </div>
+                        <div class="ac-digit-count" id="amt-digits">1 位整数</div>
+                    </div>
+
+                    <div class="ac-input-card">
+                        <div class="ac-field-label">
+                            <span>输入金额</span>
+                            <span>支持正负数，最多 15 位</span>
+                        </div>
+
+                        <div class="ac-input-wrap" id="amt-wrap">
+                            <span class="ac-currency">CNY</span>
+                            <span class="ac-input-placeholder" id="amt-ph" aria-hidden="true">例如 1234.56</span>
+                            <input id="amt-input" type="text" inputmode="decimal" autocomplete="off"
+                                   aria-label="输入金额" placeholder="">
+                            <button class="ac-clear" type="button" id="amt-clear" aria-label="清空" hidden>&times;</button>
+                        </div>
+
+                        <div class="ac-preview-line">
+                            <span>预览</span>
+                            <strong id="amt-preview">等待输入</strong>
+                        </div>
+
+                        <div class="ac-quick-row">
+                            <span class="ac-quick-label">快捷示例</span>
+                            <button type="button" data-amt-quick="1234.56">日常 <b>1234.56</b></button>
+                            <button type="button" data-amt-quick="18888.88">合同 <b>18888.88</b></button>
+                            <button type="button" data-amt-quick="100000">整数 <b>100000</b></button>
+                            <button type="button" data-amt-quick="0.08">小数 <b>0.08</b></button>
+                        </div>
+                    </div>
+
+                    <div class="ac-result-card" id="amt-result-card">
+                        <div class="ac-result-top">
+                            <span class="ac-field-label">大写金额</span>
+                            <span class="ac-result-state" id="amt-state">等待输入</span>
+                        </div>
+                        <div class="ac-result-value placeholder" id="amt-result">转换结果将显示在这里</div>
+                        <div class="ac-result-bottom">
+                            <span>用于合同、收据、报销单等正式场景</span>
+                            <button class="ac-copy" type="button" id="amt-copy" disabled>复制结果</button>
+                        </div>
+                    </div>
+                </section>
+
+                <aside class="ac-aside">
+                    <div class="ac-aside-card ac-rule-card">
+                        <h2>转换规则</h2>
+                        <div class="ac-rule-row">
+                            <span class="ac-rule-num">01</span>
+                            <div><b>整数部分</b><small>按个、拾、佰、仟分位</small></div>
+                        </div>
+                        <div class="ac-rule-row">
+                            <span class="ac-rule-num">02</span>
+                            <div><b>单位部分</b><small>自动补充元、角、分</small></div>
+                        </div>
+                        <div class="ac-rule-row">
+                            <span class="ac-rule-num">03</span>
+                            <div><b>空位处理</b><small>连续零位合并为一个“零”</small></div>
+                        </div>
+                    </div>
+
+                    <div class="ac-aside-card ac-reference-card">
+                        <h2>常用大写字</h2>
+                        <div class="ac-reference-grid">
+                            <div class="ac-reference-item"><b>零</b><span>0</span></div>
+                            <div class="ac-reference-item"><b>壹</b><span>1</span></div>
+                            <div class="ac-reference-item"><b>贰</b><span>2</span></div>
+                            <div class="ac-reference-item"><b>叁</b><span>3</span></div>
+                            <div class="ac-reference-item"><b>肆</b><span>4</span></div>
+                            <div class="ac-reference-item"><b>伍</b><span>5</span></div>
+                            <div class="ac-reference-item"><b>陆</b><span>6</span></div>
+                            <div class="ac-reference-item"><b>柒</b><span>7</span></div>
+                            <div class="ac-reference-item"><b>捌</b><span>8</span></div>
+                            <div class="ac-reference-item"><b>玖</b><span>9</span></div>
+                        </div>
+                        <div class="ac-unit-list">
+                            <span>拾</span><span>佰</span><span>仟</span><span>万</span><span>亿</span><span>兆</span>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="cal-sheet" id="food-sheet" hidden>
+    <div class="cs-mask" data-food-close></div>
+    <div class="fd-root" role="dialog" aria-modal="true" aria-label="今天吃什么">
+        <div class="fd-app">
+            <div class="fd-dots">
+                <button class="fd-dot fd-dot--close cs-x" type="button" data-food-close aria-label="关闭"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+            </div>
+
+            <div class="fd-center">
+                <h2 class="fd-ask" id="fd-ask">今天吃什么？吃什么!</h2>
+                <div class="foodsName" id="fd-name"></div>
+                <button class="food-start" type="button" id="fd-roll">开始</button>
+            </div>
+
+            <div class="fd-corner fd-corner--l">
+                <button class="custom-btn" type="button" id="fd-share">
+                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="18" cy="5" r="3"></circle>
+                        <circle cx="6" cy="12" r="3"></circle>
+                        <circle cx="18" cy="19" r="3"></circle>
+                        <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                        <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                    </svg>
+                    朋友帮我选
+                </button>
+            </div>
+
+            <div class="fd-corner fd-corner--r">
+                <button class="custom-btn" type="button" id="fd-custom">
+                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                    </svg>
+                    自定义菜谱
+                </button>
+
+                <div class="custom-switch" id="fd-switch" role="switch" aria-checked="false" tabindex="0">
+                    <div class="switch-track"><div class="switch-thumb"></div></div>
+                    <span class="switch-label">我的菜谱</span>
+                </div>
+            </div>
+
+            <div class="fd-fly" id="fd-fly" aria-hidden="true"></div>
+
+            <div class="dialog-overlay" id="fd-dialog" hidden>
+                <div class="dialog-panel">
+                    <div class="dialog-header">
+                        <span class="dialog-title">自定义菜谱</span>
+                        <button class="dialog-close cs-x" type="button" data-food-dialog-close aria-label="关闭"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+                    </div>
+
+                    <div class="dialog-body">
+                        <div class="dialog-tip">请输入您的菜谱，每行一个或用空格分隔</div>
+                        <textarea class="custom-textarea" id="fd-text" rows="8"
+                                  placeholder="例如：宫保鸡丁 红烧肉 糖醋排骨&#10;鱼香肉丝&#10;麻婆豆腐"></textarea>
+                        <div class="dialog-tip" style="margin-top:0;color:#bbb">
+                            菜谱存在这张卡片里，换设备也在。
+                        </div>
+                    </div>
+
+                    <div class="dialog-footer">
+                        <button class="dialog-btn cancel" type="button" data-food-dialog-close>取消</button>
+                        <button class="dialog-btn confirm" type="button" id="fd-save">保存</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="cal-sheet" id="note-sheet" hidden>
+    <div class="cs-mask" data-note-close></div>
+    <div class="nt-root" role="dialog" aria-modal="true" aria-label="备忘录">
+        <div class="nt-top">
+            <span class="nt-top-title">备忘录</span>
+            <button class="nt-close cs-x" type="button" data-note-close aria-label="关闭"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+        </div>
+
+        <div class="noteApp" id="note-app">
+            <aside class="noteApp-left">
+                <div class="noteApp-left-head">
+                    <div class="noteApp-input-box" id="nt-search-box">
+                        <input class="noteApp-input" id="nt-search" type="text"
+                               placeholder="搜索笔记标题" autocomplete="off">
+                    </div>
+
+                    <button class="createMessage" type="button" id="nt-new"
+                            title="新建笔记" aria-label="新建笔记">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+                             stroke-width="2.2" stroke-linecap="round">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="noteApp-list" id="nt-list"></div>
+
+                <div class="nt-left-foot">
+                    <button class="nt-clear" type="button" id="nt-clear">清除所有内容</button>
+                    <span class="nt-foot-hint" id="nt-hint">关闭窗口会自动保存</span>
+                </div>
+            </aside>
+
+            <section class="noteApp-context" id="nt-context">
+                <button class="nt-back" type="button" id="nt-back" title="返回列表" aria-label="返回列表">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M15 5l-7 7 7 7"></path>
+                    </svg>
+                </button>
+
+                <input id="noteAppTitle" type="text" maxlength="50" autocomplete="off"
+                       placeholder="未命名笔记">
+
+                <div class="nt-toolbar" id="nt-toolbar">
+                    <button type="button" data-cmd="bold" title="加粗"><b>B</b></button>
+                    <button type="button" data-cmd="italic" title="斜体"><i>I</i></button>
+                    <button type="button" data-cmd="underline" title="下划线"><u>U</u></button>
+                    <button type="button" data-cmd="strikeThrough" title="删除线"><s>S</s></button>
+                    <span class="nt-tb-sep"></span>
+                    <button type="button" data-cmd="formatBlock" data-arg="h2" title="标题">H1</button>
+                    <button type="button" data-cmd="formatBlock" data-arg="h3" title="小标题">H2</button>
+                    <button type="button" data-cmd="formatBlock" data-arg="blockquote" title="引用">引用</button>
+                    <span class="nt-tb-sep"></span>
+                    <button type="button" data-cmd="insertUnorderedList" title="无序列表">• 列表</button>
+                    <button type="button" data-cmd="insertOrderedList" title="有序列表">1. 列表</button>
+                    <span class="nt-tb-sep"></span>
+                    <button type="button" data-cmd="removeFormat" title="清除格式">清除格式</button>
+                    <span class="nt-tb-sep"></span>
+                    <button type="button" data-cmd="undo" title="撤销">↶</button>
+                    <button type="button" data-cmd="redo" title="重做">↷</button>
+                </div>
+
+                <div class="nt-editor" id="nt-editor" contenteditable="true" spellcheck="false"
+                     data-ph="笔记内容（最多 5000 字）"></div>
+
+                <div class="noteApp-edit-footer">
+                    <div class="nt-weights" id="nt-weights"></div>
+                    <div class="nt-count" id="nt-count">字数：0</div>
+                    <div class="nt-actions">
+                        <button class="nt-cancel" type="button" id="nt-cancel">取消</button>
+                        <button class="nt-save" type="button" id="nt-save" title="(Ctrl/Command) + S">保存</button>
+                    </div>
+                </div>
+            </section>
+
+            <div class="content-empty" id="nt-empty" hidden>
+                <svg viewBox="0 0 48 48" width="96" height="96" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M7 37C7 29.2967 7 11 7 11C7 7.68629 9.68629 5 13 5H35V31C35 31 18.2326 31 13 31C9.7 31 7 33.6842 7 37Z"
+                          fill="none" stroke="#c8d6ee" stroke-width="4" stroke-linejoin="round"></path>
+                    <path d="M35 31C35 31 14.1537 31 13 31C9.68629 31 7 33.6863 7 37C7 40.3137 9.68629 43 13 43C15.2091 43 25.8758 43 41 43V7"
+                          stroke="#c8d6ee" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></path>
+                    <path d="M14 37H34" stroke="#c8d6ee" stroke-width="4" stroke-linecap="round"></path>
+                </svg>
+                <h3 class="nt-empty-title">欢迎使用备忘录</h3>
+                <p class="nt-empty-desc">您可以使用备忘录来记录您的想法<br>或者记录一些您的生活点滴</p>
+                <button class="nt-empty-btn" type="button" id="nt-new-empty">新建笔记</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="cal-sheet" id="calc-sheet" hidden>
+    <div class="cs-mask" data-calc-close></div>
+    <div class="clc-panel" role="dialog" aria-modal="true" aria-label="计算器">
+        <header class="clc-head">
+            <h1 class="clc-title">计算器</h1>
+            <button class="cs-x" type="button" data-calc-close aria-label="关闭"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+        </header>
+
+        <div class="clc-screen">
+            <span class="clc-mflag" data-calc-mflag hidden title="记忆里存了数">M</span>
+            <div class="clc-expr" data-calc-expr>0</div>
+            <div class="clc-value" data-calc-value></div>
+        </div>
+
+        <div class="clc-mem" data-calc-mem>
+            <button class="clc-memkey" type="button" data-mem="mc" title="清除记忆">MC</button>
+            <button class="clc-memkey" type="button" data-mem="mr" title="读取记忆">MR</button>
+            <button class="clc-memkey" type="button" data-mem="m+" title="加到记忆">M+</button>
+            <button class="clc-memkey" type="button" data-mem="m-" title="从记忆减去">M&minus;</button>
+            <button class="clc-memkey" type="button" data-mem="ms" title="存入记忆">MS</button>
+        </div>
+
+        <div class="clc-keys">
+            <button class="clc-key" type="button" data-act="pct" data-key="%">%</button>
+            <button class="clc-key" type="button" data-act="ce" data-key="CE">CE</button>
+            <button class="clc-key" type="button" data-act="ac" data-key="AC">C</button>
+            <button class="clc-key" type="button" data-act="back" data-key="back">&#9003;</button>
+
+            <button class="clc-key" type="button" data-act="inv" data-key="inv"><sup>1</sup>&frasl;<sub>x</sub></button>
+            <button class="clc-key" type="button" data-act="sqr" data-key="sqr">x<sup>2</sup></button>
+            <button class="clc-key" type="button" data-act="sqrt" data-key="sqrt">&radic;<span class="clc-sqrt-x">x</span></button>
+            <button class="clc-key" type="button" data-act="op" data-val="/" data-key="/">&divide;</button>
+
+            <button class="clc-key" type="button" data-val="7" data-key="7">7</button>
+            <button class="clc-key" type="button" data-val="8" data-key="8">8</button>
+            <button class="clc-key" type="button" data-val="9" data-key="9">9</button>
+            <button class="clc-key" type="button" data-act="op" data-val="*" data-key="*">&times;</button>
+
+            <button class="clc-key" type="button" data-val="4" data-key="4">4</button>
+            <button class="clc-key" type="button" data-val="5" data-key="5">5</button>
+            <button class="clc-key" type="button" data-val="6" data-key="6">6</button>
+            <button class="clc-key" type="button" data-act="op" data-val="-" data-key="-" data-label="减">&minus;</button>
+
+            <button class="clc-key" type="button" data-val="1" data-key="1">1</button>
+            <button class="clc-key" type="button" data-val="2" data-key="2">2</button>
+            <button class="clc-key" type="button" data-val="3" data-key="3">3</button>
+            <button class="clc-key" type="button" data-act="op" data-val="+" data-key="+">+</button>
+
+            <button class="clc-key" type="button" data-act="neg" data-key="neg">+/&minus;</button>
+            <button class="clc-key" type="button" data-val="0" data-key="0">0</button>
+            <button class="clc-key" type="button" data-act="dot" data-key=".">.</button>
+            <button class="clc-key is-eq" type="button" data-act="eq" data-key="=">=</button>
+        </div>
+
+        <div class="clc-foot">
+            <button class="clc-copy" type="button" data-calc-copy data-label="复制结果">复制结果</button>
+        </div>
+    </div>
+</div>
+
+<div class="cal-sheet" id="conv-sheet" hidden>
+    <div class="cs-mask" data-conv-close></div>
+    <div class="cv-panel" role="dialog" aria-modal="true" aria-label="单位换算">
+        <header class="cv-head">
+            <h1 class="cv-title">单位换算</h1>
+            <button class="cs-x" type="button" data-conv-close aria-label="关闭"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+        </header>
+
+        <div class="cv-cats" data-conv-cats></div>
+
+        <div class="cv-cards">
+            <div class="cv-card">
+                <div class="cv-field">
+                    <span class="cv-label">输入</span>
+                    <input class="cv-value" data-conv-from type="text" inputmode="decimal"
+                           autocomplete="off" spellcheck="false" value="1" aria-label="要换算的数值">
+                </div>
+                <select class="cv-unit" data-conv-from-unit aria-label="原单位"></select>
+            </div>
+
+            <button class="cv-swap" type="button" data-conv-swap title="交换单位" aria-label="交换单位">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M7 4v14"></path><path d="M4 15l3 3 3-3"></path>
+                    <path d="M17 20V6"></path><path d="M14 9l3-3 3 3"></path>
+                </svg>
+            </button>
+
+            <div class="cv-card is-out">
+                <div class="cv-field">
+                    <span class="cv-label">结果</span>
+                    <output class="cv-value" data-conv-to aria-live="polite">&mdash;</output>
+                </div>
+                <select class="cv-unit" data-conv-to-unit aria-label="目标单位"></select>
+            </div>
+        </div>
+
+        <div class="cv-pad">
+            <button class="cv-key" type="button" data-cv-key="7">7</button>
+            <button class="cv-key" type="button" data-cv-key="8">8</button>
+            <button class="cv-key" type="button" data-cv-key="9">9</button>
+            <button class="cv-key is-fn" type="button" data-cv-act="back" aria-label="退格">&#9003;</button>
+
+            <button class="cv-key" type="button" data-cv-key="4">4</button>
+            <button class="cv-key" type="button" data-cv-key="5">5</button>
+            <button class="cv-key" type="button" data-cv-key="6">6</button>
+            <button class="cv-key is-fn" type="button" data-cv-act="clear">清零</button>
+
+            <button class="cv-key" type="button" data-cv-key="1">1</button>
+            <button class="cv-key" type="button" data-cv-key="2">2</button>
+            <button class="cv-key" type="button" data-cv-key="3">3</button>
+            <button class="cv-key is-fn" type="button" data-cv-act="neg">&plusmn;</button>
+
+            <button class="cv-key is-fn" type="button" data-cv-act="dot">.</button>
+            <button class="cv-key" type="button" data-cv-key="0">0</button>
+            <button class="cv-key" type="button" data-cv-key="00">00</button>
+            <button class="cv-key is-fn" type="button" data-cv-act="swap" aria-label="交换单位">&#8644;</button>
+        </div>
+    </div>
+</div>
+
+<div class="cal-sheet" id="sweeper-sheet" hidden>
+    <div class="cs-mask" data-sweeper-close></div>
+    <div class="sw-panel" role="dialog" aria-modal="true" aria-label="扫雷">
+        <header class="sw-head">
+            <h1 class="sw-title">
+                <img class="sw-head-ico" alt=""
+                     th:src="|${assetBase}/assets/widgets/sweeper.png?v=${assetVer}|">
+                扫雷
+            </h1>
+            <button class="cs-x" type="button" data-sweeper-close aria-label="关闭"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+        </header>
+
+        <div class="sw-bar">
+            <div class="sw-levels" data-sw-levels>
+                <button class="sw-level is-on" type="button" data-level="beginner">初级</button>
+                <button class="sw-level" type="button" data-level="intermediate">中级</button>
+                <button class="sw-level" type="button" data-level="expert">高级</button>
+            </div>
+            <button class="sw-flagmode" type="button" data-sw-flagmode
+                    title="标记模式：手机上没法右键，点开它以后单击就是插旗">&#128681;</button>
+            <button class="sw-zoom" type="button" data-sw-zoom
+                    title="切换整盘 / 放大" aria-label="切换整盘 / 放大">&#128269;</button>
+            <button class="sw-stats" type="button" data-sw-stats
+                    title="看看战绩" aria-label="战绩">&#128202;</button>
+        </div>
+
+        <div class="sw-hud">
+            <span class="sw-led" data-sw-mines>010</span>
+            <button class="sw-face" type="button" data-sw-face aria-label="重新开始">&#128578;</button>
+            <span class="sw-led" data-sw-time>000</span>
+        </div>
+
+        <div class="sw-board-wrap">
+            <div class="sw-board" data-sw-board></div>
+            <div class="sw-over" data-sw-over hidden>
+                <span class="sw-over-text" data-sw-over-text></span>
+                <span class="sw-over-sub" data-sw-over-sub></span>
+                <div class="sw-over-btns">
+                    <button type="button" data-sw-restart>再来一局</button>
+                    <button type="button" data-sw-stats>看战绩</button>
+                </div>
+            </div>
+        </div>
+
+        <footer class="sw-foot">
+            <span data-sw-tip>点按挖开 · 长按插旗 · 点数字展开</span>
+            <span class="sw-best" data-sw-best></span>
+        </footer>
+    </div>
+</div>
+
+<div class="cal-sheet" id="game2048-sheet" hidden>
+    <div class="cs-mask" data-game2048-close></div>
+    <div class="g2-panel" role="dialog" aria-modal="true" aria-label="2048">
+        <header class="g2-head">
+            <h1 class="g2-title">2048</h1>
+            <button class="cs-x" type="button" data-game2048-close aria-label="关闭"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+        </header>
+
+        <div class="g2-hud">
+            <div class="g2-score">
+                <span class="g2-score-label">分数</span>
+                <span class="g2-score-value" data-g2-score>0</span>
+            </div>
+            <div class="g2-score">
+                <span class="g2-score-label">最高</span>
+                <span class="g2-score-value" data-g2-best>0</span>
+            </div>
+            <button class="g2-new" type="button" data-g2-new>新游戏</button>
+            <button class="g2-stats" type="button" data-g2-stats>战绩</button>
+        </div>
+
+        <div class="g2-board-wrap">
+            <div class="g2-board" data-g2-board>
+                <div class="g2-over" data-g2-over hidden>
+                    <span class="g2-over-text" data-g2-over-text></span>
+                    <span class="g2-over-sub" data-g2-over-sub></span>
+                    <div class="g2-over-btns">
+                        <button type="button" data-g2-keep hidden>继续挑战</button>
+                        <button type="button" data-g2-restart>重新开始</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer class="g2-foot">
+            <span>滑动或方向键操作</span>
+            <span>同数相撞翻倍</span>
+        </footer>
+    </div>
+</div>
+
+<div class="cal-sheet" id="breakout-sheet" hidden>
+    <div class="cs-mask" data-breakout-close></div>
+    <div class="bk-panel" role="dialog" aria-modal="true" aria-label="打砖块">
+        <header class="bk-head">
+            <h1 class="bk-title">打砖块</h1>
+            <button class="cs-x" type="button" data-breakout-close aria-label="关闭"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+        </header>
+
+        <div class="bk-hud">
+            <span>得分<b data-bk-score>0</b></span>
+            <span>最高<b data-bk-best>0</b></span>
+            <span>关卡<b data-bk-level>1</b></span>
+            <span class="bk-life">生命<b data-bk-lives>3</b></span>
+            <span class="bk-hud-btns">
+                <button type="button" data-bk-new>新游戏</button>
+                <button type="button" data-bk-stats>战绩</button>
+            </span>
+        </div>
+
+        <div class="bk-stage" data-bk-stage>
+            <canvas data-bk-canvas width="480" height="600" tabindex="0" aria-label="打砖块游戏区"></canvas>
+            <div class="bk-overlay" data-bk-overlay hidden>
+                <p class="bk-ov-title" data-bk-ov-title></p>
+                <p class="bk-ov-sub" data-bk-ov-sub></p>
+                <div class="bk-ov-btns">
+                    <button type="button" data-bk-restart>再来一局</button>
+                </div>
+            </div>
+        </div>
+
+        <footer class="bk-foot">← → / A D · 鼠标 / 手指拖动移动挡板 · 空格发射</footer>
+    </div>
+</div>
+
+<div class="cal-sheet" id="image-sheet" hidden>
+    <div class="cs-mask" data-image-close></div>
+    <div class="ic-root" role="dialog" aria-modal="true" aria-label="图片压缩">
+        <div class="ic-app">
+            <header class="ic-head">
+                <div class="ic-head-text">
+                    <h1 class="ic-title">图片压缩</h1>
+                    <p class="ic-sub">压缩、转换、批量处理，文件始终留在当前设备</p>
+                </div>
+
+                <div class="privacy-pill">
+                    <span class="privacy-dot" aria-hidden="true"></span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"></path>
+                        <path d="m9 12 2 2 4-4"></path>
+                    </svg>
+                    本地处理
+                </div>
+
+                <button class="ic-close cs-x" type="button" data-image-close aria-label="关闭"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+            </header>
+
+            <main class="shell">
+                <section class="workspace" aria-label="图片压缩工作区">
+                    <div class="panel main-panel">
+                        <div class="dropzone" id="dropzone" aria-label="选择或拖入图片">
+                            <input id="fileInput" type="file"
+                                   accept=".jpg,.jpeg,.jfif,.png,.apng,.webp,.avif,.gif,.bmp,.svg,.ico,.heic,.heif,.tif,.tiff,image/*" multiple>
+                            <div class="drop-inner">
+                                <div class="upload-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                        <path d="M12 16V4M7 9l5-5 5 5"/>
+                                        <path d="M5 14v5h14v-5"/>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h2 class="drop-title">拖拽图片到这里</h2>
+                                    <p class="drop-copy">或从设备选择，也可以直接粘贴 · 单批最多 40 张</p>
+                                    <button class="choose-btn" id="chooseBtn" type="button">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                            <path d="M4 7h6l2 2h8v10H4z"/>
+                                            <path d="M4 7V5h6l2 2"/>
+                                        </svg>
+                                        选择图片
+                                    </button>
+                                    <div class="formats" aria-label="支持的格式">
+                                        <span>JPG</span><span>PNG</span><span>WebP</span><span>AVIF</span><span>GIF/APNG</span>
+                                        <span>BMP</span><span>SVG</span><span>HEIC</span><span>TIFF</span><span>ICO</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <section class="queue" id="queue" aria-label="压缩队列">
+                            <div class="queue-head">
+                                <h2 class="queue-title">文件列表 <span class="count" id="fileCount">0</span></h2>
+                                <div class="queue-actions">
+                                    <button class="btn" id="clearBtn" type="button">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                            <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>
+                                        </svg>
+                                        清空
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="summary" aria-live="polite">
+                                <div class="metric">
+                                    <div class="metric-label">原始总大小</div>
+                                    <div class="metric-value" id="originalTotal">0 B</div>
+                                </div>
+                                <div class="metric">
+                                    <div class="metric-label">压缩后大小</div>
+                                    <div class="metric-value" id="compressedTotal">—</div>
+                                </div>
+                                <div class="metric">
+                                    <div class="metric-label">共节省</div>
+                                    <div class="metric-value positive" id="savedTotal">—</div>
+                                </div>
+                            </div>
+
+                            <div class="file-list" id="fileList"></div>
+                        </section>
+                    </div>
+
+                    <aside class="panel settings">
+                        <h2 class="panel-title">
+                            输出选项
+                            <span class="flow-pill" id="flowOutput">WebP</span>
+                        </h2>
+
+                        <div class="field">
+                            <div class="label-row">
+                                <span class="field-label" id="formatLabel">输出格式</span>
+                            </div>
+
+                            <div class="fmt-grid" id="fmtGrid">
+                                <button class="fmt-chip" type="button" data-value="image/webp">
+                                    <b>WebP</b><small>有损 · 更小</small>
+                                </button>
+                                <button class="fmt-chip" type="button" data-value="image/jpeg">
+                                    <b>JPEG</b><small>有损 · 通用</small>
+                                </button>
+                                <button class="fmt-chip" type="button" data-value="image/png">
+                                    <b>PNG</b><small>无损 · 保底</small>
+                                </button>
+                                <button class="fmt-chip" type="button" data-value="image/avif">
+                                    <b>AVIF</b><small>有损 · 极致</small>
+                                </button>
+                                <button class="fmt-chip" type="button" data-value="image/bmp">
+                                    <b>BMP</b><small>无压缩</small>
+                                </button>
+                            </div>
+
+                            <div class="format-select ic-hide" id="formatSelect">
+                                <input class="format-native" id="format" name="format" type="hidden" value="image/webp">
+                                <button class="format-trigger" id="formatTrigger" type="button"
+                                        aria-haspopup="listbox" aria-expanded="false"
+                                        aria-labelledby="formatLabel formatTriggerValue" tabindex="-1">
+                                    <span id="formatTriggerValue">WebP · 体积更小</span>
+                                    <svg class="format-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <path d="m7 10 5 5 5-5"/>
+                                    </svg>
+                                </button>
+                                <div class="format-menu" id="formatMenu" role="listbox" aria-labelledby="formatLabel" hidden>
+                                    <button class="format-option" type="button" role="option" data-value="image/webp" aria-selected="true">
+                                        <svg class="option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+                                        <span class="option-name">WebP</span>
+                                        <span class="option-note">体积更小</span>
+                                    </button>
+                                    <button class="format-option" type="button" role="option" data-value="image/jpeg" aria-selected="false">
+                                        <svg class="option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+                                        <span class="option-name">JPEG</span>
+                                        <span class="option-note">兼容更好</span>
+                                    </button>
+                                    <button class="format-option" type="button" role="option" data-value="image/png" aria-selected="false">
+                                        <svg class="option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+                                        <span class="option-name">PNG</span>
+                                        <span class="option-note">无损保底</span>
+                                    </button>
+                                    <button class="format-option" type="button" role="option" data-value="image/avif" aria-selected="false">
+                                        <svg class="option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+                                        <span class="option-name">AVIF</span>
+                                        <span class="option-note">极致压缩</span>
+                                    </button>
+                                    <button class="format-option" type="button" role="option" data-value="image/bmp" aria-selected="false">
+                                        <svg class="option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+                                        <span class="option-name">BMP</span>
+                                        <span class="option-note">无压缩位图</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="help" id="formatHelp">适合网页、社交媒体和大多数现代设备。</div>
+                        </div>
+
+                        <div class="field">
+                            <div class="label-row">
+                                <span class="field-label">画质</span>
+                                <span class="value-badge" id="qualityValue">82%</span>
+                            </div>
+
+                            <div class="q-seg" id="qSeg">
+                                <button type="button" data-q="30">极低</button>
+                                <button type="button" data-q="50">低</button>
+                                <button type="button" data-q="70">中</button>
+                                <button type="button" data-q="82" class="is-active">高</button>
+                                <button type="button" data-q="92">极高</button>
+                                <button type="button" data-q="100">无损</button>
+                            </div>
+
+                            <input class="ic-hide" id="quality" type="range" min="20" max="100" value="82" step="1">
+                            <div class="help" id="qualityHelp">推荐 75%–85%，通常肉眼几乎看不出差别。</div>
+                        </div>
+
+                        <div class="field">
+                            <label class="field-label" for="sizeMode">输出尺寸</label>
+
+                            <select class="ic-select" id="sizeMode">
+                                <option value="1">原始尺寸</option>
+                                <option value="0.75">缩小到 75%</option>
+                                <option value="0.5">缩小到 50%</option>
+                                <option value="0.25">缩小到 25%</option>
+                                <option value="limit">限制最大边</option>
+                            </select>
+
+                            <div class="check-row ic-hide" id="resizeRow">
+                                <span class="field-label">限制图片尺寸</span>
+                                <label class="switch" aria-label="限制图片尺寸">
+                                    <input id="resizeEnabled" type="checkbox">
+                                    <span class="switch-track"></span>
+                                </label>
+                            </div>
+
+                            <div class="dimension-fields is-hidden" id="dimensionFields">
+                                <div>
+                                    <label class="mini-label" for="maxWidth">最大宽度</label>
+                                    <input id="maxWidth" type="number" min="1" max="20000" value="1920" inputmode="numeric">
+                                </div>
+                                <div>
+                                    <label class="mini-label" for="maxHeight">最大高度</label>
+                                    <input id="maxHeight" type="number" min="1" max="20000" value="1920" inputmode="numeric">
+                                </div>
+                            </div>
+
+                            <div class="help" id="sizeHelp">按比例缩放，不会放大小图片。</div>
+                        </div>
+
+                        <div class="settings-foot">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <circle cx="12" cy="12" r="9"/>
+                                <path d="M12 11v5M12 8h.01"/>
+                            </svg>
+                            <span>HEIC、TIFF、ICO 等格式需浏览器原生支持。重编码会移除元数据；动态图片转换后保留首帧。</span>
+                        </div>
+
+                        <div class="settings-cta">
+                            <button class="btn primary block" id="downloadAllBtn" type="button" disabled>
+                                全部下载
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </aside>
+                </section>
+            </main>
+
+            <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
+
+            <dialog id="previewDialog">
+                <div class="preview-head">
+                    <div class="preview-title" id="previewTitle">图片预览</div>
+                    <button class="preview-close cs-x" type="button" id="previewClose" aria-label="关闭"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+                </div>
+                <div class="preview-body">
+                    <img id="previewImage" alt="">
+                </div>
+            </dialog>
+
+            <template id="fileTemplate">
+                <article class="file-card">
+                    <button class="thumb" type="button" data-action="preview" aria-label="预览图片"><img alt=""></button>
+                    <div class="file-main">
+                        <div class="file-name"></div>
+                        <div class="file-meta"></div>
+                        <div class="progress"><span></span></div>
+                    </div>
+                    <div class="file-actions">
+                        <button class="icon-btn download-one" type="button" data-action="download" aria-label="下载压缩后的图片" title="下载" disabled>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>
+                            </svg>
+                        </button>
+                        <button class="icon-btn danger" type="button" data-action="remove" aria-label="移除图片" title="移除">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>
+                            </svg>
+                        </button>
+                    </div>
+                </article>
+            </template>
+        </div>
+    </div>
+</div>
+
+<div class="cal-sheet" id="devtools-sheet" hidden>
+    <div class="cs-mask" data-dev-close></div>
+    <div class="dt-root" role="dialog" aria-modal="true" aria-label="开发者工具箱">
+        <div class="dt-head">
+            <span class="dt-head-title">开发者工具箱</span>
+            <span class="dt-head-sub">11 个常用小工具</span>
+            <button class="dt-close cs-x" type="button" data-dev-close aria-label="关闭"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+        </div>
+
+        <div class="devtools-window">
+            <div class="sidebar">
+                <div class="search-box">
+                    <svg class="search-icon" viewBox="0 0 24 24">
+                        <path fill="currentColor" d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"></path>
+                    </svg>
+                    <input class="search-input" id="dt-search" type="text" placeholder="搜索工具..." autocomplete="off">
+                </div>
+                <div class="category-list" id="dt-cats"></div>
+            </div>
+
+            <div class="main-content" id="dt-main"></div>
+        </div>
+    </div>
+</div>
+
+<div class="cal-sheet" id="todo-sheet" hidden>
+    <div class="cs-mask" data-todo-close></div>
+    <div class="td-panel" role="dialog" aria-modal="true" aria-label="提醒事项">
+        <header class="td-titlebar">
+            <span class="td-brand">提醒事项</span>
+            <div class="td-titlebar-right">
+                <button class="cs-x" type="button" data-todo-close aria-label="关闭"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+            </div>
+        </header>
+
+        <div class="td-body">
+            <aside class="td-side" data-td-side>
+                <label class="td-search">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.4"></circle><path d="M15.8 15.8L20 20"></path></svg>
+                    <input type="search" data-td-search placeholder="搜索提醒" autocomplete="off" aria-label="搜索提醒">
+                </label>
+                <nav class="td-smart" data-td-smart aria-label="视图"></nav>
+            </aside>
+
+            <main class="td-main">
+                <div class="td-banner">
+                    <button class="td-menu-btn" type="button" data-td-menu aria-label="显示视图"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button>
+                    <div class="td-banner-txt">
+                        <h1 data-td-title>所有提醒</h1>
+                    </div>
+                </div>
+                <div class="td-list" data-td-list></div>
+
+                <div class="td-compose" data-td-compose>
+                    <div class="td-compose-top">
+                        <span class="td-compose-ring" aria-hidden="true"></span>
+                        <input class="td-compose-input" type="text" data-td-input placeholder="添加任务" maxlength="500" autocomplete="off" aria-label="添加任务">
+                    </div>
+                    <div class="td-compose-bar">
+                        <div class="td-tool-wrap">
+                            <button class="td-tool" type="button" data-td-pop-btn="due" title="截止" aria-label="截止"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"></rect><path d="M3.5 9.5h17M8 3.5v3M16 3.5v3"></path></svg></button>
+                            <div class="td-pop" data-td-pop="due" hidden>
+                                <div class="td-pop-head">截止</div>
+                                <div class="td-pop-body" data-td-due-body></div>
+                                <div class="el9-cal" data-td-cal="due" hidden></div>
+                            </div>
+                        </div>
+                        <div class="td-tool-wrap">
+                            <button class="td-tool" type="button" data-td-pop-btn="repeat" title="重复" aria-label="重复"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 10.4A8.4 8.4 0 0 1 18 6.6"></path><path d="m17.4 2.6 2.6 4-4.6.6"></path><path d="M20.4 13.6A8.4 8.4 0 0 1 6 17.4"></path><path d="m6.6 21.4-2.6-4 4.6-.6"></path></svg></button>
+                            <div class="td-pop" data-td-pop="repeat" hidden>
+                                <div class="td-pop-head">重复</div>
+                                <div class="td-pop-body" data-td-repeat-body></div>
+                            </div>
+                        </div>
+                        <span class="td-chips" data-td-chips></span>
+                        <button class="td-compose-add" type="button" data-td-add disabled>添加</button>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <div class="td-dialog" data-td-dialog hidden>
+            <div class="td-dialog-box" role="dialog" aria-modal="true" aria-label="编辑提醒">
+                <h2 data-td-dialog-title>编辑提醒</h2>
+                <div class="td-field">
+                    <label for="td-text">提醒内容</label>
+                    <textarea id="td-text" data-td-text rows="3" placeholder="输入提醒内容..." maxlength="500"></textarea>
+                </div>
+                <div class="td-field td-field--pick">
+                    <label for="td-edit-due">截止时间</label>
+                    <div class="cm-date">
+                        <input type="text" id="td-edit-due" data-td-edit-due-input inputmode="numeric"
+                               maxlength="10" placeholder="2026-11-14" autocomplete="off" spellcheck="false">
+                        <button type="button" class="cm-date-pick" data-td-edit-due aria-label="打开日历">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"></rect><path d="M3.5 9.5h17M8 3.5v3M16 3.5v3"></path></svg>
+                        </button>
+                    </div>
+                    <div class="td-cal-mask" data-td-cal-mask hidden></div>
+                    <div class="el9-cal td-cal--float" data-td-cal="edit" hidden></div>
+                </div>
+                <div class="td-field">
+                    <label for="td-edit-repeat">重复</label>
+                    <select id="td-edit-repeat" data-td-edit-repeat></select>
+                </div>
+                <div class="td-dialog-btns">
+                    <button type="button" data-td-cancel>取消</button>
+                    <button type="button" data-td-confirm>保存</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 🍅 番茄钟与白噪音 -->
+<div class="cal-sheet" id="pomodoro-sheet" hidden>
+    <div class="cs-mask" data-pm-close></div>
+    <div class="pm-panel" role="dialog" aria-modal="true" aria-label="番茄钟">
+        <header class="pm-head">
+            <h1 class="pm-title">番茄钟 · 专注与白噪音</h1>
+            <button class="cs-x" type="button" data-pm-close aria-label="关闭"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+        </header>
+        <div class="pm-body">
+            <div class="pm-modes">
+                <button type="button" class="is-active" data-pm-mode="focus">专注 25m</button>
+                <button type="button" data-pm-mode="short">短休 5m</button>
+                <button type="button" data-pm-mode="long">长休 15m</button>
+            </div>
+            <div class="pm-ring-wrap">
+                <svg class="pm-ring" viewBox="0 0 210 210">
+                    <circle class="pm-ring-bg" cx="105" cy="105" r="92"></circle>
+                    <circle class="pm-ring-fg" data-pm-ring cx="105" cy="105" r="92"></circle>
+                </svg>
+                <div class="pm-dial-center">
+                    <span class="pm-clock" data-pm-clock>25:00</span>
+                    <span class="pm-state" data-pm-state>准备开始</span>
+                </div>
+            </div>
+            <div class="pm-controls">
+                <button type="button" class="pm-btn is-primary" data-pm-toggle>开始专注</button>
+                <button type="button" class="pm-btn" data-pm-reset>重置</button>
+            </div>
+            <div class="pm-noise">
+                <div class="pm-noise-head"><span>离线白噪音合成器</span><span>Web Audio</span></div>
+                <div class="pm-noise-chips">
+                    <button type="button" class="is-active" data-pm-noise="off">关闭</button>
+                    <button type="button" data-pm-noise="rain">细雨</button>
+                    <button type="button" data-pm-noise="pink">粉红噪音</button>
+                    <button type="button" data-pm-noise="brown">暖流低噪</button>
+                    <button type="button" data-pm-noise="white">白噪音</button>
+                </div>
+                <label class="pm-vol"><span>音量</span><input type="range" min="0" max="100" value="25" data-pm-vol></label>
+            </div>
+            <div class="pm-stats" data-pm-stats></div>
+        </div>
+    </div>
+</div>
+
+<!-- 📱 本地二维码工坊 -->
+<div class="cal-sheet" id="qrcode-sheet" hidden>
+    <div class="cs-mask" data-qr-close></div>
+    <div class="qr-panel" role="dialog" aria-modal="true" aria-label="二维码工坊">
+        <header class="qr-head">
+            <h1 class="qr-title">本地二维码工坊</h1>
+            <button class="cs-x" type="button" data-qr-close aria-label="关闭"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+        </header>
+        <div class="qr-body">
+            <div class="qr-left">
+                <div class="qr-tabs">
+                    <button type="button" class="is-active" data-qr-tab="text">网址 / 文本</button>
+                    <button type="button" data-qr-tab="wifi">Wi-Fi 扫码连接</button>
+                </div>
+                <textarea class="qr-input" data-qr-text placeholder="输入任意网址或文本，纯本地实时生成二维码…"></textarea>
+                <div class="qr-wifi" data-qr-wifi hidden>
+                    <label class="qr-field"><span>Wi-Fi 名称 (SSID)</span><input type="text" data-qr-ssid placeholder="例如 Home_5G"></label>
+                    <label class="qr-field"><span>密码</span><input type="text" data-qr-pwd placeholder="Wi-Fi 密码"></label>
+                    <label class="qr-field"><span>加密方式</span><select data-qr-enc><option value="WPA">WPA / WPA2</option><option value="WEP">WEP</option><option value="nopass">无密码</option></select></label>
+                </div>
+                <div class="qr-opts">
+                    <label class="qr-field"><span>容错率</span><select data-qr-ecc><option value="L">L (7%)</option><option value="M" selected>M (15%)</option><option value="Q">Q (25%)</option><option value="H">H (30%)</option></select></label>
+                    <label class="qr-field"><span>前景色</span><div class="qr-color-row"><input type="color" value="#111827" data-qr-fg></div></label>
+                    <label class="qr-field"><span>背景色</span><div class="qr-color-row"><input type="color" value="#ffffff" data-qr-bg></div></label>
+                </div>
+            </div>
+            <div class="qr-right">
+                <canvas class="qr-canvas" data-qr-canvas width="320" height="320"></canvas>
+                <span class="qr-meta" data-qr-meta></span>
+                <div class="qr-acts">
+                    <button type="button" class="qr-btn" data-qr-copy>复制图片</button>
+                    <button type="button" class="qr-btn is-primary" data-qr-download>下载 PNG</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 🔐 安全密码生成器 -->
+<div class="cal-sheet" id="password-sheet" hidden>
+    <div class="cs-mask" data-pw-close></div>
+    <div class="pw-panel" role="dialog" aria-modal="true" aria-label="安全密码生成器">
+        <header class="pw-head">
+            <h1 class="pw-title">安全密码生成器</h1>
+            <button class="cs-x" type="button" data-pw-close aria-label="关闭"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+        </header>
+        <div class="pw-body">
+            <div class="pw-out-box">
+                <span class="pw-out" data-pw-out></span>
+                <button type="button" class="pw-icon-btn" data-pw-regen>刷新</button>
+                <button type="button" class="pw-icon-btn is-primary" data-pw-copy>复制</button>
+            </div>
+            <div class="pw-meter">
+                <div class="pw-bar"><i data-pw-bar></i></div>
+                <div class="pw-meter-row"><span data-pw-level></span><span data-pw-entropy></span></div>
+            </div>
+            <div class="pw-range-row">
+                <span>长度</span>
+                <input type="range" min="8" max="64" value="16" data-pw-len>
+                <b data-pw-len-val>16 位</b>
+            </div>
+            <div class="pw-checks">
+                <label><input type="checkbox" checked data-pw-upper> 大写字母 (A-Z)</label>
+                <label><input type="checkbox" checked data-pw-lower> 小写字母 (a-z)</label>
+                <label><input type="checkbox" checked data-pw-digits> 数字 (0-9)</label>
+                <label><input type="checkbox" checked data-pw-symbols> 特殊符号 (!@#$)</label>
+                <label><input type="checkbox" checked data-pw-noambig> 排除易混淆 (0O1lI)</label>
+                <label><input type="checkbox" data-pw-phrase> 助记词模式</label>
+            </div>
+            <div class="pw-batch">
+                <div class="pw-batch-head"><span>更多候选（CSPRNG 本地随机）</span></div>
+                <div class="pw-batch-list" data-pw-batch></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 🎨 配色与渐变工坊 -->
+<div class="cal-sheet" id="palette-sheet" hidden>
+    <div class="cs-mask" data-pl-close></div>
+    <div class="pl-panel" role="dialog" aria-modal="true" aria-label="配色与渐变工坊">
+        <header class="pl-head">
+            <h1 class="pl-title">配色与渐变</h1>
+            <div class="pl-tabs">
+                <button type="button" class="is-active" data-pl-tab="color">色彩 &amp; 对比度</button>
+                <button type="button" data-pl-tab="grad">CSS 渐变工坊</button>
+            </div>
+            <button class="cs-x" type="button" data-pl-close aria-label="关闭"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+        </header>
+        <div class="pl-body">
+            <div class="pl-pane" data-pl-pane="color">
+                <div class="pl-top-grid">
+                    <div class="pl-preview" data-pl-preview>
+                        <div><strong>Aa 预览文案</strong><p>检验背景与文字的 WCAG 无障碍对比度</p></div>
+                        <div class="pl-wcag" data-pl-wcag></div>
+                    </div>
+                    <div class="pl-inputs">
+                        <div class="pl-row"><label>背景色</label><input type="color" value="#4f6ef7" data-pl-bg><input type="text" data-pl-hex><button type="button" class="pl-copy" data-pl-copy="[data-pl-hex]">复制</button></div>
+                        <div class="pl-row"><label>文字色</label><input type="color" value="#ffffff" data-pl-fg><input type="text" readonly data-pl-rgb><button type="button" class="pl-copy" data-pl-copy="[data-pl-rgb]">复制</button></div>
+                        <div class="pl-row"><label>HSL</label><input type="text" readonly data-pl-hsl><button type="button" class="pl-copy" data-pl-copy="[data-pl-hsl]">复制</button></div>
+                    </div>
+                </div>
+                <h2 class="pl-sec-title">中国传统色（点击取色）</h2>
+                <div class="pl-swatches" data-pl-swatches></div>
+            </div>
+            <div class="pl-pane" data-pl-pane="grad" hidden>
+                <div class="pl-grad-stage" data-pl-gstage></div>
+                <div class="pl-grad-ctrl">
+                    <label>起始 <input type="color" value="#4f6ef7" data-pl-g1></label>
+                    <label>结束 <input type="color" value="#8b5cf6" data-pl-g2></label>
+                    <span>角度 <b data-pl-deg-val>135°</b></span>
+                    <input type="range" min="0" max="360" value="135" data-pl-deg>
+                </div>
+                <div class="pl-css-bar">
+                    <code data-pl-gcss></code>
+                    <button type="button" class="pl-copy" data-pl-copy="[data-pl-gcss]">复制 CSS</button>
+                </div>
+                <h2 class="pl-sec-title">精选渐变预设</h2>
+                <div class="pl-grad-presets" data-pl-gpresets></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 🌐 世界时钟与秒表 -->
+<div class="cal-sheet" id="worldclock-sheet" hidden>
+    <div class="cs-mask" data-wc-close></div>
+    <div class="wc-panel" role="dialog" aria-modal="true" aria-label="世界时钟与秒表">
+        <header class="wc-head">
+            <h1 class="wc-title">世界时钟</h1>
+            <div class="wc-tabs">
+                <button type="button" class="is-active" data-wc-tab="clock">全球时区</button>
+                <button type="button" data-wc-tab="sw">秒表计次</button>
+            </div>
+            <button class="cs-x" type="button" data-wc-close aria-label="关闭"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+        </header>
+        <div class="wc-body">
+            <div class="wc-pane" data-wc-pane="clock">
+                <div class="wc-grid" data-wc-grid></div>
+            </div>
+            <div class="wc-pane" data-wc-pane="sw" hidden>
+                <div class="wc-sw">
+                    <div class="wc-sw-time" data-wc-sw-time>00:00.00</div>
+                    <div class="wc-sw-acts">
+                        <button type="button" class="wc-btn is-primary" data-wc-sw-toggle>开始</button>
+                        <button type="button" class="wc-btn" data-wc-sw-lap disabled>计次</button>
+                        <button type="button" class="wc-btn" data-wc-sw-reset>复位</button>
+                    </div>
+                    <div class="wc-laps" data-wc-laps></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 📝 Markdown 即时预览 -->
+<div class="cal-sheet" id="markdown-sheet" hidden>
+    <div class="cs-mask" data-md-close></div>
+    <div class="md-panel" role="dialog" aria-modal="true" aria-label="Markdown 即时预览">
+        <header class="md-head">
+            <h1 class="md-title">Markdown</h1>
+            <div class="md-tools">
+                <button type="button" data-md-ins="h2">H2</button>
+                <button type="button" data-md-ins="bold"><b>B</b></button>
+                <button type="button" data-md-ins="italic"><i>I</i></button>
+                <button type="button" data-md-ins="code">Code</button>
+                <button type="button" data-md-ins="quote">引用</button>
+                <button type="button" data-md-ins="list">列表</button>
+                <button type="button" data-md-ins="table">表格</button>
+            </div>
+            <button class="cs-x" type="button" data-md-close aria-label="关闭"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+        </header>
+        <div class="md-split">
+            <textarea class="md-editor" data-md-editor spellcheck="false" placeholder="在此输入 Markdown…"></textarea>
+            <div class="md-preview" data-md-preview></div>
+        </div>
+        <footer class="md-foot">
+            <span data-md-stats></span>
+            <div class="md-foot-acts">
+                <button type="button" data-md-copy-html>复制 HTML</button>
+                <button type="button" data-md-export-md>导出 .md</button>
+                <button type="button" class="is-primary" data-md-export-html>导出 .html</button>
+            </div>
+        </footer>
+    </div>
+</div>
+
+<script th:utext="|window.el9Holidays=${holidaysJson};window.el9HolidayYears=${holidayYearsJson};|"></script>
+<script th:src="|${assetBase}/assets/game-stats.js?v=${assetVer}|" defer></script>
+<script th:src="|${assetBase}/assets/calendar.js?v=${assetVer}|" defer></script>
+<th:block th:each="dir : ${toolJsDirs}">
+    <script th:src="|${assetBase}/tools/${dir}/card.js?v=${assetVer}|" defer></script>
+</th:block>
+<script th:src="|${assetBase}/assets/sortable.js?v=${assetVer}|" defer></script>
+<script th:src="|${assetBase}/assets/nav.js?v=${assetVer}|" defer></script>
 </body>
 </html>

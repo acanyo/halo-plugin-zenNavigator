@@ -1,227 +1,1618 @@
-/* 通知区域样式 */
-#notification-area {
-    position: fixed;
-    top: 20px;
-    left: 50%;
-    transform: translate(-50%, -20px);
-    z-index: 1000;
-    border-radius: 16px;
-    min-width: 320px;
-    max-width: 480px;
-    transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
-    will-change: transform, opacity;
-    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 5px 10px -5px rgba(0, 0, 0, 0.04);
+/* ==========================================================================
+   ZenNavigator (禅导航) - el9-Inspired Elevated Launchpad UI
+   ========================================================================== */
+
+:root {
+  /* Light Frost Mode */
+  --zen-accent: #4f6ef7;
+  --zen-accent-soft: rgba(79, 110, 247, 0.14);
+
+  --zen-bg-base: #e9eff7;
+  --zen-ink: #0f172a;
+  --zen-ink-secondary: #334155;
+  --zen-ink-muted: #64748b;
+
+  --zen-ghost-hover: rgba(15, 23, 42, 0.08);
+  --zen-tab-active-bg: rgba(15, 23, 42, 0.09);
+  --zen-tab-active-ink: #0f172a;
+
+  --zen-search-bg: rgba(255, 255, 255, 0.84);
+  --zen-search-bg-focus: #ffffff;
+  --zen-search-ink: #111827;
+  --zen-search-placeholder: #6b7280;
+  --zen-search-shadow: 0 8px 28px rgba(15, 23, 42, 0.10), 0 0 0 1px rgba(15, 23, 42, 0.06);
+  --zen-search-shadow-focus: 0 14px 36px rgba(15, 23, 42, 0.16), 0 0 0 1px rgba(79, 110, 247, 0.35);
+
+  --zen-tile-shadow: 0 10px 24px -8px rgba(15, 23, 42, 0.18), 0 2px 6px rgba(15, 23, 42, 0.06);
+  --zen-tile-shadow-hover: 0 18px 34px -8px rgba(15, 23, 42, 0.26), 0 6px 14px rgba(15, 23, 42, 0.10);
+
+  --zen-card-bg: rgba(255, 255, 255, 0.78);
+  --zen-card-bg-hover: rgba(255, 255, 255, 0.94);
+  --zen-card-border: rgba(15, 23, 42, 0.08);
+
+  --zen-clock-shadow: 0 2px 18px rgba(255, 255, 255, 0.65);
+  --zen-label-shadow: 0 1px 2px rgba(255, 255, 255, 0.6);
+
+  --zen-menu-bg: rgba(255, 255, 255, 0.97);
+  --zen-menu-ink: #111827;
+  --zen-menu-muted: #64748b;
+  --zen-menu-hover: rgba(79, 110, 247, 0.09);
+  --zen-menu-border: rgba(15, 23, 42, 0.08);
+  --zen-menu-badge-bg: rgba(15, 23, 42, 0.06);
+  --zen-menu-shadow: 0 18px 42px -10px rgba(15, 23, 42, 0.18), 0 0 0 1px rgba(15, 23, 42, 0.06);
+
+  --zen-scrim-color: 240, 245, 252;
+  --zen-scrim-opacity: 0.54;
+
+  --zen-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-#notification-area.opacity-0 {
-    transform: translate(-50%, -30px);
-    filter: blur(8px);
+html.dark {
+  /* Dark Atmospheric Wallpaper Mode (Default — faithful to blog.el9.cn/nav) */
+  --zen-accent: #4f6ef7;
+  --zen-accent-soft: rgba(79, 110, 247, 0.26);
+
+  --zen-bg-base: #0d1526;
+  --zen-ink: #ffffff;
+  --zen-ink-secondary: rgba(255, 255, 255, 0.86);
+  --zen-ink-muted: rgba(255, 255, 255, 0.58);
+
+  --zen-ghost-hover: rgba(255, 255, 255, 0.14);
+  --zen-tab-active-bg: rgba(255, 255, 255, 0.18);
+  --zen-tab-active-ink: #ffffff;
+
+  --zen-search-bg: rgba(255, 255, 255, 0.82);
+  --zen-search-bg-focus: #ffffff;
+  --zen-search-ink: #111827;
+  --zen-search-placeholder: #6b7280;
+  --zen-search-shadow: 0 8px 28px rgba(0, 0, 0, 0.20);
+  --zen-search-shadow-focus: 0 14px 38px rgba(0, 0, 0, 0.30);
+
+  --zen-tile-shadow: 0 10px 24px -6px rgba(0, 0, 0, 0.38), 0 2px 6px rgba(0, 0, 0, 0.18);
+  --zen-tile-shadow-hover: 0 18px 36px -6px rgba(0, 0, 0, 0.52), 0 6px 14px rgba(0, 0, 0, 0.24);
+
+  --zen-card-bg: rgba(255, 255, 255, 0.11);
+  --zen-card-bg-hover: rgba(255, 255, 255, 0.18);
+  --zen-card-border: rgba(255, 255, 255, 0.16);
+
+  --zen-clock-shadow: 0 4px 26px rgba(0, 0, 0, 0.28);
+  --zen-label-shadow: 0 1px 6px rgba(0, 0, 0, 0.58);
+
+  --zen-menu-bg: rgba(255, 255, 255, 0.96);
+  --zen-menu-ink: #111827;
+  --zen-menu-muted: #64748b;
+  --zen-menu-hover: rgba(79, 110, 247, 0.10);
+  --zen-menu-border: rgba(15, 23, 42, 0.08);
+  --zen-menu-badge-bg: rgba(15, 23, 42, 0.06);
+  --zen-menu-shadow: 0 20px 46px -10px rgba(0, 0, 0, 0.38);
+
+  --zen-scrim-color: 10, 17, 32;
+  --zen-scrim-opacity: 0.44;
+}
+
+/* ==========================================================================
+   Base
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: clip;
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+body.zen-body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+  color: var(--zen-ink);
+  background-color: var(--zen-bg-base);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+  transition: color 0.3s ease, background-color 0.3s ease;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.24);
+  border-radius: 999px;
+}
+
+:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.85);
+  outline-offset: 2px;
+}
+
+html:not(.dark) :focus-visible {
+  outline-color: var(--zen-accent);
+}
+
+/* ==========================================================================
+   Full-Bleed Blurred Atmospheric Backdrop (el9 mood)
+   ========================================================================== */
+
+.zen-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -10;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.zen-ambient-mesh {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 72% 58% at 50% 8%, rgba(147, 197, 253, 0.44), transparent 70%),
+    radial-gradient(ellipse 52% 48% at 15% 82%, rgba(196, 181, 253, 0.28), transparent 65%),
+    radial-gradient(ellipse 56% 52% at 84% 78%, rgba(253, 186, 116, 0.28), transparent 68%),
+    linear-gradient(180deg, #e7eef8 0%, #f3f6fb 54%, #edf1f8 100%);
+}
+
+html.dark .zen-ambient-mesh {
+  /* Deep twilight blue upper sky + soft warm amber horizon glow matching blog.el9.cn/nav */
+  background:
+    radial-gradient(ellipse 74% 58% at 50% 10%, rgba(62, 108, 174, 0.72), transparent 70%),
+    radial-gradient(ellipse 56% 54% at 62% 84%, rgba(204, 120, 74, 0.54), transparent 64%),
+    radial-gradient(ellipse 50% 48% at 18% 72%, rgba(28, 45, 84, 0.65), transparent 68%),
+    radial-gradient(ellipse 46% 42% at 86% 26%, rgba(92, 112, 152, 0.36), transparent 68%),
+    linear-gradient(180deg, #101d36 0%, #0d1629 52%, #181722 100%);
+}
+
+.zen-bg-media {
+  position: absolute;
+  inset: -32px;
+  overflow: hidden;
+}
+
+.zen-bg-media-el {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background-size: cover;
+  background-position: center;
+  filter: blur(22px) saturate(1.18) brightness(0.84);
+  transform: scale(1.06);
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+
+html:not(.dark) .zen-bg-media-el {
+  filter: blur(22px) saturate(1.08) brightness(1.04);
+}
+
+.zen-bg-media-el.is-ready {
+  opacity: 1;
+}
+
+.zen-bg-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 90% 80% at 50% 45%, rgba(var(--zen-scrim-color), calc(var(--zen-scrim-opacity) * 0.78)), rgba(var(--zen-scrim-color), var(--zen-scrim-opacity)));
+  transition: background 0.4s ease;
+}
+
+/* ==========================================================================
+   Minimal Ghost Corner Toolbar (el9 signature)
+   ========================================================================== */
+
+.zen-topbar {
+  position: relative;
+  z-index: 30;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 24px 0;
+}
+
+.zen-topbar-left,
+.zen-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.zen-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px 6px 6px;
+  border-radius: 999px;
+  text-decoration: none;
+  color: var(--zen-ink-secondary);
+  background: transparent;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.zen-brand:hover {
+  color: var(--zen-ink);
+  background: var(--zen-ghost-hover);
+}
+
+.zen-brand-mark {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  color: var(--zen-ink);
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.zen-brand-mark img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.zen-brand-name {
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  text-shadow: var(--zen-label-shadow);
+  white-space: nowrap;
+}
+
+.zen-icon-btn {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: var(--zen-ink-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s var(--zen-ease);
+}
+
+.zen-icon-btn:hover {
+  color: var(--zen-ink);
+  background: var(--zen-ghost-hover);
+}
+
+.zen-icon-btn:active {
+  transform: scale(0.92);
+}
+
+.zen-icon-btn.is-active {
+  color: #ffffff;
+  background: rgba(79, 110, 247, 0.34);
+  box-shadow: inset 0 0 0 1px rgba(79, 110, 247, 0.55);
+}
+
+html:not(.dark) .zen-icon-btn.is-active {
+  color: #ffffff;
+  background: var(--zen-accent);
+  box-shadow: none;
+}
+
+.zen-icon-btn[data-tip]::after {
+  content: attr(data-tip);
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: #ffffff;
+  background: rgba(15, 23, 42, 0.86);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+  opacity: 0;
+  transform: translateY(-4px);
+  pointer-events: none;
+  transition: opacity 0.16s ease, transform 0.16s ease;
+  z-index: 60;
+}
+
+.zen-icon-btn[data-tip]:hover::after {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ==========================================================================
+   Dynamic Island (灵动岛)
+   ========================================================================== */
+
+.zen-island {
+  position: fixed;
+  top: 14px;
+  left: 50%;
+  transform: translate(-50%, -18px) scale(0.92);
+  z-index: 80;
+  width: min(400px, calc(100vw - 32px));
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s var(--zen-ease), transform 0.38s var(--zen-ease);
+}
+
+.zen-island.is-open {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(-50%, 0) scale(1);
+}
+
+.zen-island-inner {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 11px 14px;
+  border-radius: 20px;
+  background: rgba(15, 23, 42, 0.84);
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 20px 44px -10px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+}
+
+.zen-island-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(79, 110, 247, 0.28);
+  color: #93c5fd;
+  font-size: 15px;
+  flex-shrink: 0;
+}
+
+.zen-island-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.zen-island-title {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.zen-island-content {
+  margin-top: 2px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: rgba(226, 232, 240, 0.82);
+  max-height: 160px;
+  overflow-y: auto;
+  word-break: break-word;
+}
+
+.zen-island-content a {
+  color: #93c5fd;
+  text-decoration: underline;
+}
+
+.zen-island-close {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  border: none;
+  background: rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.72);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.zen-island-close:hover {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   Main Stage & Hero (el9 proportions)
+   ========================================================================== */
+
+.zen-stage {
+  flex: 1;
+  width: 100%;
+  max-width: 1168px;
+  margin: 0 auto;
+  padding: 20px 24px 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: padding 0.4s var(--zen-ease);
+}
+
+.zen-hero {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-top: 6px;
+}
+
+.zen-clock {
+  font-size: clamp(2.9rem, 5.8vw, 4.15rem);
+  font-weight: 400;
+  line-height: 1.06;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+  color: var(--zen-ink);
+  text-shadow: var(--zen-clock-shadow);
+  cursor: pointer;
+  user-select: none;
+  transition: opacity 0.2s ease;
+}
+
+.zen-clock:hover {
+  opacity: 0.88;
+}
+
+.zen-date-line {
+  margin-top: 6px;
+  font-size: 13.5px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  color: var(--zen-ink-muted);
+  text-shadow: var(--zen-label-shadow);
+  user-select: none;
+}
+
+/* ==========================================================================
+   Frosted Pill Search Bar (exact 540x46 el9 proportions)
+   ========================================================================== */
+
+.zen-search-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 540px;
+  margin-top: 22px;
+  z-index: 40;
+}
+
+.zen-search-bar {
+  display: flex;
+  align-items: center;
+  height: 46px;
+  padding: 0 6px 0 8px;
+  border-radius: 999px;
+  background: var(--zen-search-bg);
+  box-shadow: var(--zen-search-shadow);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  transition: background-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.zen-search-bar:focus-within {
+  background: var(--zen-search-bg-focus);
+  box-shadow: var(--zen-search-shadow-focus);
+}
+
+.zen-engine-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 34px;
+  padding: 0 6px 0 9px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: #374151;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.16s ease;
+}
+
+.zen-engine-btn:hover {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+.zen-engine-icon {
+  width: 19px;
+  height: 19px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.zen-engine-icon svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+}
+
+.zen-engine-caret {
+  font-size: 13px;
+  color: #6b7280;
+  transition: transform 0.2s ease;
+}
+
+.zen-engine-btn[aria-expanded="true"] .zen-engine-caret {
+  transform: rotate(180deg);
+}
+
+.zen-search-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  padding: 0 10px;
+  font-size: 14px;
+  color: var(--zen-search-ink);
+  font-family: inherit;
+}
+
+.zen-search-input::placeholder {
+  color: var(--zen-search-placeholder);
+}
+
+.zen-search-clear {
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: #9ca3af;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.zen-search-clear:hover {
+  color: #4b5563;
+}
+
+.zen-search-clear[hidden] {
+  display: none;
+}
+
+.zen-search-submit {
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: #374151;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.zen-search-submit:hover {
+  background: rgba(0, 0, 0, 0.06);
+  color: var(--zen-accent);
+}
+
+/* Engine Switcher Menu */
+.zen-engine-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  min-width: 164px;
+  padding: 6px;
+  border-radius: 14px;
+  background: var(--zen-menu-bg);
+  border: 1px solid var(--zen-menu-border);
+  box-shadow: var(--zen-menu-shadow);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  z-index: 55;
+  overflow: hidden;
+  animation: zenMenuIn 0.16s var(--zen-ease);
+}
+
+.zen-engine-menu[hidden] {
+  display: none;
+}
+
+.zen-engine-option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 11px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--zen-menu-ink);
+  font-size: 13.5px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.zen-engine-option:hover {
+  background: var(--zen-menu-hover);
+}
+
+.zen-engine-option.is-active {
+  color: var(--zen-accent);
+  background: rgba(79, 110, 247, 0.10);
+}
+
+.zen-engine-option-icon {
+  width: 18px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.zen-engine-option-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.zen-engine-check {
+  margin-left: auto;
+  font-size: 15px;
+  opacity: 0;
+}
+
+.zen-engine-option.is-active .zen-engine-check {
+  opacity: 1;
+}
+
+/* Instant Local Bookmark Suggestions */
+.zen-suggestions {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  width: 100%;
+  padding: 6px;
+  border-radius: 16px;
+  background: var(--zen-menu-bg);
+  border: 1px solid var(--zen-menu-border);
+  box-shadow: var(--zen-menu-shadow);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  z-index: 50;
+  text-align: left;
+  overflow: hidden;
+  animation: zenMenuIn 0.16s var(--zen-ease);
+}
+
+.zen-suggestions[hidden] {
+  display: none;
+}
+
+.zen-suggestions-head {
+  padding: 4px 10px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--zen-menu-muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.zen-suggestion-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  max-width: 100%;
+  padding: 8px 10px;
+  border-radius: 11px;
+  text-decoration: none;
+  color: var(--zen-menu-ink);
+  overflow: hidden;
+  transition: background-color 0.14s ease;
+}
+
+.zen-suggestion-item:hover,
+.zen-suggestion-item.is-selected {
+  background: var(--zen-menu-hover);
+}
+
+.zen-suggestion-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  color: #374151;
+  font-size: 15px;
+  flex-shrink: 0;
+  border: 1px solid var(--zen-menu-border);
+}
+
+.zen-suggestion-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.zen-suggestion-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.zen-suggestion-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.zen-suggestion-name {
+  display: block;
+  width: 100%;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--zen-menu-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.zen-suggestion-desc {
+  display: block;
+  width: 100%;
+  margin-top: 2px;
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: var(--zen-menu-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.zen-suggestion-group {
+  font-size: 11px;
+  color: var(--zen-menu-muted);
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--zen-menu-badge-bg);
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   Whisper-Quiet Borderless Category Filter Bar
+   ========================================================================== */
+
+.zen-cat-bar-wrap {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  margin-top: 18px;
+  transition: opacity 0.3s ease, transform 0.3s var(--zen-ease);
+}
+
+.zen-cat-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px 4px;
+}
+
+.zen-cat-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.zen-cat-tab {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 13px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--zen-ink-muted);
+  font-size: 12.5px;
+  font-weight: 450;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.zen-cat-tab:hover {
+  color: var(--zen-ink);
+  background: var(--zen-ghost-hover);
+}
+
+.zen-cat-tab.is-active {
+  color: var(--zen-tab-active-ink);
+  background: var(--zen-tab-active-bg);
+  font-weight: 500;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* ==========================================================================
+   Open Borderless Launchpad Grid (el9 10-col desktop + smart compact sizing)
+   ========================================================================== */
+
+.zen-apps-area {
+  width: 100%;
+  margin-top: 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: opacity 0.35s ease, transform 0.38s var(--zen-ease);
+}
+
+.zen-launchpad-grid {
+  width: 100%;
+  max-width: 1122px;
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  grid-auto-rows: 102px;
+  gap: 18px 12px;
+  align-items: start;
+  justify-items: center;
+}
+
+/* Smart column counts so sparse collections (4-12 sites) stay tightly centered & balanced */
+.zen-launchpad-grid.cols-4 {
+  max-width: 456px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.zen-launchpad-grid.cols-6 {
+  max-width: 680px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.zen-launchpad-grid.cols-8 {
+  max-width: 904px;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+
+.zen-launchpad-grid.cols-auto {
+  max-width: 920px;
+  grid-template-columns: repeat(auto-fit, 102px);
+  justify-content: center;
+}
+
+/* ---------- 2x2 Refined Memo Widget (el9 iconic top-left anchor) ---------- */
+
+.zen-memo-cell {
+  grid-column: span 2;
+  grid-row: span 2;
+  width: 100%;
+  max-width: 184px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.zen-memo-cell[hidden] {
+  display: none;
+}
+
+.zen-memo-card {
+  width: 100%;
+  height: 194px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.96);
+  display: flex;
+  overflow: hidden;
+  box-shadow: var(--zen-tile-shadow);
+  transition: transform 0.25s var(--zen-ease), box-shadow 0.25s ease;
+}
+
+.zen-memo-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--zen-tile-shadow-hover);
+}
+
+.zen-memo-spine {
+  width: 22px;
+  background: linear-gradient(180deg, #f3b267 0%, #e69848 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+  padding: 14px 0;
+  flex-shrink: 0;
+}
+
+.zen-memo-spine span {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow: inset 0 1px 1px rgba(154, 78, 12, 0.22);
+}
+
+.zen-memo-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 11px 11px 10px 12px;
+}
+
+.zen-memo-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.zen-memo-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.zen-memo-eye {
+  width: 22px;
+  height: 22px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #9ca3af;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  cursor: pointer;
+  transition: color 0.16s ease, background-color 0.16s ease;
+}
+
+.zen-memo-eye:hover {
+  color: #4b5563;
+  background: rgba(15, 23, 42, 0.06);
+}
+
+.zen-memo-body {
+  flex: 1;
+  min-height: 0;
+  margin-top: 2px;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 25px,
+    rgba(15, 23, 42, 0.07) 25px,
+    rgba(15, 23, 42, 0.07) 26px
+  );
+}
+
+.zen-memo-textarea {
+  width: 100%;
+  height: 100%;
+  border: none;
+  outline: none;
+  resize: none;
+  background: transparent;
+  padding: 2px 0;
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 26px;
+  color: #374151;
+  transition: filter 0.2s ease, opacity 0.2s ease;
+}
+
+.zen-memo-textarea::placeholder {
+  color: #9ca3af;
+}
+
+.zen-memo-card.is-private .zen-memo-textarea {
+  filter: blur(5px);
+  opacity: 0.35;
+  user-select: none;
+}
+
+.zen-memo-caption {
+  margin-top: 8px;
+  width: 100%;
+  text-align: center;
+}
+
+/* ---------- 1x1 App Icon Tiles (72x72 el9 squircle icons) ---------- */
+
+.zen-app-tile {
+  position: relative;
+  width: 100%;
+  max-width: 96px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-decoration: none;
+  color: var(--zen-ink);
+  border-radius: 16px;
+  outline: none;
+  min-width: 0;
+}
+
+.zen-app-tile[hidden] {
+  display: none;
+}
+
+.zen-app-icon {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+  box-shadow: var(--zen-tile-shadow);
+  transition:
+    transform 0.26s var(--zen-ease),
+    box-shadow 0.26s ease;
+}
+
+.zen-app-icon.has-img {
+  background: rgba(255, 255, 255, 0.96);
+}
+
+.zen-app-icon.is-glyph {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.10));
+  border: 1px solid rgba(255, 255, 255, 0.20);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  color: #ffffff;
+  font-size: 30px;
+}
+
+html:not(.dark) .zen-app-icon.is-glyph {
+  background: linear-gradient(145deg, #ffffff, #eef2f7);
+  border-color: rgba(15, 23, 42, 0.08);
+  color: #334155;
+}
+
+.zen-app-icon.is-monogram {
+  color: #ffffff;
+}
+
+.zen-app-icon::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30);
+  pointer-events: none;
+}
+
+.zen-app-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.zen-app-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 27px;
+  font-weight: 600;
+  color: #ffffff;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+}
+
+/* Vibrant macOS-grade gradients for fallback monograms */
+.zen-swatch-0 { background: linear-gradient(145deg, #4f86f7, #2b5be0); }
+.zen-swatch-1 { background: linear-gradient(145deg, #2cb5a0, #0e8b7d); }
+.zen-swatch-2 { background: linear-gradient(145deg, #8270f5, #5746d8); }
+.zen-swatch-3 { background: linear-gradient(145deg, #f27255, #d64c34); }
+.zen-swatch-4 { background: linear-gradient(145deg, #f0a43c, #d47b16); }
+.zen-swatch-5 { background: linear-gradient(145deg, #3ba6ea, #1a7ac2); }
+
+.zen-app-meta {
+  width: 100%;
+  margin-top: 8px;
+  text-align: center;
+  min-width: 0;
+}
+
+.zen-app-name {
+  font-size: 12.5px;
+  font-weight: 450;
+  line-height: 1.3;
+  color: var(--zen-ink-secondary);
+  text-shadow: var(--zen-label-shadow);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color 0.18s ease;
+}
+
+.zen-app-desc,
+.zen-app-host,
+.zen-app-ext {
+  display: none;
+}
+
+body[data-view="icon"] .zen-app-tile:hover .zen-app-icon {
+  transform: translateY(-4px) scale(1.055);
+  box-shadow: var(--zen-tile-shadow-hover);
+}
+
+body[data-view="icon"] .zen-app-tile:active .zen-app-icon {
+  transform: translateY(-1px) scale(0.96);
+}
+
+body[data-view="icon"] .zen-app-tile:hover .zen-app-name {
+  color: var(--zen-ink);
+}
+
+body[data-view="icon"] .zen-app-tile:focus-visible .zen-app-icon {
+  box-shadow: 0 0 0 2.5px rgba(255, 255, 255, 0.92), var(--zen-tile-shadow-hover);
+}
+
+/* ---------- Card View Mode (Optional 1-click toggle) ---------- */
+
+body[data-view="card"] .zen-launchpad-grid,
+body[data-view="card"] .zen-launchpad-grid.cols-4,
+body[data-view="card"] .zen-launchpad-grid.cols-6,
+body[data-view="card"] .zen-launchpad-grid.cols-8,
+body[data-view="card"] .zen-launchpad-grid.cols-auto {
+  max-width: 980px;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 310px));
+  grid-auto-rows: auto;
+  justify-content: center;
+  justify-items: stretch;
+  gap: 14px;
+}
+
+body[data-view="card"] .zen-memo-cell {
+  display: none;
+}
+
+body[data-view="card"] .zen-app-tile {
+  max-width: none;
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--zen-card-bg);
+  border: 1px solid var(--zen-card-border);
+  box-shadow: 0 10px 26px -10px rgba(0, 0, 0, 0.24);
+  backdrop-filter: blur(18px) saturate(145%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  transition: transform 0.22s var(--zen-ease), background-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+body[data-view="card"] .zen-app-tile:hover {
+  transform: translateY(-2px);
+  background: var(--zen-card-bg-hover);
+  box-shadow: 0 16px 32px -10px rgba(0, 0, 0, 0.34);
+}
+
+body[data-view="card"] .zen-app-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+  box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.24);
+}
+
+body[data-view="card"] .zen-app-icon.is-glyph {
+  font-size: 21px;
+}
+
+body[data-view="card"] .zen-app-fallback {
+  font-size: 18px;
+}
+
+body[data-view="card"] .zen-app-meta {
+  flex: 1;
+  margin-top: 0;
+  text-align: left;
+}
+
+body[data-view="card"] .zen-app-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--zen-ink);
+  text-shadow: none;
+}
+
+body[data-view="card"] .zen-app-desc {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-top: 3px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--zen-ink-muted);
+}
+
+body[data-view="card"] .zen-app-ext {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--zen-ink-muted);
+  font-size: 16px;
+  opacity: 0;
+  transform: translate(-3px, 3px);
+  flex-shrink: 0;
+  transition: opacity 0.18s ease, transform 0.18s var(--zen-ease);
+}
+
+body[data-view="card"] .zen-app-tile:hover .zen-app-ext {
+  opacity: 1;
+  transform: translate(0, 0);
+  color: var(--zen-ink);
+}
+
+/* ==========================================================================
+   Hover Detail Tooltip
+   ========================================================================== */
+
+.zen-hover-card {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 70;
+  max-width: 264px;
+  padding: 10px 13px;
+  border-radius: 13px;
+  background: rgba(15, 23, 42, 0.90);
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 18px 36px -10px rgba(0, 0, 0, 0.48);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(4px) scale(0.97);
+  transition: opacity 0.15s ease, transform 0.16s var(--zen-ease);
+}
+
+.zen-hover-card.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.zen-hover-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.zen-hover-desc {
+  margin-top: 4px;
+  font-size: 11.5px;
+  line-height: 1.48;
+  color: rgba(226, 232, 240, 0.84);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.zen-hover-host {
+  margin-top: 5px;
+  font-size: 11px;
+  color: #93c5fd;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ==========================================================================
+   Pure Mode (纯净模式 — exact el9 behavior)
+   ========================================================================== */
+
+body.is-minimal .zen-cat-bar-wrap,
+body.is-minimal .zen-apps-area {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(14px);
+  max-height: 0;
+  margin-top: 0;
+  overflow: hidden;
+}
+
+body.is-minimal .zen-stage {
+  padding-bottom: 72px;
+}
+
+/* ==========================================================================
+   Empty State, Back-to-Top, & Quiet Footer (exact el9 bottom bar)
+   ========================================================================== */
+
+.zen-empty-state {
+  width: 100%;
+  max-width: 380px;
+  margin: 12px auto;
+  padding: 32px 24px;
+  text-align: center;
+  border-radius: 20px;
+  background: var(--zen-card-bg);
+  border: 1px solid var(--zen-card-border);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.zen-empty-state[hidden] {
+  display: none;
+}
+
+.zen-empty-icon {
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 12px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--zen-accent-soft);
+  color: var(--zen-accent);
+  font-size: 22px;
+}
+
+.zen-empty-state h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.zen-empty-state p {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  color: var(--zen-ink-muted);
+}
+
+.zen-empty-btn {
+  margin-top: 14px;
+  padding: 7px 18px;
+  border-radius: 999px;
+  border: none;
+  background: var(--zen-accent);
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.zen-back-top {
+  position: fixed;
+  right: 22px;
+  bottom: 54px;
+  z-index: 45;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: none;
+  background: var(--zen-ghost-hover);
+  color: var(--zen-ink);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(10px);
+  transition: opacity 0.22s ease, transform 0.22s var(--zen-ease);
+}
+
+.zen-back-top.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.zen-footer {
+  width: 100%;
+  padding: 12px 26px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--zen-ink-muted);
+  text-shadow: var(--zen-label-shadow);
+}
+
+.zen-footer-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.zen-footer-link {
+  color: var(--zen-ink-secondary);
+  text-decoration: none;
+  transition: color 0.18s ease;
+}
+
+.zen-footer-link:hover {
+  color: var(--zen-ink);
+}
+
+.zen-footer-sep {
+  opacity: 0.45;
+}
+
+/* ==========================================================================
+   Animations & Responsive (exact el9 4-col mobile with 2x2 Memo!)
+   ========================================================================== */
+
+@keyframes zenMenuIn {
+  from {
     opacity: 0;
-    pointer-events: none;
-}
-
-#notification-area.opacity-100 {
-    transform: translate(-50%, 0);
-    filter: blur(0);
+    transform: translateY(-6px) scale(0.98);
+  }
+  to {
     opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
-.notification-content {
-    max-height: 200px;
-    overflow-y: auto;
-    margin-top: 8px;
-    line-height: 1.5;
-    scrollbar-width: thin;
+@media (max-width: 1120px) {
+  .zen-launchpad-grid:not(.cols-4):not(.cols-6):not(.cols-auto) {
+    max-width: 904px;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
 }
 
-.notification-content::-webkit-scrollbar {
-    width: 2px;
+@media (max-width: 880px) {
+  .zen-launchpad-grid:not(.cols-4):not(.cols-auto) {
+    max-width: 680px;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
 }
 
-.notification-content::-webkit-scrollbar-track {
-    background: transparent;
-}
+@media (max-width: 640px) {
+  .zen-topbar {
+    padding: 14px 16px 0;
+  }
 
-.notification-content::-webkit-scrollbar-thumb {
-    background: rgba(0, 0, 0, 0.1);
-    border-radius: 1px;
-}
-
-.notification-content::-webkit-scrollbar-thumb:hover {
-    background: rgba(0, 0, 0, 0.2);
-}
-
-.dark .notification-content::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.1);
-}
-
-.dark .notification-content::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.2);
-}
-
-.notification-title {
-    font-weight: 600;
-    font-size: 1rem;
-    margin-bottom: 4px;
-}
-
-/* 通知图标容器 */
-.notification-icon {
-    position: relative;
+  .zen-brand-name {
+    max-width: 110px;
     overflow: hidden;
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-right: 12px;
-    animation: icon-pulse 2s infinite;
-}
-
-.notification-icon i {
-    position: relative;
-    z-index: 1;
-    font-size: 1.25rem;
-    animation: icon-rotate 2s infinite;
-}
-
-/* 动画效果 */
-@keyframes icon-pulse {
-    0% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.4); }
-    70% { box-shadow: 0 0 0 10px rgba(59, 130, 246, 0); }
-    100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0); }
-}
-
-.dark .notification-icon {
-    animation: icon-pulse-dark 2s infinite;
-}
-
-@keyframes icon-pulse-dark {
-    0% { box-shadow: 0 0 0 0 rgba(96, 165, 250, 0.4); }
-    70% { box-shadow: 0 0 0 10px rgba(96, 165, 250, 0); }
-    100% { box-shadow: 0 0 0 0 rgba(96, 165, 250, 0); }
-}
-
-@keyframes icon-rotate {
-    0%, 100% { transform: rotate(0deg); }
-    25% { transform: rotate(10deg); }
-    75% { transform: rotate(-10deg); }
-}
-
-@keyframes notification-in {
-    0% {
-        transform: translate(-50%, -30px) scale(0.95);
-        opacity: 0;
-        filter: blur(8px);
-    }
-    50% {
-        transform: translate(-50%, 5px) scale(1.02);
-    }
-    100% {
-        transform: translate(-50%, 0) scale(1);
-        opacity: 1;
-        filter: blur(0);
-    }
-}
-
-@keyframes notification-out {
-    0% {
-        transform: translate(-50%, 0) scale(1);
-        opacity: 1;
-        filter: blur(0);
-    }
-    100% {
-        transform: translate(-50%, -30px) scale(0.95);
-        opacity: 0;
-        filter: blur(8px);
-    }
-}
-
-.notification-in {
-    animation: notification-in 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards;
-}
-
-.notification-out {
-    animation: notification-out 0.5s cubic-bezier(0.7, 0, 0.84, 0) forwards;
-}
-
-/* 通知按钮样式 */
-#dynamic-island {
-    position: relative;
-    overflow: hidden;
-}
-
-#dynamic-island.island-active {
-    animation: island-active 5s ease-in-out;
-}
-
-@keyframes island-active {
-    0%, 100% { transform: scale(1); }
-    10% { transform: scale(1.1); }
-    20% { transform: scale(1); }
-    30% { transform: scale(1.05); }
-    40% { transform: scale(1); }
-}
-
-#dynamic-island:hover {
-    transform: scale(1.1) translateY(-2px);
-}
-
-#dynamic-island:active {
-    transform: scale(0.95);
-}
-
-#dynamic-island i {
-    position: relative;
-    z-index: 1;
-    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-/* 关闭按钮样式 */
-#close-notification {
-    --close-bg: rgba(255, 255, 255, 0.1);
-    --close-color: rgba(255, 255, 255, 0.6);
-    --close-hover-bg: rgba(255, 255, 255, 0.2);
-    --close-hover-color: rgba(255, 255, 255, 0.9);
-    
-    position: absolute;
-    top: 16px;
-    right: 16px;
-    width: 24px;
-    height: 24px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
-    background: var(--close-bg);
-    color: var(--close-color);
-    cursor: pointer;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-#close-notification:hover {
-    background: var(--close-hover-bg);
-    color: var(--close-hover-color);
-    transform: rotate(90deg);
-}
-
-@media (forced-colors: active) {
-  :root {
-    --primary-color: CanvasText;
-    --primary-bg: Canvas;
-    --primary-border: CanvasText;
+    text-overflow: ellipsis;
   }
-  
-  .notification-icon i {
-    forced-color-adjust: none;
+
+  .zen-stage {
+    padding: 14px 16px 24px;
+    justify-content: flex-start;
   }
-  
-  .site-card:hover {
-    forced-color-adjust: none;
+
+  .zen-hero {
+    margin-top: 14px;
   }
-  
-  .theme-toggle-button {
-    forced-color-adjust: none;
+
+  .zen-search-wrap {
+    margin-top: 18px;
   }
-} 
+
+  .zen-apps-area {
+    margin-top: 22px;
+  }
+
+  .zen-launchpad-grid,
+  .zen-launchpad-grid.cols-4,
+  .zen-launchpad-grid.cols-6,
+  .zen-launchpad-grid.cols-8,
+  .zen-launchpad-grid.cols-auto {
+    max-width: 100%;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: 92px;
+    gap: 14px 8px;
+  }
+
+  .zen-memo-cell {
+    max-width: 100%;
+  }
+
+  .zen-memo-card {
+    height: 172px;
+    border-radius: 16px;
+  }
+
+  .zen-app-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 15px;
+  }
+
+  .zen-app-icon.is-glyph {
+    font-size: 24px;
+  }
+
+  .zen-app-fallback {
+    font-size: 22px;
+  }
+
+  .zen-app-name {
+    font-size: 12px;
+  }
+
+  body[data-view="card"] .zen-launchpad-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .zen-footer {
+    padding: 12px 16px 16px;
+    font-size: 11.5px;
+  }
+
+  .zen-icon-btn[data-tip]::after {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

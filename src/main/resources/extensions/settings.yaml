@@ -7,111 +7,77 @@ spec:
     - group: basics
       label: 基本设置
       formSchema:
-        - $el: a
-          attrs:
-            href: "https://docs.lik.cc"
-            class: "py-4 block"
-            target: "_blank"
-            style:
-              color: "#1890ff"
-              fontSize: "0.875em"
-              display: "flex"
-              align-items: "center"
-          children:
-            - $el: span
-              children: "查看 禅导航 帮助文档"
-            - $el: img
-              attrs:
-                src: "/plugins/ZenNavigator/assets/static/img/link.svg"
-                width: "14px"
-                height: "14px"
-                style:
-                  margin-left: "4px"
-        - $el: span
-          children: "Halo插件主题交流群"
-        - $el: div
-          attrs:
-            style:
-              display: "flex"
-              gap: "8px"
-              marginTop: "8px"
-          children:
-            - $el: a
-              attrs:
-                href: "https://qm.qq.com/q/mPJeUOtG5G"
-                target: "_blank"
-                style:
-                  color: "#1890ff"
-                  fontSize: "0.875em"
-                  padding: "4px 8px"
-                  backgroundColor: "#f0f8ff"
-                  borderRadius: "4px"
-                  textDecoration: "none"
-                  border: "1px solid #d1e7ff"
-              children: "加入群聊 766203360"
-            - $el: button
-              attrs:
-                type: "button"
-                onclick: "navigator.clipboard.writeText('766203360').then(() => alert('群号已复制到剪贴板'))"
-                style:
-                  color: "#1890ff"
-                  fontSize: "0.875em"
-                  padding: "4px 8px"
-                  backgroundColor: "#f0f8ff"
-                  borderRadius: "4px"
-                  border: "1px solid #d1e7ff"
-                  cursor: "pointer"
-              children: "复制群号"
         - $formkit: text
-          label: 导航标题
+          label: 导航页标题
           name: navTitle
           id: navTitle
           key: navTitle
-          value: "Handsome主页导航"
-          help: "导航名称"
+          value: "禅导航"
+          help: "显示在浏览器标签页上的导航名称"
         - $formkit: attachment
-          label: 导航Logo
-          name: navLogo
-          id: navLogo
-          key: navLogo
-          value: "https://www.lik.cc/upload/logo.png"
-          help: "网站顶部logo"
-        - $formkit: attachment
-          label: 导航背景
+          label: 默认背景壁纸
           name: bgImages
           id: bgImages
           key: bgImages
-          value: "https://img-baofun.zhhainiao.com/pcwallpaper_ugc/preview/9b09b3e56cc7abc842f2985bafdc4c74_preview.mp4"
-          help: 为空默认白色背景，支持视频背景和图片
-        - $formkit: range
-          name: transparency
-          id: transparency
-          key: transparency
-          label: '背景蒙层透明度'
-          value: 30
-          min: 0
-          step: 1
-          max: 100
-          help: $get(transparency).value
-        - $formkit: checkbox
-          label: 开启灵动岛弹窗
-          name: enableSmart
-          id: enableSmart
-          key: enableSmart
-          value: true
-          help: "开启后会在导航页面增加一个灵动弹窗"
-        - $formkit: code
-          if: "$get(enableSmart).value === true"
-          name: content
-          label: 灵动岛弹窗
           value: ""
-          language: html
-          height: 200px
-          help: 为空默认为欢迎语，支持 html 语法。
+          accepts:
+            - "image/*"
+          help: "留空自动使用内置高清壁纸，建议选择横向高清图片"
         - $formkit: checkbox
-          label: 关闭版权声明
+          label: 允许自定义上传壁纸
+          name: allowCustomWallpaper
+          id: allowCustomWallpaper
+          key: allowCustomWallpaper
+          value: true
+          help: "开启后，登录用户可在导航页右键「更换壁纸」中上传个人自定义壁纸"
+        - $formkit: number
+          if: "$get(allowCustomWallpaper).value === true"
+          label: 自定义壁纸大小限制 (MB)
+          name: maxWallpaperSizeMb
+          id: maxWallpaperSizeMb
+          key: maxWallpaperSizeMb
+          value: 5
+          min: 1
+          max: 50
+          step: 1
+          validation: "required|number|min:1|max:50"
+          help: "限制登录用户上传单张自定义壁纸的最大体积（单位：MB，范围 1–50）"
+        - $formkit: attachmentPolicySelect
+          if: "$get(allowCustomWallpaper).value === true"
+          label: 壁纸附件存储策略（可选）
+          name: wallpaperPolicyName
+          id: wallpaperPolicyName
+          key: wallpaperPolicyName
+          value: ""
+          clearable: true
+          help: "从已配置的 Halo 附件存储策略中下拉选择；留空自动使用默认策略（default-policy）"
+        - $formkit: select
+          label: 默认搜索引擎
+          name: defaultEngine
+          id: defaultEngine
+          key: defaultEngine
+          value: "baidu"
+          options:
+            - label: "百度"
+              value: "baidu"
+            - label: "必应 (Bing)"
+              value: "bing"
+            - label: "Google"
+              value: "google"
+            - label: "DuckDuckGo"
+              value: "ddg"
+          help: "前台搜索框默认选中的搜索引擎，访客仍可在页面随时切换"
+        - $formkit: text
+          label: 页脚标语
+          name: motto
+          id: motto
+          key: motto
+          value: "化繁为简，专注所需"
+          help: "展示在导航页右下角的简短文案"
+        - $formkit: checkbox
+          label: 隐藏页脚信息
           name: disableCopyright
           id: disableCopyright
           key: disableCopyright
           value: false
-          help: 关闭后将隐藏页脚中的作者版权信息
+          help: "开启后隐藏页脚左侧版本号与右侧标语"

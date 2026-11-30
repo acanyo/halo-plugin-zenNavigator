@@ -9,7 +9,7 @@ metadata:
     rbac.authorization.halo.run/ui-permissions: '["plugin:zen-navigator:view"]'
     rbac.authorization.halo.run/display-name: "禅导航查看"
 rules:
-  - apiGroups: [ "zenNavigator.lik.cc", "api.zenNavigator.lik.cc"]
+  - apiGroups: [ "zenNavigator.lik.cc", "api.zenNavigator.lik.cc" ]
     resources: [ "navsites", "navgroups" ]
     verbs: [ "get", "list" ]
 ---
@@ -25,6 +25,46 @@ metadata:
     rbac.authorization.halo.run/module: "禅导航"
     rbac.authorization.halo.run/display-name: "禅导航管理"
 rules:
-  - apiGroups: [ "zenNavigator.lik.cc", "api.zenNavigator.lik.cc"]
+  - apiGroups: [ "zenNavigator.lik.cc", "api.zenNavigator.lik.cc" ]
     resources: [ "navsites", "navgroups" ]
     verbs: [ "create", "patch", "update", "delete", "deletecollection" ]
+  - apiGroups: [ "api.zenNavigator.lik.cc" ]
+    resources: [ "link-detail", "navsites-export", "nav-overview", "admin-user-bookmarks" ]
+    verbs: [ "get", "list" ]
+  - apiGroups: [ "api.zenNavigator.lik.cc" ]
+    resources: [ "navsites-import", "navsites-batch-move" ]
+    verbs: [ "create" ]
+  - apiGroups: [ "api.zenNavigator.lik.cc" ]
+    resources: [ "admin-user-bookmarks" ]
+    verbs: [ "delete" ]
+---
+apiVersion: v1alpha1
+kind: Role
+metadata:
+  name: role-template-zen-navigator-navtab-public
+  labels:
+    halo.run/role-template: "true"
+    rbac.authorization.halo.run/aggregate-to-anonymous: "true"
+    rbac.authorization.halo.run/aggregate-to-authenticated: "true"
+  annotations:
+    rbac.authorization.halo.run/module: "禅导航"
+    rbac.authorization.halo.run/display-name: "禅导航前台交互"
+rules:
+  - apiGroups: [ "api.zenNavigator.lik.cc" ]
+    resources: [ "navtab" ]
+    verbs: [ "get", "list", "create" ]
+---
+apiVersion: v1alpha1
+kind: Role
+metadata:
+  name: role-template-zen-navigator-user-bookmarks
+  labels:
+    halo.run/role-template: "true"
+    rbac.authorization.halo.run/aggregate-to-authenticated: "true"
+  annotations:
+    rbac.authorization.halo.run/module: "禅导航"
+    rbac.authorization.halo.run/display-name: "禅导航个人书签"
+rules:
+  - apiGroups: [ "api.zenNavigator.lik.cc" ]
+    resources: [ "user-bookmarks" ]
+    verbs: [ "get", "list", "create", "update", "delete" ]

@@ -18,7 +18,7 @@ spec:
   repo: https://github.com/acanyo/halo-plugin-zenNavigator
   issues: https://github.com/acanyo/halo-plugin-zenNavigator/issues
   displayName: "禅导航"
-  description: "化繁为简，专注所需"
+  description: "化繁为简，专注所需。集成 iTab 风格毛玻璃可折叠/自定义分类导航、21 款开箱即用桌面小组件、登录用户个人书签与自定义壁纸云端同步，以及支持 JSON 批量导入导出的极简后台管理。"
   license:
     - name: "GPL-3.0"
-      url: "https://github.com/halo-dev/plugin-starter/blob/main/LICENSE"
+      url: "https://github.com/acanyo/halo-plugin-zenNavigator/blob/master/LICENSE"

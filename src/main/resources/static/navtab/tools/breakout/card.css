@@ -1,0 +1,263 @@
+/*
+ * 打砖块
+ *
+ * 视觉按 1976 年街机那套走：黑底、扫描线、8-bit 纯色砖块、等宽字。
+ * 尺寸全部用逻辑像素算（JS 里固定 480×600，canvas 按容器等比缩放），
+ * 所以这里只管外壳，不参与画面布局。
+ */
+
+/* ---------- 卡片 ---------- */
+
+.app-card--breakout {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.app-icon.bk-mini {
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    background: transparent;
+    overflow: hidden;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, .5),
+        0 6px 16px rgba(15, 23, 42, .16),
+        0 1px 3px rgba(15, 23, 42, .12);
+    transition: transform .18s cubic-bezier(.2, .7, .3, 1), box-shadow .18s ease;
+}
+
+.app-icon.bk-mini:hover {
+    transform: translateY(-2px);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, .55),
+        0 14px 28px rgba(15, 23, 42, .22);
+}
+
+.app-icon.bk-mini img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+    -webkit-user-drag: none;
+}
+
+/* ---------- 弹窗 ---------- */
+
+.bk-panel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: min(520px, 100%);
+    max-height: calc(100vh - 48px);
+    overflow: hidden;
+    border: 1px solid #1b2431;
+    border-radius: 12px;
+    background: #070a10;
+    color: #e6edf7;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Courier New", monospace;
+    box-shadow: 0 26px 70px rgba(4, 8, 14, .55), inset 0 1px 0 rgba(255, 255, 255, .06);
+}
+
+.bk-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 12px 10px 16px;
+    color: #7fe3c8;
+}
+
+.bk-title {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+    /* 中文别学英文那套大写字距，.22em 会散成「打 砖 块」 */
+    letter-spacing: .08em;
+    /* 复古街机那种「字上带一点光晕」 */
+    text-shadow: 0 0 12px rgba(127, 227, 200, .5);
+}
+
+/* HUD 一行：分数 / 最高 / 关卡 / 命 */
+.bk-hud {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+    padding: 0 16px 10px;
+    font-size: 11px;
+    letter-spacing: .04em;
+    color: #6b7a90;
+}
+
+.bk-hud b {
+    margin-left: 5px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    color: #ffe066;
+    /* 数字等宽且不跳位 */
+    font-variant-numeric: tabular-nums;
+}
+
+.bk-hud .bk-life b {
+    color: #ff6b7a;
+}
+
+.bk-hud .bk-hud-btns {
+    display: flex;
+    gap: 8px;
+    margin-left: auto;
+}
+
+.bk-hud button {
+    padding: 4px 10px;
+    border: 1px solid #23303f;
+    border-radius: 6px;
+    background: #0f1621;
+    color: #b9c8db;
+    font: inherit;
+    font-size: 11px;
+    letter-spacing: .06em;
+    cursor: pointer;
+    transition: border-color .16s ease, color .16s ease, background .16s ease;
+}
+
+.bk-hud button:hover {
+    border-color: #3a5067;
+    background: #141e2b;
+    color: #e6edf7;
+}
+
+/* 台面：canvas 等比撑满，多出来的留黑边（街机机台那圈边框） */
+.bk-stage {
+    position: relative;
+    /*
+     * 必须给死高度：.cal-sheet 是 align-items:center，面板高度由内容撑出来，
+     * stage 只写 flex:1 的话在「内容为空」时量到 0，canvas 就没法按比例缩放。
+     */
+    flex: 0 0 auto;
+    height: min(58vh, 560px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 10px 10px;
+}
+
+.bk-stage canvas {
+    display: block;
+    /* 像素画放大不能糊 */
+    image-rendering: pixelated;
+    border-radius: 6px;
+    box-shadow: 0 0 0 1px #16202c inset;
+    touch-action: none;
+    cursor: none;
+    /* 键盘操作要它可聚焦，但不要那圈默认焦点环 */
+    outline: none;
+}
+
+.bk-overlay {
+    position: absolute;
+    inset: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    border-radius: 6px;
+    background: rgba(6, 9, 14, .82);
+    text-align: center;
+}
+
+.bk-overlay[hidden] {
+    display: none;
+}
+
+.bk-ov-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: .16em;
+    color: #7fe3c8;
+}
+
+.bk-ov-sub {
+    margin: 0;
+    font-size: 12px;
+    letter-spacing: .1em;
+    color: #93a4ba;
+}
+
+.bk-ov-btns {
+    display: flex;
+    gap: 10px;
+    margin-top: 4px;
+}
+
+.bk-ov-btns button {
+    padding: 8px 18px;
+    border: 1px solid #2b3a4c;
+    border-radius: 8px;
+    background: #0f1621;
+    color: #e6edf7;
+    font: inherit;
+    font-size: 12px;
+    letter-spacing: .1em;
+    cursor: pointer;
+    transition: border-color .16s ease, background .16s ease;
+}
+
+.bk-ov-btns button:hover {
+    border-color: #7fe3c8;
+    background: #101d24;
+}
+
+.bk-foot {
+    padding: 0 16px 12px;
+    font-size: 10.5px;
+    letter-spacing: .06em;
+    color: #55647a;
+}
+
+/* ---------- 手机：铺满，操作区尽量大 ---------- */
+
+@media (max-width: 720px) {
+    #breakout-sheet {
+        padding: 0;
+        align-items: stretch;
+    }
+
+    #breakout-sheet .bk-panel {
+        width: 100%;
+        max-width: 100%;
+        height: 100%;
+        max-height: 100%;
+        margin: 0;
+        border: 0;
+        border-radius: 0;
+    }
+
+    .bk-head {
+        padding: 10px 8px 6px 14px;
+    }
+
+    .bk-hud {
+        gap: 4px 10px;
+        padding: 0 14px 6px;
+        font-size: 10px;
+    }
+
+    .bk-stage {
+        /* 手机上铺满剩下的高度，别留黑边 */
+        flex: 1 1 auto;
+        height: auto;
+        min-height: 0;
+        padding: 0 6px 6px;
+    }
+
+    .bk-foot {
+        padding: 0 14px 8px;
+    }
+}

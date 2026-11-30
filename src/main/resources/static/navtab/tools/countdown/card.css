@@ -1,0 +1,521 @@
+/*
+ * 倒数时间小组件
+ *
+ * 1x1 照老卢给的截图：深色圆角块，中间一个大号「N天」，下面一行定时。
+ * 2x2 在同一个块里加「距离 / 事件名」两行小字和底部进度条。
+ *
+ * 底色固定深色（不跟站点明暗走）——这组件的信息主体是那串数字，
+ * 深底上的彩色字才有「倒计时牌」的感觉；氛围光色只用来打两团光。
+ */
+
+.app-card--cd .cd-tile {
+    position: relative;
+    /*
+     * flex: none 不能省，跟纪念日同一个坑：
+     * 父级是 flex column、格子高度固定，不加这条方块会被 flex 压扁一圈。
+     */
+    flex: none;
+    width: var(--icon);
+    height: var(--icon);
+    border: 0;
+    border-radius: var(--icon-radius);
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    font: inherit;
+    cursor: pointer;
+    overflow: hidden;
+    background: #0a0e17;
+    color: var(--cd-ink, #3b82f6);
+    box-shadow: 0 8px 20px rgba(10, 16, 30, .22);
+    transition: transform .18s cubic-bezier(.2, .7, .3, 1), box-shadow .18s ease;
+}
+
+.app-card--cd .cd-tile:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 28px rgba(10, 16, 30, .28);
+}
+
+/*
+ * 卡片格子对齐：跟纪念日同一套。
+ * 少了这三行，2x2 的 .cd-tile 靠 flex:1 撑不开（父级不是 flex 容器），
+ * 高度退回内容高度 —— 168 宽只有 130 来高，跟纪念日并排一看就不方。
+ */
+.app-cell.app-card--cd {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0;
+    gap: 6px;
+}
+
+.app-cell.app-card--cd .app-name {
+    margin: 0;
+}
+
+/*
+ * 氛围光：两团柔和的径向渐变（右上偏一点 + 左下），
+ * 颜色取「氛围光色」，透明度压得很低，只负责让深底不那么死。
+ */
+.app-card--cd .cd-glow {
+    position: absolute;
+    inset: -20%;
+    pointer-events: none;
+    background:
+        radial-gradient(60% 60% at 78% 18%, color-mix(in srgb, var(--cd-glow, #1d4ed8) 36%, transparent), transparent 70%),
+        radial-gradient(55% 55% at 12% 92%, color-mix(in srgb, var(--cd-glow, #1d4ed8) 20%, transparent), transparent 72%);
+    opacity: .85;
+}
+
+/*
+ * 1x1 只有 72px 见方，字号得撑起来才看得清（老卢提过一次「文案太小」）。
+ * 位数多了会顶出方块，所以按字符数分三档，别指望 CSS 自己缩。
+ */
+.app-card--cd .cd-days {
+    position: relative;
+    display: flex;
+    align-items: baseline;
+    gap: 1px;
+    font-size: 23px;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -.8px;
+}
+
+.app-card--cd .cd-days b[data-len="4"] { font-size: 19px; }
+.app-card--cd .cd-days b[data-len="5"],
+.app-card--cd .cd-days b[data-len="6"] { font-size: 16px; }
+
+/* 2x2 的位数档 */
+.app-card--cd.is-2x2 .cd-days b[data-len="4"] { font-size: 34px; }
+.app-card--cd.is-2x2 .cd-days b[data-len="5"],
+.app-card--cd.is-2x2 .cd-days b[data-len="6"] { font-size: 28px; }
+
+.app-card--cd .cd-days b {
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+}
+
+.app-card--cd .cd-time {
+    position: relative;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: .1px;
+    opacity: .82;
+    font-variant-numeric: tabular-nums;
+}
+
+/* 数字字体三档：默认跟着站点走，另给等宽 / 圆体 */
+.app-card--cd .cd-tile[data-cd-font="mono"] {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+.app-card--cd .cd-tile[data-cd-font="mono"] .cd-days,
+.app-card--cd .cd-tile[data-cd-font="mono"] .cd-time {
+    letter-spacing: -.6px;
+}
+
+.app-card--cd .cd-tile[data-cd-font="round"] {
+    font-family: "SF Pro Rounded", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+}
+
+.app-card--cd .cd-tile[data-cd-font="round"] .cd-days {
+    letter-spacing: .2px;
+}
+
+/* 2x2 才有的两行小字，1x1 里不占位 */
+.app-card--cd .cd-kicker,
+.app-card--cd .cd-event,
+.app-card--cd .cd-bar {
+    display: none;
+}
+
+/* ---------- 2x2：占两列两行 ---------- */
+
+.app-card--cd.is-2x2 .cd-tile {
+    width: 100%;
+    height: auto;
+    flex: 1;
+    min-height: 0;
+    padding: 12px 13px 14px;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 0;
+    border-radius: calc(var(--icon-radius) + 2px);
+}
+
+.app-card--cd.is-2x2 .cd-kicker {
+    position: relative;
+    display: block;
+    /* 参考图里「距离」两字宽 25.8（≈每字 13），不是脚注那种 11px 小字 */
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: .2px;
+    opacity: .72;
+}
+
+.app-card--cd.is-2x2 .cd-event {
+    position: relative;
+    display: block;
+    max-width: 100%;
+    margin-top: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.35;
+    opacity: .92;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.app-card--cd.is-2x2 .cd-days {
+    margin-top: auto;
+    /* 参考图数字 cap 高 26.6 → 37px；「12天」整串宽 73.2 */
+    font-size: 37px;
+    letter-spacing: -1.2px;
+}
+
+.app-card--cd.is-2x2 .cd-time {
+    margin-top: 4px;
+    /* 参考图这一行墨迹高 12.5、整串宽 97.3 → 14px */
+    font-size: 14px;
+    letter-spacing: .2px;
+    opacity: 1;
+}
+
+/*
+ * 「时 / 分 / 秒」三个单位字比数字暗一大截。
+ * 量参考图：数字峰值 (42,130,228) 是主题蓝，单位峰值 (53,57,60) 几乎是中性灰，
+ * 也就是只比卡片底色亮一点点 —— 不是同色淡一点。所以这里不能只降 opacity（会变淡蓝），
+ * 得换成白色半透明，落在深底上才是那个灰。
+ */
+.app-card--cd .cd-u {
+    font-style: normal;
+    font-weight: 600;
+    color: rgba(255, 255, 255, .26);
+}
+
+/* 进度条：一条细槽，填充用文字色，走完就是满格 */
+.app-card--cd.is-2x2 .cd-bar {
+    position: relative;
+    display: block;
+    width: 100%;
+    /* 参考图里进度条是 6px 高的胶囊，不是 3px 的细线 */
+    height: 6px;
+    margin-top: 11px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .13);
+    overflow: hidden;
+}
+
+.app-card--cd.is-2x2 .cd-bar i {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: currentColor;
+    opacity: .9;
+    transition: width .6s ease;
+}
+
+/* ==========================================================================
+   配置面板（点卡片打开）
+   ========================================================================== */
+
+.cm-modal--cd .card-modal-box {
+    /* 一路铺满 880 太宽了：两个输入框各 400 多，看着散。收到 700 */
+    width: min(700px, 100%);
+    max-height: min(94vh, 760px);
+}
+
+.cm-body.cm-body--cd {
+    display: block;
+    padding: 0 20px 18px;
+    overflow: auto;
+}
+
+/*
+ * 预览区给一块深色底。
+ * 卡片本身就是深色，把预览放在白底上，氛围光那两团颜色看着会淡一半，
+ * 调色时判断不准。四周留一圈内边距，预览卡不贴边。
+ */
+.cd-stage {
+    display: flex;
+    justify-content: center;
+    /* 预览卡 168 宽，底板别铺满整幅（700 的弹窗里会空出一大片），收到 360 居中 */
+    max-width: 360px;
+    margin: 0 auto;
+    padding: 22px 0;
+    border-radius: 14px;
+    background: #12151c;
+}
+
+.cd-stage-card {
+    display: flex;
+}
+
+/*
+ * 预览按真实 2x2 的 168×180 画，别再拿 148 见方充数 ——
+ * 方形的预览跟网格里的卡片不是一回事，调间距会调错。
+ */
+.app-card--cd.is-2x2 .cd-tile.cd-preview {
+    width: 168px;
+    height: 180px;
+    flex: none;
+    box-shadow: 0 12px 26px rgba(0, 0, 0, .45);
+}
+
+/* 两列表单：名字/事件、日期/重复、两个色板、字体/按钮 */
+.cd-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px 16px;
+    margin-top: 16px;
+}
+
+.cd-field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+}
+
+.cd-fields input[type="text"] {
+    width: 100%;
+    padding: 11px 13px;
+    border: 1px solid var(--mn-border-strong);
+    border-radius: var(--mn-r-md);
+    background: #fff;
+    font: inherit;
+    font-size: 14px;
+    color: var(--mn-text);
+    outline: none;
+    transition: border-color var(--mn-dur) var(--mn-ease), box-shadow var(--mn-dur) var(--mn-ease);
+}
+
+.cd-fields input[type="text"]::placeholder {
+    color: var(--mn-text-3);
+}
+
+.cd-fields input[type="text"]:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3.5px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+/*
+ * 日期框是「.cm-date 外壳 + 里面裸 input」，外面已经有一层框了。
+ * 上面那条 `.cd-fields input[type="text"]` 会把边框、11px 内边距、白底再刷一遍，
+ * 结果就是框里套框、这一格被顶到 70 高。这里用更高的权重把内层还原成「透明无框」。
+ */
+.cd-fields .cm-date input[type="text"] {
+    width: auto;
+    height: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.cd-fields .cm-date input[type="text"]:focus {
+    border: 0;
+    box-shadow: none;
+}
+
+/* 下拉：原生箭头去掉，换主题那枚 14px 线性箭头 */
+.cd-select {
+    position: relative;
+}
+
+.cd-select select {
+    width: 100%;
+    padding: 11px 34px 11px 13px;
+    border: 1px solid var(--mn-border-strong);
+    border-radius: var(--mn-r-md);
+    background: #fff;
+    font: inherit;
+    font-size: 14px;
+    color: var(--mn-text);
+    outline: none;
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+    transition: border-color var(--mn-dur) var(--mn-ease), box-shadow var(--mn-dur) var(--mn-ease);
+}
+
+.cd-select select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3.5px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+.cd-select svg {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    color: var(--mn-text-3);
+}
+
+/* 色板比纪念日那排小一号：这里两排并排，太大会把弹窗撑高 */
+.cd-colors {
+    gap: 9px;
+}
+
+.cd-colors .cm-dot {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+}
+
+/* 色块改成圆点之后，选中勾的位置要跟着挪 */
+.cd-colors .cm-dot.is-active::after {
+    left: 8px;
+    top: 4px;
+    width: 6px;
+    height: 10px;
+}
+
+/* 最后一颗彩虹圈：外观是渐变，点开是系统取色器 */
+.cd-custom {
+    position: relative;
+    width: 26px;
+    height: 26px;
+    flex: none;
+    border-radius: 50%;
+    border: 1px solid rgba(15, 20, 25, .12);
+    background: conic-gradient(#ef4444, #f59e0b, #22c55e, #3b82f6, #a855f7, #ef4444);
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform var(--mn-dur) var(--mn-ease);
+}
+
+.cd-custom:hover {
+    transform: scale(1.08);
+}
+
+.cd-custom input[type="color"] {
+    position: absolute;
+    inset: -4px;
+    width: calc(100% + 8px);
+    height: calc(100% + 8px);
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.cd-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 2px;
+}
+
+.cd-btn {
+    padding: 10px 20px;
+    border: 1px solid var(--mn-border-strong);
+    border-radius: 10px;
+    background: #f2f4f7;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--mn-text);
+    cursor: pointer;
+    transition: background var(--mn-dur) var(--mn-ease), border-color var(--mn-dur) var(--mn-ease);
+}
+
+.cd-btn:hover {
+    background: #e9edf3;
+}
+
+.cd-btn.is-primary {
+    border-color: transparent;
+    background: var(--accent);
+    color: #fff;
+}
+
+.cd-btn.is-primary:hover {
+    background: color-mix(in srgb, var(--accent) 88%, #000);
+}
+
+/* 窄屏：两列并一列，按钮占满 */
+@media (max-width: 640px) {
+    .cm-body.cm-body--cd {
+        padding: 0 14px 16px;
+    }
+
+    .cd-fields {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .cd-actions {
+        justify-content: stretch;
+    }
+
+    .cd-btn {
+        flex: 1;
+    }
+}
+
+/* 日期按钮里的文字要贴左，跟着其它输入框对齐（父级有居中样式会带歪） */
+.cd-field .cm-date {
+    text-align: left;
+    justify-content: flex-start;
+}
+
+.cd-field .cm-date span {
+    text-align: left;
+}
+
+/* ---------- 手机端卡片 ---------- */
+
+/*
+ * 同纪念日：手机上格子 164×168，桌面那套字（37px 天数 + 14px 时间 + 11px 上边距）
+ * 会把整张卡填满，进度条贴着底边。收一档让上下留白回来。
+ */
+@media (max-width: 640px) {
+    .app-card--cd.is-2x2 .cd-tile {
+        padding: 11px 12px 12px;
+    }
+
+    .app-card--cd.is-2x2 .cd-kicker {
+        font-size: 11.5px;
+    }
+
+    .app-card--cd.is-2x2 .cd-event {
+        margin-top: 5px;
+        font-size: 12px;
+    }
+
+    .app-card--cd.is-2x2 .cd-days {
+        /* 手机上比桌面收一档，但别收太狠 —— 数字是这张卡的主角，太小整张就显空 */
+        font-size: 33px;
+        letter-spacing: -1.2px;
+    }
+
+    .app-card--cd.is-2x2 .cd-time {
+        margin-top: 4px;
+        font-size: 12px;
+    }
+
+    .app-card--cd.is-2x2 .cd-bar {
+        height: 5px;
+        margin-top: 9px;
+    }
+
+    /* 1x1：62 的格子里「11:09:32」正好贴满两边，收一档留点空 */
+    .app-card--cd .cd-days {
+        font-size: 21px;
+    }
+
+    .app-card--cd .cd-time {
+        font-size: 10px;
+    }
+}

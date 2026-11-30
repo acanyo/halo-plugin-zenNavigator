@@ -11,11 +11,12 @@ public interface SettingConfigGetter {
         public static final String GROUP = "basics";
 
         private String navTitle;
-        private String navLogo;
         private String bgImages;
-        private Integer transparency;
-        private Boolean enableSmart;
-        private String content;
+        private Boolean allowCustomWallpaper;
+        private Integer maxWallpaperSizeMb;
+        private String wallpaperPolicyName;
+        private String defaultEngine;
+        private String motto;
         private Boolean disableCopyright;
     }
 }

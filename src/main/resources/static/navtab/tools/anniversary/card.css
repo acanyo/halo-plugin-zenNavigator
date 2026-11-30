@@ -1,0 +1,850 @@
+/* 纪念日小组件：网格里的一个方块，尺寸跟图标一致 */
+
+/*
+ * 2x2 右下角那颗水印图（蒙版）。以前只有一颗心 —— 发工资、还款、生日都顶颗心太怪，
+ * 所以按主题挑：心 / 蛋糕 / 公文包（工资）/ 银行卡（还款）/ 日历 / 星光。
+ * 由 PHP 的 annivIcon() 和 nav.js 的 annivIconOf() 埋 data-icon，两边关键词表要一致。
+ *
+ * 心是宽心（26:21），其余按 1:1 画；尺寸也各自微调，视觉重量才接近。
+ */
+.app-card--anniv,
+.cm-modal--anniv {
+    --anniv-art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 21'%3E%3Cpath d='M13 20.4C10.4 18.1 1.4 11.9 1.4 7.6 1.4 4.1 4.2 1.5 7.4 1.5 9.8 1.5 11.8 2.9 13 5.4 14.2 2.9 16.2 1.5 18.6 1.5 21.8 1.5 24.6 4.1 24.6 7.6 24.6 11.9 15.6 18.1 13 20.4Z'/%3E%3C/svg%3E");
+    --anniv-art-ar: 26 / 21;
+    --anniv-art-w: 50%;
+}
+
+/* 生日：蛋糕 + 一根蜡烛 */
+.app-card--anniv [data-icon="cake"],
+.cm-modal--anniv [data-icon="cake"] {
+    --anniv-art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.8a2.1 2.1 0 0 1 2 2.7h-4A2.1 2.1 0 0 1 12 2.8zM11.1 6.4h1.8v4.2h-1.8zM4.6 12.2c0-1 .8-1.8 1.8-1.8h11.2c1 0 1.8.8 1.8 1.8v1.3c-1 .7-1.9.7-2.9 0a3.6 3.6 0 0 0-3.8 0 3.3 3.3 0 0 1-3.5 0 3.6 3.6 0 0 0-3.8 0c-1 .7-1.9.7-2.9 0zM4.6 15.3h14.8v3.8c0 .7-.6 1.3-1.3 1.3H5.9c-.7 0-1.3-.6-1.3-1.3z'/%3E%3C/svg%3E");
+    --anniv-art-ar: 1;
+    --anniv-art-w: 38%;
+}
+
+/* 工资：公文包 */
+.app-card--anniv [data-icon="work"],
+.cm-modal--anniv [data-icon="work"] {
+    --anniv-art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9.4 4.2h5.2c.8 0 1.4.6 1.4 1.4v3H14.2V5.9h-4.4v2.7H8V5.6c0-.8.6-1.4 1.4-1.4zM3.6 9.4h16.8c1 0 1.8.8 1.8 1.8v7.2c0 1-.8 1.8-1.8 1.8H3.6c-1 0-1.8-.8-1.8-1.8v-7.2c0-1 .8-1.8 1.8-1.8z'/%3E%3C/svg%3E");
+    --anniv-art-ar: 1;
+    --anniv-art-w: 40%;
+}
+
+/* 还款：银行卡（中间那条缝就是磁条） */
+.app-card--anniv [data-icon="card"],
+.cm-modal--anniv [data-icon="card"] {
+    --anniv-art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3.4 5.6h17.2c1 0 1.8.8 1.8 1.8v1.8H1.6V7.4c0-1 .8-1.8 1.8-1.8zM1.6 10.6h20.8v6.2c0 1-.8 1.8-1.8 1.8H3.4c-1 0-1.8-.8-1.8-1.8z'/%3E%3C/svg%3E");
+    --anniv-art-ar: 1;
+    --anniv-art-w: 40%;
+}
+
+/* 相约 / 出行：四角星光 */
+.app-card--anniv [data-icon="star"],
+.cm-modal--anniv [data-icon="star"] {
+    --anniv-art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.2c1.2 5.9 3.3 8 9.2 9.2-5.9 1.2-8 3.3-9.2 9.2-1.2-5.9-3.3-8-9.2-9.2 5.9-1.2 8-3.3 9.2-9.2z'/%3E%3C/svg%3E");
+    --anniv-art-ar: 1;
+    --anniv-art-w: 40%;
+}
+
+/* 默认 / 计日子 / 纪念日：日历 */
+/*
+ * 日历 = 兜底，也就是「没匹配到具体场景」，这种不画水印。
+ * 那个方块压在白卡上就是一块脏印子（老卢：「记日子不需要配 ico」），
+ * 不如留白。想给它配图的，去上面随手加一条 data-icon 规则就行。
+ */
+.app-card--anniv .mcard-tile[data-icon="calendar"]::after,
+.cm-tpl-card[data-icon="calendar"]::after,
+.cm-tile[data-icon="calendar"]::after {
+    display: none;
+}
+
+.mcard-tile {
+    position: relative;
+    /*
+     * flex: none —— 这条不能省。
+     * 父级是 flex column、格子高度固定 96，1x1 的方块 72 配名字 18 正好填满；
+     * 以前名字上多 9px margin、容器又加 2px padding，总高 101 超出 96，
+     * flex 就把方块压成 68 —— 看着比别人小一圈。
+     */
+    flex: none;
+    width: var(--icon);
+    height: var(--icon);
+    border: 0;
+    border-radius: var(--icon-radius);
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    font: inherit;
+    cursor: pointer;
+    overflow: hidden;
+    box-shadow: 0 8px 20px rgba(18, 24, 38, .16);
+    transition: transform .18s cubic-bezier(.2, .7, .3, 1), box-shadow .18s ease;
+}
+
+.mcard-tile:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 28px rgba(18, 24, 38, .22);
+}
+
+.mcard-tile-shade {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(180deg, rgba(8, 12, 20, .26), rgba(8, 12, 20, .04) 44%, rgba(8, 12, 20, .34));
+}
+
+/* 描述语：截图里「已过去 / 和TA在一起」那一行小字 */
+.mcard-tile-kicker {
+    position: relative;
+    max-width: 100%;
+    padding: 0 2px;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1.2;
+    opacity: .8;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    /* 不要文字投影：老卢明确说过，浅色卡片上一投影就发脏 */
+    text-shadow: none;
+}
+
+/* 「天」并进数字里了（<i class="mcard-tile-unit">），baseline 对齐才不会一高一低 */
+/*
+ * 1x1 里字号要撑起来，但「15927」这种五位数会顶出 72px 的方块，
+ * 所以按位数分档（PHP 输出 data-len），别指望 CSS 自己缩。
+ */
+.mcard-tile-days {
+    position: relative;
+    display: flex;
+    align-items: baseline;
+    gap: 1px;
+    font-size: 27px;
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -.6px;
+    font-variant-numeric: tabular-nums;
+    text-shadow: none;
+}
+
+.mcard-tile-days[data-len="4"] { font-size: 22px; }
+.mcard-tile-days[data-len="5"],
+.mcard-tile-days[data-len="6"] { font-size: 18px; }
+
+.mcard-tile-unit {
+    position: relative;
+    font-size: 11px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: 1;
+    opacity: .9;
+}
+
+/* ---------- 2x2：占两列两行，数字放大，底下补一行日期 ---------- */
+
+/*
+ * 2x2：照老卢那张截图 —— 内容全部左对齐、从上往下排，
+ * 右下压一颗半透明的心做水印（整颗都在卡片里，不作出血）。
+ *
+ * 尺寸全部按截图反推（截图里卡片 201×215，真机 2x2 是 168×180，比例 1.196）：
+ *   · 左右内边距 16、上 13
+ *   · 描述语 13px/700 → 数字 36px/800 → 日期 11px/700
+ *   · 心宽 44%、右边距 6.5%、下边距 10%
+ * 三段之间靠 margin 撑（描述语下 9、日期上 12），别用 justify-content。
+ */
+.app-card--anniv.is-2x2 .mcard-tile {
+    /* 1x1 时是死尺寸（var(--icon)），2x2 要撑满格子 */
+    width: 100%;
+    height: auto;
+    flex: 1;
+    min-height: 0;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 0;
+    padding: 14px 16px 12px;
+    text-align: left;
+}
+
+/*
+ * 心形水印：用 currentColor 蒙版，卡片字是白的就是白心，是深色就是深色心。
+ * 形是「胖圆心的宽心」（宽:高 ≈ 1.23），跟截图那颗一致 —— 标准 24×24 的心太瘦，
+ * 摆在右下角会变成一颗小桃。
+ */
+.app-card--anniv.is-2x2 .mcard-tile::after {
+    content: "";
+    position: absolute;
+    right: 3.7%;
+    bottom: 10%;
+    width: var(--anniv-art-w, 44%);
+    aspect-ratio: var(--anniv-art-ar, 26 / 21);
+    background: currentColor;
+    opacity: .15;
+    pointer-events: none;
+    -webkit-mask: var(--anniv-art) center / contain no-repeat;
+    mask: var(--anniv-art) center / contain no-repeat;
+}
+
+/* 描述语跟数字之间留一点，日期再往下压一档 */
+.app-card--anniv.is-2x2 .mcard-tile-kicker {
+    margin-bottom: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.2;
+    opacity: 1;
+}
+
+.app-card--anniv.is-2x2 .mcard-tile-days {
+    gap: 9px;
+    font-size: 36px;
+    letter-spacing: .2px;
+}
+
+.app-card--anniv.is-2x2 .mcard-tile-days[data-len="4"] { font-size: 32px; }
+.app-card--anniv.is-2x2 .mcard-tile-days[data-len="5"] { font-size: 28px; }
+.app-card--anniv.is-2x2 .mcard-tile-days[data-len="6"] { font-size: 25px; }
+
+.app-card--anniv.is-2x2 .mcard-tile-unit {
+    /* 截图里「天」差不多是数字的三分之二高，不是脚注那种小字 */
+    font-size: 21px;
+    font-weight: 700;
+    opacity: .95;
+}
+
+/* 2x2 才渲染的那行日期（见 card.php） */
+.mcard-tile-date {
+    position: relative;
+    margin-top: 11px;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: .02em;
+    opacity: 1;
+    font-variant-numeric: tabular-nums;
+    text-shadow: none;
+}
+
+.app-cell.app-card--anniv.is-dragging .mcard-tile {
+    box-shadow: 0 16px 32px rgba(18, 24, 38, .28);
+    transform: scale(1.06);
+}
+
+/*
+ * 卡片格子对齐：
+ * 1) .app 是 flex 居中，button 默认 inline-block 会贴在 112px 格子左边 —— 必须也居中
+ * 2) .app 上面有 2px 内边距、下面有 17px 名字行，卡片没有名字行，用 padding 补回来
+ */
+.app-cell.app-card--anniv {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    /*
+     * padding 0 + gap 6：跟 .app（站点图标）和 .app-cell[data-span="2"] 的通用规则完全一致。
+     * 以前是 padding-top 2 + 名字 margin-top 9，比 6 多出 5px，1x1 被压扁、2x2 也矮一截。
+     */
+    padding: 0;
+    gap: 6px;
+}
+
+/* 名字跟图标一样落在方块下面（间距交给父级的 gap，这里不要再加 margin） */
+.app-cell.app-card--anniv .app-name {
+    margin: 0;
+}
+
+/* 双击名字就地改名 */
+.card-name-input {
+    width: 100%;
+    padding: 1px 4px;
+    border: 0;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, .9);
+    font: inherit;
+    font-size: 12.5px;
+    text-align: center;
+    color: var(--mn-text);
+    outline: 1px solid var(--accent);
+}
+
+/* ==========================================================================
+   编辑面板（照老卢给的截图重排）
+   左：组件模板网格   右：大预览 + 两列表单
+   ========================================================================== */
+
+.cm-body.cm-body--anniv {
+    display: grid;
+    grid-template-columns: 340px minmax(0, 1fr);
+    min-height: 0;
+}
+
+/* ---------- 左：模板 ---------- */
+
+.cm-tpl {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: 16px 16px 18px;
+    border-right: 1px solid var(--mn-border);
+    background: #f7f8fa;
+}
+
+.cm-tpl-title {
+    flex: none;
+    margin: 0 0 12px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--mn-text);
+}
+
+.cm-tpl-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px 12px;
+    overflow: auto;
+    align-content: start;
+    /* 上下留 4px：hover 时卡片会上移 2px，留白不够会被容器切掉一条 */
+    padding: 4px 2px 6px;
+}
+
+.cm-tpl-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+}
+
+/*
+ * 模板缩略图 = 2x2 卡片的等比缩小版：
+ * 内容左对齐、上下依次排，右下角同样压一颗半透明的心。
+ * （以前是居中 + 无心的老版式，跟真实卡片对不上，老卢提过）
+ */
+.cm-tpl-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 0;
+    width: 100%;
+    aspect-ratio: 1;
+    padding: 11px 12px 10px;
+    border: 0;
+    border-radius: 16px;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(15, 20, 25, .1);
+    transition: transform .16s cubic-bezier(.2, .7, .3, 1), box-shadow .16s ease;
+}
+
+/* 心形水印：跟 2x2 卡片同一张蒙版、同一套比例 */
+.cm-tpl-card::after {
+    content: "";
+    position: absolute;
+    right: 3.7%;
+    bottom: 10%;
+    width: var(--anniv-art-w, 44%);
+    aspect-ratio: var(--anniv-art-ar, 26 / 21);
+    background: currentColor;
+    opacity: .15;
+    pointer-events: none;
+    -webkit-mask: var(--anniv-art) center / contain no-repeat;
+    mask: var(--anniv-art) center / contain no-repeat;
+}
+
+.cm-tpl-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(15, 20, 25, .16);
+}
+
+.cm-tpl-card.is-active {
+    /*
+     * 内描边，不是外扩的 ring。
+     * 以前 `0 0 0 2px` 画在卡片外面，第一行顶边被网格的 overflow 裁掉一半，
+     * 看着像卡片顶出容器；换成 inset 就永远在卡片里，怎么滚都不会被切。
+     */
+    box-shadow: inset 0 0 0 2px var(--accent), 0 8px 18px rgba(15, 20, 25, .16);
+}
+
+.cm-tpl-kicker {
+    font-size: 9.5px;
+    font-weight: 700;
+    line-height: 1.2;
+    opacity: .95;
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.cm-tpl-days {
+    display: flex;
+    align-items: baseline;
+    gap: 3px;
+    margin-top: 8px;
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -.4px;
+    font-variant-numeric: tabular-nums;
+}
+
+.cm-tpl-days i {
+    font-style: normal;
+    font-size: 12px;
+    font-weight: 700;
+    opacity: .95;
+}
+
+.cm-tpl-date {
+    margin-top: 8px;
+    font-size: 8.5px;
+    font-weight: 700;
+    line-height: 1.2;
+    opacity: .85;
+    font-variant-numeric: tabular-nums;
+}
+
+.cm-tpl-name {
+    max-width: 100%;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--mn-text-2);
+    text-align: center;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+/* ---------- 右：预览 + 表单 ---------- */
+
+.cm-main {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    /*
+     * 只许竖着滚。
+     * 竖滚动条一出现就吃掉 15px 宽，色板那行 10 颗刚好卡在临界上，
+     * 于是横滚动条跟着冒出来、又挤掉 15px 高 → 竖滚动条条件变化 → 两条一起闪，
+     * 切模板时就看着在抖。横的永远不要，竖的提前留出 gutter 位置。
+     */
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+}
+
+.cm-stage {
+    position: relative;
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    padding: 14px 20px 16px;
+    background: #12151c;
+}
+
+.cm-stage-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.cm-stage .cm-name {
+    color: #fff;
+    font-size: 13px;
+}
+
+/*
+ * 大预览 = 2x2 卡片的放大型：同一套版式（左对齐往下排 + 右下心形水印 + 没有文字投影），
+ * 尺寸按真实 168×180 等比放大 1.13 倍到 190×204，所以两边看着是同一张卡。
+ */
+.cm-tile.cm-tile--big {
+    width: 190px;
+    height: 204px;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 0;
+    padding: 17px 18px 14px;
+    border-radius: 24px;
+    text-align: left;
+    box-shadow: 0 18px 36px rgba(0, 0, 0, .42);
+}
+
+.cm-tile.cm-tile--big::after {
+    content: "";
+    position: absolute;
+    right: 3.7%;
+    bottom: 10%;
+    width: var(--anniv-art-w, 44%);
+    aspect-ratio: var(--anniv-art-ar, 26 / 21);
+    background: currentColor;
+    opacity: .15;
+    pointer-events: none;
+    -webkit-mask: var(--anniv-art) center / contain no-repeat;
+    mask: var(--anniv-art) center / contain no-repeat;
+}
+
+.cm-tile-kicker {
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 11px;
+    opacity: .95;
+}
+
+.cm-tile--big .cm-tile-days {
+    display: flex;
+    align-items: baseline;
+    gap: 9px;
+    font-size: 41px;
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: .3px;
+    font-variant-numeric: tabular-nums;
+    text-shadow: none;
+}
+
+.cm-tile--big .cm-tile-days[data-len="4"] { font-size: 32px; }
+.cm-tile--big .cm-tile-days[data-len="5"] { font-size: 29px; }
+.cm-tile--big .cm-tile-days[data-len="6"] { font-size: 25px; }
+
+.cm-tile--big .cm-tile-unit {
+    font-size: 24px;
+    font-weight: 700;
+    font-style: normal;
+    opacity: .95;
+    text-shadow: none;
+}
+
+.cm-tile-date {
+    margin-top: 12px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+    opacity: .85;
+    font-variant-numeric: tabular-nums;
+    text-shadow: none;
+}
+
+/* 数字字体三档（跟倒数时间同一套写法） */
+.cm-tile[data-font="mono"],
+.cm-tpl-card[data-font="mono"] {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+.cm-tile[data-font="round"],
+.cm-tpl-card[data-font="round"] {
+    font-family: "SF Pro Rounded", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+}
+
+/* ---------- 两列表单 ---------- */
+
+.cm-form.cm-form--grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px 18px;
+    padding: 14px 20px 18px;
+    overflow: visible;
+}
+
+.cm-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+}
+
+/* 日期 + 公历/农历 同一条 */
+.cm-daterow {
+    display: flex;
+    gap: 8px;
+    min-width: 0;
+}
+
+.cm-daterow .cm-date {
+    flex: 1;
+    min-width: 0;
+}
+
+.cm-seg.cm-seg--cal {
+    flex: none;
+    display: inline-flex;
+    padding: 3px;
+    border: 1px solid var(--mn-border-strong);
+    border-radius: var(--mn-r-md);
+    background: #f2f4f7;
+}
+
+.cm-seg--cal button {
+    padding: 6px 10px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--mn-text-2);
+    cursor: pointer;
+}
+
+.cm-seg--cal button.is-active {
+    background: #fff;
+    color: var(--mn-text);
+    box-shadow: 0 1px 3px rgba(15, 20, 25, .14);
+}
+
+/* 下拉：复用倒数时间那套外观 */
+.cm-select {
+    position: relative;
+}
+
+.cm-select select {
+    width: 100%;
+    padding: 11px 34px 11px 13px;
+    border: 1px solid var(--mn-border-strong);
+    border-radius: var(--mn-r-md);
+    background: #fff;
+    font: inherit;
+    font-size: 14px;
+    color: var(--mn-text);
+    outline: none;
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+    transition: border-color var(--mn-dur) var(--mn-ease), box-shadow var(--mn-dur) var(--mn-ease);
+}
+
+.cm-select select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3.5px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+.cm-select svg {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    color: var(--mn-text-3);
+}
+
+.cm-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 2px;
+}
+
+.cm-btn {
+    padding: 10px 20px;
+    border: 1px solid var(--mn-border-strong);
+    border-radius: 10px;
+    background: #f2f4f7;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--mn-text);
+    cursor: pointer;
+    transition: background var(--mn-dur) var(--mn-ease);
+}
+
+.cm-btn:hover {
+    background: #e9edf3;
+}
+
+.cm-btn.is-primary {
+    border-color: transparent;
+    background: var(--accent);
+    color: #fff;
+}
+
+.cm-btn.is-primary:hover {
+    background: color-mix(in srgb, var(--accent) 88%, #000);
+}
+
+/* 窄屏：模板横排在上、表单收一列 */
+@media (max-width: 760px) {
+    .cm-body.cm-body--anniv {
+        display: block;
+        overflow: auto;
+    }
+
+    .cm-tpl {
+        border-right: 0;
+        border-bottom: 1px solid var(--mn-border);
+        padding: 14px 14px 12px;
+    }
+
+    .cm-tpl-grid {
+        grid-template-columns: repeat(6, minmax(88px, 1fr));
+        overflow-x: auto;
+        padding-bottom: 4px;
+    }
+
+    .cm-form.cm-form--grid {
+        grid-template-columns: 1fr;
+        padding: 14px 16px 18px;
+    }
+
+    .cm-stage {
+        padding: 14px 12px 18px;
+        gap: 10px;
+    }
+
+    .cm-tile.cm-tile--big {
+        width: 150px;
+        height: 150px;
+    }
+
+    .cm-actions .cm-btn {
+        flex: 1;
+    }
+}
+
+/* 数字字体三档：默认跟站点、等宽、圆体 */
+.mcard-tile[data-font="mono"] {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+.mcard-tile[data-font="mono"] .mcard-tile-days {
+    letter-spacing: -.8px;
+}
+
+.mcard-tile[data-font="round"] {
+    font-family: "SF Pro Rounded", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+}
+
+/* 面板再高一点：里面左右两栏都有内容，700 会把底下的按钮挤出屏幕 */
+.cm-modal--anniv .card-modal-box {
+    width: min(1000px, 100%);
+    max-height: min(94vh, 800px);
+}
+
+/*
+ * 色板排成九列一行：文字颜色 8+1、主题色 17+1，正好一行半，
+ * 比 flex 自动换行省下一整行高度（不然表单要往下滚才能看到按钮）。
+ */
+.cm-modal--anniv .cm-colors {
+    display: grid;
+    /*
+     * 一行排完：文字色 8 颗 + 自定义、主题色 9 颗 + 自定义，最多 10 颗。
+     * 24×10 + 5×9 = 285，字段宽约 300，放得下 —— 以前 26px + 8px 会折成两行。
+     */
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 4px;
+}
+
+.cm-modal--anniv .cm-colors .cm-dot,
+.cm-modal--anniv .cm-colors .cm-swatch {
+    /*
+     * 允许缩：模板色不在调色板里时会临时插一颗（比如「记得还款」的 #b45309），
+     * 那行就变 11 颗 —— 写死 24px 会顶出字段、逼出滚动条（滚动条一来一去就是抖）。
+     * 缩到 22~23px 看不出来。
+     */
+    flex: 0 1 24px;
+    min-width: 0;
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+}
+
+/* 26px 的小方块上，勾要跟着挪 */
+.cm-modal--anniv .cm-colors .cm-dot.is-active::after {
+    left: 7px;
+    top: 4px;
+    width: 6px;
+    height: 10px;
+}
+
+/* 日期框里的文字贴左 */
+.cm-modal--anniv .cm-date {
+    text-align: left;
+    justify-content: flex-start;
+}
+
+.cm-modal--anniv .cm-date span {
+    text-align: left;
+}
+
+/* ---------- 手机端卡片 ---------- */
+
+/*
+ * 手机上 2x2 的格子是 164×168（桌面 168×180）：宽只差 4px，高矮了 12px，
+ * 桌面的排法（padding-top 15 + 36px 数字 + 11px 间距）在矮卡里就顶到一起了 ——
+ * 日期那行正好压到右下角的水印上。
+ * 这里整体收一档：留白、数字、间距各缩一点，水印也缩到 46% 让开日期。
+ */
+@media (max-width: 640px) {
+    .app-card--anniv.is-2x2 .mcard-tile {
+        padding: 11px 13px 10px;
+        /*
+         * 手机上卡是 168 高，内容只排到 82，下面 86px 全空 —— 旁边网站图标是满的，
+         * 一比就显得这张卡「没铺开」。改成三段分布：描述语贴顶、天数居中、日期贴底。
+         * 日期那行落在左下角，水印在右下角，两者 x 不重叠。
+         */
+        justify-content: space-between;
+    }
+
+    .app-card--anniv.is-2x2 .mcard-tile-kicker {
+        margin-bottom: 7px;
+        font-size: 12px;
+    }
+
+    .app-card--anniv.is-2x2 .mcard-tile-days {
+        gap: 7px;
+        /* 三段分布后中间会空出 150+，数字跟着放一档，把这块撑起来 */
+        font-size: 34px;
+        letter-spacing: .1px;
+    }
+
+    .app-card--anniv.is-2x2 .mcard-tile-days[data-len="4"] { font-size: 30px; }
+    .app-card--anniv.is-2x2 .mcard-tile-days[data-len="5"] { font-size: 25px; }
+    .app-card--anniv.is-2x2 .mcard-tile-days[data-len="6"] { font-size: 22px; }
+
+    .app-card--anniv.is-2x2 .mcard-tile-unit {
+        font-size: 18px;
+    }
+
+    .app-card--anniv.is-2x2 .mcard-tile-date {
+        margin-top: 0;   /* 已经靠 space-between 推到底部，再加间距会被顶出卡片 */
+        font-size: 9.5px;
+    }
+
+    /*
+     * 水印缩一圈并往右下角沉：心是 50% 宽，46% 时左边界才落到日期右边。
+     * 用 min() 而不是写死 46% —— 蛋糕/公文包那几个本来就 38~40%，不能被撑大。
+     */
+    .app-card--anniv.is-2x2 .mcard-tile::after {
+        /* 日期现在贴到左下角了，心要再收一点、抬一点，别压到「2022年8月9日」的尾巴 */
+        width: min(var(--anniv-art-w, 44%), 44%);
+        right: 3%;
+        bottom: 9%;
+    }
+
+    /* 1x1 的格子手机上是 62（桌面 72），三位数天数会顶到右边，缩一档 */
+    .app-card--anniv .mcard-tile-days {
+        font-size: 20px;
+    }
+
+    .app-card--anniv .mcard-tile-days[data-len="4"] {
+        font-size: 19px;
+    }
+
+    .app-card--anniv .mcard-tile-days[data-len="5"],
+    .app-card--anniv .mcard-tile-days[data-len="6"] {
+        font-size: 16px;
+    }
+
+    .app-card--anniv .mcard-tile-unit {
+        font-size: 11px;
+    }
+}

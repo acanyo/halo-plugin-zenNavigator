@@ -1,0 +1,181 @@
+/*
+ * EL9 公用日历面板样式（1.7.5 起）—— 提醒事项 / 纪念日共用
+ *
+ * 形状是**方块**（圆角 4px），不是圆。微软 Fluent 2 的 DatePicker 就是满格方块：
+ * 日格撑满列宽、格子之间不留缝，靠 4px 圆角做出分隔感。
+ * 想换主色就在宿主上覆盖 --cal-accent，别改这里。
+ */
+
+.el9-cal {
+    --cal-accent: #2563d9;
+
+    /* 宽度交给宿主定（.td-cal--float 300、.cm-cal min(300px,…)、pop 里撑满），
+       这里别再写 width:100% —— calendar.css 在 nav.css 之后加载，会把 .cm-cal 的宽度盖掉 */
+    color: var(--cal-text, #2b2b2b);
+    font-size: 13px;
+    line-height: 1;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.el9-cal[hidden] { display: none; }
+
+.el9-cal-head {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    height: 34px;
+    margin-bottom: 2px;
+}
+
+.el9-cal-title {
+    flex: 1;
+    padding-left: 4px;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: .2px;
+}
+
+.el9-cal-btn {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--cal-icon, #4b4b4b);
+    cursor: pointer;
+}
+
+.el9-cal-btn:hover { background: var(--cal-hover, #f0f2f5); }
+.el9-cal-btn:active { background: #e4e8ee; }
+.el9-cal-btn svg { display: block; }
+
+.el9-cal-week,
+.el9-cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+}
+
+.el9-cal-week {
+    height: 28px;
+    margin-bottom: 2px;
+}
+
+.el9-cal-week span {
+    display: grid;
+    place-items: center;
+    color: var(--cal-sub, #8a8a8a);
+    font-size: 12px;
+}
+
+.el9-cal-day {
+    display: grid;
+    place-items: center;
+    /* 「休 / 班」小字绝对定位在格子里 */
+    position: relative;
+    width: 100%;
+    height: 32px;
+    /*
+     * 2px 外边距：网格本身没有 gap，假期格铺了底色之后会连成一条长带子，
+     * 看不出是「一天一天」。缩这一圈，相邻的色块之间就有缝了。
+     */
+    margin: 2px;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    outline: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+}
+
+.el9-cal-day:hover { background: var(--cal-hover, #f0f2f5); }
+.el9-cal-day:active { background: #e4e8ee; }
+.el9-cal-day.is-out { color: #bfc5cf; }
+.el9-cal-day.is-out:hover { background: #f7f8fa; }
+
+/* 今天：描边框；今天又正好被选中时，选中优先（下面的 .is-sel 盖掉） */
+.el9-cal-day.is-today {
+    box-shadow: inset 0 0 0 1px var(--cal-accent);
+    color: var(--cal-accent);
+    font-weight: 600;
+}
+
+.el9-cal-day.is-sel,
+.el9-cal-day.is-sel:hover {
+    background: var(--cal-accent);
+    box-shadow: none;
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.el9-cal-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 6px;
+    padding: 6px 2px 0;
+    border-top: 1px solid var(--cal-line, #edf0f4);
+}
+
+.el9-cal-link {
+    padding: 5px 6px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--cal-accent);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.el9-cal-link:hover { background: var(--cal-active, #eef4ff); }
+.el9-cal-link:disabled { background: transparent; color: #aab2bf; cursor: default; }
+
+/* ---------- 法定假期 / 调休 ----------
+ *
+ * 跟弹窗月历同一套口径：整格浅粉 = 放假，整格浅绿 = 调休上班，左上角一个小字。
+ * 这个面板只有 36px 高、格子不到 40px 宽，所以小字缩到 8px 贴在左上角。
+ */
+
+.el9-cal-day.is-off:not(.is-out):not(.is-sel) {
+    background: #fdeceb;
+    color: #e5484d;
+}
+
+.el9-cal-day.is-off:not(.is-out):not(.is-sel):hover {
+    background: #fbe0df;
+}
+
+.el9-cal-day.is-work:not(.is-out):not(.is-sel) {
+    background: #e8f7ee;
+    color: #16a34a;
+}
+
+.el9-cal-day.is-work:not(.is-out):not(.is-sel):hover {
+    background: #dbf1e4;
+}
+
+.el9-cal-off {
+    position: absolute;
+    top: 1px;
+    left: 2px;
+    font-style: normal;
+    font-size: 8px;
+    line-height: 8px;
+    font-weight: 700;
+    color: #e5484d;
+    /* 别抢格子的点击 */
+    pointer-events: none;
+}
+
+.el9-cal-off.is-work { color: #16a34a; }
+
+/* 选中态是深底，小字跟着翻白 */
+.el9-cal-day.is-sel .el9-cal-off { color: rgba(255, 255, 255, .85); }

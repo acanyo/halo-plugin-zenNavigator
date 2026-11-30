@@ -1,0 +1,847 @@
+/*
+ * 提醒事项小组件（1.7.5）
+ *
+ * 功能骨架照 mtab 的 todo，版式照 ao / Microsoft To-Do：
+ *   蓝色顶栏 → 左侧视图栏（搜索 + 四个视图）→ 右侧标题区 → 无边框极简任务行
+ *   → 底部内联添加条（一行输入 + 截止 / 重复 + 添加）。
+ *
+ * 1.7.5：截止日期的日历面板照微软 Fluent CalendarView 重画（.td-cal 那一段），
+ *   原生 input[type=date] 的 .td-date-input 已删，别再往回加。
+ *
+ * 1.7.1 老卢拍板只保留「微软浅色」一套配色（他给的 To Do 截图）：
+ *   蓝 #2563D9 顶栏 / 白色侧栏与主区 / 浅蓝选中态 / 灰分隔线 / 深色文字。
+ *   原来的黑 / 暗 / 棕褐三套主题和蓝紫渐变 banner 全部撤掉，界面只留蓝白灰。
+ *
+ * 1.7.4 老卢又拍板四件事：
+ *   ① 删掉「清单」整块（分组标题 / 清单列表 / + 新建清单），搜索框加回来；
+ *   ② 「今天」改名「我的一天」；
+ *   ③ 添加改成截图那种内联条，截止 / 重复两个按钮，不要闹钟那个；
+ *   ④ 重要性不再手选，只在「重要」分类下添加的才算。
+ *
+ * 全部选择器带 .td- 前缀，别把 .panel / .list 这种通用类名带跑。
+ */
+
+/* ---------- 1x1 卡片 ---------- */
+
+/*
+ * 卡片要自己撑成 flex 列（跟金额 / 日历 / 计算器一致）。
+ *
+ * 格子是普通块级流，只写 gap 是不生效的：button 是 inline-block、span 是 inline，
+ * 两者会挤在同一行里，名字就跑到图标右边去了（1.7.0 就是这样，老卢截图指出来了）。
+ */
+.app-card--todo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.app-icon.td-mini {
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    background: transparent;
+    overflow: hidden;
+    box-shadow: 0 6px 16px rgba(18, 24, 38, .18);
+    transition: transform .18s cubic-bezier(.2, .7, .3, 1), box-shadow .18s ease;
+}
+
+.app-icon.td-mini:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 28px rgba(18, 24, 38, .22);
+}
+
+.app-icon.td-mini img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+    -webkit-user-drag: none;
+}
+
+.app-card--todo[data-size="1x1"] {
+    gap: 8px;
+}
+
+/* 未完成条数角标：由 card.js 动态插入，不写进 card.php（访客本地插入要走 HTML 消毒） */
+.td-mini-badge {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    z-index: 2;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 9px;
+    background: #e74c3c;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 18px;
+    text-align: center;
+    pointer-events: none;
+}
+
+.td-mini-badge[hidden] {
+    display: none;
+}
+
+/* ---------- 窗口外壳（只有一套浅色变量） ---------- */
+
+.td-panel {
+    --td-accent: #2563d9;
+    --td-bar:    #2563d9;
+    --td-bg:     #ffffff;
+    --td-side:   #ffffff;
+    --td-text:   #2b2b2b;
+    --td-sub:    #8a8a8a;
+    --td-line:   #edf0f4;
+    --td-hover:  #f7f9fc;
+    --td-active: #eef4ff;
+    --td-field:  #ffffff;
+    --td-dialog: #ffffff;
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: min(980px, 100%);
+    height: min(640px, 100%);
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--td-bg);
+    color: var(--td-text);
+    box-shadow: 0 30px 80px rgba(8, 12, 22, .42);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    font-size: 14px;
+}
+
+/* 蓝色 app bar，照微软 To-Do 浅色版那条顶栏 */
+.td-titlebar {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    height: 40px;
+    padding: 0 6px 0 14px;
+    background: var(--td-bar);
+    color: #ffffff;
+    font-size: 12px;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.td-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    font-weight: 600;
+}
+
+.td-titlebar-right {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+/* 顶栏里的关闭按钮：蓝底白叉，hover 只加一层半透明白，不引入第三种颜色 */
+.td-titlebar .cs-x {
+    position: static;
+    width: 34px;
+    height: 30px;
+    border-radius: 4px;
+    background: transparent;
+    color: #ffffff;
+}
+
+.td-titlebar .cs-x:hover {
+    background: rgba(255, 255, 255, .18);
+}
+
+.td-titlebar .cs-x:focus-visible {
+    --cs-x-focus: #ffffff;
+}
+
+/* ---------- 左 / 右两栏 ---------- */
+
+.td-body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    position: relative;
+}
+
+.td-side {
+    flex: none;
+    width: 250px;
+    display: flex;
+    flex-direction: column;
+    padding: 14px 10px 12px;
+    background: var(--td-side);
+    border-right: 1px solid var(--td-line);
+    overflow-y: auto;
+    z-index: 3;
+}
+
+.td-side::-webkit-scrollbar,
+.td-list::-webkit-scrollbar { width: 5px; }
+
+.td-side::-webkit-scrollbar-thumb,
+.td-list::-webkit-scrollbar-thumb {
+    border-radius: 5px;
+    background: #e2e6ed;
+}
+
+/* 搜索：只在侧栏顶上占一行，筛当前视图里的文字 */
+.td-search {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 7px;
+    margin: 0 4px 12px;
+    padding: 7px 11px;
+    border: 1px solid var(--td-line);
+    border-radius: 8px;
+    background: #fbfcfe;
+    color: var(--td-sub);
+}
+
+.td-search:focus-within {
+    border-color: var(--td-accent);
+    background: #ffffff;
+}
+
+.td-search input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--td-text);
+    font: inherit;
+    font-size: 13px;
+}
+
+.td-search input::placeholder { color: var(--td-sub); }
+
+.td-smart {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.td-nav {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 34px;
+    padding: 6px 12px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--td-text);
+    font: inherit;
+    font-size: 13px;
+    text-align: left;
+    cursor: pointer;
+    transition: background .14s ease, color .14s ease;
+}
+
+.td-nav:hover { background: var(--td-hover); }
+
+/* 选中：浅蓝底 + 左边一道蓝竖条，照截图「已完成」那行 */
+.td-nav.is-on {
+    background: var(--td-active);
+    color: var(--td-accent);
+    box-shadow: inset 3px 0 0 var(--td-accent);
+}
+
+.td-nav-ico {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    color: var(--td-accent);
+}
+
+.td-nav-label {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.td-nav-count {
+    flex: none;
+    font-size: 11px;
+    color: var(--td-sub);
+}
+
+/* ---------- 右侧主区 ---------- */
+
+.td-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--td-bg);
+}
+
+/* 标题区：白底 + 深色大字。横排是为了让窄屏的菜单按钮待在标题左边。 */
+.td-banner {
+    position: relative;
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 22px 28px 18px;
+    background: var(--td-bg);
+    color: var(--td-text);
+    border-bottom: 1px solid var(--td-line);
+}
+
+.td-banner-txt { position: relative; z-index: 1; }
+
+.td-banner h1 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: .01em;
+    color: #1f1f1f;
+}
+
+.td-menu-btn {
+    display: none;
+    flex: none;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--td-text);
+    cursor: pointer;
+    place-items: center;
+}
+
+.td-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 0;
+}
+
+/* 极简任务行：白底 + 一条细灰线，没有卡片和圆角 */
+.td-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 11px 28px;
+    border-bottom: 1px solid var(--td-line);
+    cursor: pointer;
+    transition: background .14s ease;
+}
+
+.td-row:hover { background: var(--td-hover); }
+
+.td-check {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    margin-top: 1px;
+    padding: 0;
+    border: 2px solid var(--td-accent);
+    border-radius: 50%;
+    background: transparent;
+    color: #ffffff;
+    cursor: pointer;
+}
+
+.td-check:hover { background: rgba(37, 99, 217, .08); }
+
+.td-check.is-done {
+    background: var(--td-accent);
+    border-color: var(--td-accent);
+}
+
+.td-check svg { width: 12px; height: 12px; }
+
+.td-row-text { flex: 1; min-width: 0; }
+
+.td-row-title {
+    color: var(--td-text);
+    font-size: 14px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.td-row-title.is-done {
+    color: var(--td-sub);
+    text-decoration: line-through;
+}
+
+.td-row-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 3px;
+    color: var(--td-sub);
+    font-size: 11.5px;
+}
+
+.td-row-meta .is-soon { color: #e74c3c; }
+.td-row-meta .is-due  { color: var(--td-accent); }
+
+/* 重要标记：只在「重要」里加过的那种才有，纯展示，不可点 */
+.td-star {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    margin-top: 0;
+    color: #f0b429;
+}
+
+.td-star svg { width: 15px; height: 15px; }
+
+.td-row-del {
+    flex: none;
+    display: none;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--td-sub);
+    cursor: pointer;
+    place-items: center;
+}
+
+.td-row:hover .td-row-del { display: grid; }
+.td-row-del:hover { color: #e74c3c; background: var(--td-active); }
+
+.td-empty {
+    padding: 54px 28px;
+    color: var(--td-sub);
+    font-size: 13px;
+    text-align: center;
+}
+
+/* ---------- 内联添加条 ---------- */
+
+.td-compose {
+    position: relative;
+    flex: none;
+    margin: 8px 20px 16px;
+    border: 1px solid #e4e8ef;
+    border-radius: 8px;
+    background: #ffffff;
+    box-shadow: 0 1px 3px rgba(16, 24, 40, .07);
+}
+
+.td-compose[hidden] { display: none; }
+
+.td-compose-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 16px;
+}
+
+/* 输入框左边那个空心圈，照截图；不是按钮，别挂交互 */
+.td-compose-ring {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    border: 1.6px solid var(--td-accent);
+    border-radius: 50%;
+}
+
+.td-compose-input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--td-text);
+    font: inherit;
+    font-size: 14px;
+}
+
+.td-compose-input::placeholder { color: var(--td-accent); }
+
+.td-compose-bar {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 7px 10px;
+    border-top: 1px solid var(--td-line);
+}
+
+.td-tool-wrap {
+    position: relative;
+    flex: none;
+}
+
+.td-tool {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: #5f6b7a;
+    cursor: pointer;
+}
+
+.td-tool:hover,
+.td-tool.is-on {
+    background: var(--td-active);
+    color: var(--td-accent);
+}
+
+/* 已选的截止 / 重复做成小胶囊，点 × 撤掉 */
+.td-chips {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: 6px;
+    overflow: hidden;
+}
+
+.td-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    max-width: 150px;
+    padding: 3px 3px 3px 9px;
+    border-radius: 999px;
+    background: var(--td-active);
+    color: var(--td-accent);
+    font-size: 11.5px;
+    line-height: 1.5;
+    white-space: nowrap;
+}
+
+.td-chip-x {
+    display: grid;
+    place-items: center;
+    width: 16px;
+    height: 16px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+
+.td-chip-x:hover { background: rgba(37, 99, 217, .16); }
+
+.td-compose-add {
+    flex: none;
+    margin-left: 8px;
+    padding: 6px 18px;
+    border: 1px solid #d8dde6;
+    border-radius: 6px;
+    background: #ffffff;
+    color: var(--td-text);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.td-compose-add:hover:not(:disabled) {
+    border-color: var(--td-accent);
+    color: var(--td-accent);
+}
+
+.td-compose-add:disabled {
+    opacity: .45;
+    cursor: default;
+}
+
+/* ---------- 截止 / 重复 下拉 ---------- */
+
+.td-pop {
+    position: absolute;
+    left: 0;
+    bottom: calc(100% + 8px);
+    z-index: 20;
+    width: 208px;
+    padding: 6px 0;
+    border: 1px solid #e4e8ef;
+    border-radius: 8px;
+    background: #ffffff;
+    box-shadow: 0 14px 32px rgba(16, 24, 40, .18);
+}
+
+.td-pop[hidden] { display: none; }
+
+/* 展开日历后：整块只剩日历，快捷项和标题都让位 */
+.td-pop.is-cal {
+    width: 302px;
+    padding: 10px 12px 8px;
+}
+
+.td-pop.is-cal .td-pop-head,
+.td-pop.is-cal .td-pop-body { display: none; }
+
+.td-pop-head {
+    padding: 5px 14px 8px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid var(--td-line);
+    color: var(--td-text);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.td-pop-body {
+    display: flex;
+    flex-direction: column;
+}
+
+.td-pop-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 14px;
+    border: 0;
+    background: transparent;
+    color: var(--td-text);
+    font: inherit;
+    font-size: 13px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.td-pop-item:hover { background: var(--td-hover); }
+.td-pop-item.is-on { color: var(--td-accent); }
+.td-pop-item.is-on .td-pop-ico { color: var(--td-accent); }
+
+.td-pop-ico {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    color: #5f6b7a;
+}
+
+.td-pop-wd {
+    margin-left: auto;
+    color: var(--td-sub);
+    font-size: 12px;
+}
+
+.td-pop-sep {
+    height: 1px;
+    margin: 4px 0;
+    background: var(--td-line);
+}
+
+/* ---------- 日历面板 ----------
+ * 面板本身的样式在 assets/calendar.css（.el9-cal*，提醒事项和纪念日共用），
+ * 这里只放提醒事项自己的两个壳：编辑弹层里的居中浮层、以及那层薄遮罩。
+ */
+
+
+/* 编辑弹层里的截止时间：按钮 + 浮层日历 */
+/* 注意别给 .td-field--pick 加 position，浮层要相对 .td-dialog 居中 */
+.td-field--pick { position: static; }
+
+.td-pick {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid #dfe3ea;
+    border-radius: 8px;
+    background: var(--td-field);
+    color: var(--td-text);
+    font: inherit;
+    font-size: 14px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.td-pick:hover { border-color: #c8cfda; }
+.td-pick:focus-visible { border-color: var(--td-accent); }
+.td-pick span { flex: 1; }
+.td-pick.is-empty span { color: #9aa3b0; }
+.td-pick svg { flex: none; color: #5f6b7a; }
+
+/* 表单那点高度塞不下 318px 的日历（向下向上都会出框），所以居中浮在对话框上 */
+.td-cal--float {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    z-index: 30;
+    width: min(300px, calc(100vw - 32px));
+    padding: 10px 12px 8px;
+    border: 1px solid #e4e8ef;
+    border-radius: 10px;
+    background: #ffffff;
+    box-shadow: 0 24px 60px rgba(16, 24, 40, .3);
+    transform: translate(-50%, -50%);
+}
+
+/* 白底叠白底分不清层级，下面垫一层薄遮罩 */
+.td-cal-mask {
+    position: absolute;
+    inset: 0;
+    z-index: 29;
+    background: rgba(16, 24, 40, .18);
+}
+
+.td-cal-mask[hidden] { display: none; }
+
+/* ---------- 编辑弹层（点任务行） ---------- */
+
+.td-dialog {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background: rgba(20, 28, 44, .34);
+    backdrop-filter: blur(2px);
+}
+
+.td-dialog[hidden] { display: none; }
+
+.td-dialog-box {
+    width: min(420px, 100%);
+    padding: 22px 24px 20px;
+    border-radius: 14px;
+    background: var(--td-dialog);
+    color: var(--td-text);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, .22);
+}
+
+.td-dialog-box h2 {
+    margin: 0 0 18px;
+    font-size: 17px;
+    font-weight: 600;
+    color: #1f1f1f;
+}
+
+.td-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 16px;
+}
+
+.td-field label {
+    color: var(--td-sub);
+    font-size: 12px;
+}
+
+.td-field textarea,
+.td-field input[type="date"],
+.td-field select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #dfe3ea;
+    border-radius: 8px;
+    outline: 0;
+    background: var(--td-field);
+    color: var(--td-text);
+    font: inherit;
+    font-size: 14px;
+    box-sizing: border-box;
+}
+
+.td-field textarea { resize: vertical; }
+
+.td-field textarea:focus,
+.td-field input:focus,
+.td-field select:focus { border-color: var(--td-accent); }
+
+.td-dialog-btns {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 4px;
+}
+
+.td-dialog-btns button {
+    padding: 8px 20px;
+    border: 0;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.td-dialog-btns [data-td-cancel] {
+    background: #f0f2f5;
+    color: var(--td-text);
+}
+
+.td-dialog-btns [data-td-confirm] {
+    background: var(--td-accent);
+    color: #ffffff;
+}
+
+.td-dialog-btns [data-td-confirm]:hover { filter: brightness(1.08); }
+
+/* ---------- 紧凑模式（窄窗口把侧栏收起来） ---------- */
+
+@media (max-width: 760px) {
+    .td-panel {
+        width: 100%;
+        height: 100%;
+        border-radius: 0;
+    }
+
+    .td-side {
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 250px;
+        transform: translateX(-100%);
+        transition: transform .2s ease;
+        /* 收起时不能带阴影：sidebar 移到 -250 后，这条 8px/24px 的阴影正好糊在
+           屏幕左边缘，看起来就是一条很大的黑影。只有展开时才给。 */
+        box-shadow: none;
+    }
+
+    .td-panel.is-compact .td-side {
+        transform: none;
+        box-shadow: 8px 0 24px rgba(0, 0, 0, .16);
+    }
+
+    .td-menu-btn { display: grid; }
+
+    .td-banner {
+        gap: 8px;
+        padding: 14px 16px 12px;
+    }
+
+    .td-banner h1 { font-size: 19px; }
+    .td-row { padding: 10px 16px; gap: 11px; }
+    .td-empty { padding: 40px 16px; }
+
+    .td-compose { margin: 6px 12px 12px; }
+    .td-compose-top { padding: 11px 13px; }
+    .td-compose-bar { padding: 6px 8px; }
+    .td-compose-add { padding: 6px 14px; }
+
+    .td-pop { width: 196px; }
+    .td-pop.is-cal { width: 302px; }
+}

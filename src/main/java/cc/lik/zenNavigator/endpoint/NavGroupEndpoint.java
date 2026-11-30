@@ -27,11 +27,14 @@ public class NavGroupEndpoint implements CustomEndpoint {
         final var tag = "api.zenNavigator.lik.cc/v1alpha1/Nav";
         return route()
             .GET("navgroups", this::listNavGroups,
-                builder -> builder.operationId("ListNavGroups")
-                    .tag(tag)
-                    .description("List navigation groups.")
-                    .response(responseBuilder().implementation(
-                        ListResult.generateGenericClass(NavGroup.class)))
+                builder -> {
+                    builder.operationId("ListNavGroups")
+                        .tag(tag)
+                        .description("List navigation groups.")
+                        .response(responseBuilder().implementation(
+                            ListResult.generateGenericClass(NavGroup.class)));
+                    ZenNavigatorQuery.buildParameters(builder);
+                }
             )
             .build();
     }

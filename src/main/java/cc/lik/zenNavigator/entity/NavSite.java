@@ -13,6 +13,7 @@ import run.halo.app.extension.GVK;
 public class NavSite extends AbstractExtension {
     @Schema(requiredMode = Schema.RequiredMode.REQUIRED)
     private NavSiteSpec spec;
+
     @Data
     public static class NavSiteSpec {
         @Schema(description = "网站名称")
@@ -23,9 +24,14 @@ public class NavSite extends AbstractExtension {
 
         @Schema(description = "网站图标")
         private String icon;
-        @Schema(description = "分组名称",requiredMode = Schema.RequiredMode.REQUIRED)
+
+        @Schema(description = "分组名称", requiredMode = Schema.RequiredMode.REQUIRED)
         private String groupName;
+
         @Schema(description = "网站描述")
         private String description;
+
+        @Schema(description = "排序优先级（数值越小越靠前）")
+        private Integer priority;
     }
 }

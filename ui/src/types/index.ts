@@ -48,6 +48,7 @@ export interface NavSiteSpec {
   icon?: string;
   groupName: string;
   description?: string;
+  priority?: number;
 }
 
 export interface NavSite {
