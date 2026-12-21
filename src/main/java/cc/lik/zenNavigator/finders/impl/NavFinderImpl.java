@@ -2,7 +2,7 @@ package cc.lik.zenNavigator.finders.impl;
 
 import static org.springframework.data.domain.Sort.Order.asc;
 import static org.springframework.data.domain.Sort.Order.desc;
-import static run.halo.app.extension.index.query.QueryFactory.equal;
+import static run.halo.app.extension.index.query.Queries.equal;
 
 import cc.lik.zenNavigator.entity.NavGroup;
 import cc.lik.zenNavigator.entity.NavSite;
@@ -23,7 +23,7 @@ import run.halo.app.extension.ListOptions;
 import run.halo.app.extension.ListResult;
 import run.halo.app.extension.PageRequestImpl;
 import run.halo.app.extension.ReactiveExtensionClient;
-import run.halo.app.extension.index.query.QueryFactory;
+import run.halo.app.extension.index.query.Queries;
 
 @Component
 @RequiredArgsConstructor
@@ -85,7 +85,7 @@ public class NavFinderImpl implements NavFinder {
     public Flux<NavSiteVo> listSitesByGroup(String groupName) {
         var builder = ListOptions.builder();
         if (StringUtils.isNotEmpty(groupName)) {
-            builder.andQuery(QueryFactory.equal("spec.groupName", groupName));
+            builder.andQuery(Queries.equal("spec.groupName", groupName));
         }
         return this.client.listAll(NavSite.class, builder.build(), defaultSiteSort())
             .map(NavSiteVo::from);

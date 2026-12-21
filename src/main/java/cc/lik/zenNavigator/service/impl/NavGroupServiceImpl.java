@@ -15,7 +15,7 @@ import run.halo.app.extension.ListOptions;
 import run.halo.app.extension.ListResult;
 import run.halo.app.extension.PageRequestImpl;
 import run.halo.app.extension.ReactiveExtensionClient;
-import run.halo.app.extension.index.query.QueryFactory;
+import run.halo.app.extension.index.query.Queries;
 
 @Component
 class NavGroupServiceImpl implements NavGroupService {
@@ -47,7 +47,7 @@ class NavGroupServiceImpl implements NavGroupService {
             query.getLabelSelector(), query.getFieldSelector()
         ));
         if (StringUtils.isNotBlank(query.getKeyword())) {
-            builder.andQuery(QueryFactory.contains("spec.name", query.getKeyword().trim()));
+            builder.andQuery(Queries.contains("spec.name", query.getKeyword().trim()));
         }
         return builder.build();
     }

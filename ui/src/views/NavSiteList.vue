@@ -329,12 +329,18 @@ const hostOf = (url?: string) => {
 const firstChar = (name?: string) => (name?.trim() ? Array.from(name.trim())[0].toUpperCase() : "W");
 
 const tintBg = (seed?: string) => {
-  const palette = ["#eff6ff", "#ecfdf5", "#fef3c7", "#fdf2f8", "#f3e8ff", "#ecfeff"];
-  const colors = ["#1d4ed8", "#047857", "#b45309", "#be185d", "#6d28d9", "#0e7490"];
+  const palette = [
+    { background: "var(--ui-color-info-soft)", color: "var(--ui-color-info-strong)" },
+    { background: "var(--ui-color-success-soft)", color: "var(--ui-color-success-strong)" },
+    { background: "var(--ui-color-warning-soft)", color: "var(--ui-color-warning-strong)" },
+    { background: "var(--ui-color-danger-soft)", color: "var(--ui-color-danger-strong)" },
+    { background: "var(--ui-color-primary-soft)", color: "var(--ui-color-primary-strong)" },
+    { background: "var(--ui-color-surface-muted)", color: "var(--ui-color-foreground-secondary)" },
+  ];
   let h = 0;
   const s = seed || "z";
   for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % palette.length;
-  return { background: palette[Math.abs(h)], color: colors[Math.abs(h)] };
+  return palette[Math.abs(h)];
 };
 
 const markIconFailed = (name: string) => {
@@ -380,64 +386,64 @@ const markIconFailed = (name: string) => {
           <VButton size="sm">插件设置</VButton>
         </RouterLink>
         <a href="/nav" target="_blank" rel="noopener noreferrer">
-          <VButton type="secondary" size="sm">打开导航页 ↗</VButton>
+          <VButton color="neutral" variant="solid" size="sm">打开导航页 ↗</VButton>
         </a>
       </VSpace>
     </template>
   </VPageHeader>
 
-  <div class="zn-wrap">
+  <div data-zen-navigator-ui class=":uno: zn-wrap">
     <!-- 概览指标条 -->
-    <div class="zn-stats">
-      <div class="zn-stat">
-        <span class="zn-stat-label">公共站库</span>
-        <div class="zn-stat-val">{{ overview?.siteCount ?? total }}</div>
-        <span class="zn-stat-sub">前台默认展示与在线站库</span>
+    <div class=":uno: zn-stats">
+      <div class=":uno: zn-stat">
+        <span class=":uno: zn-stat-label">公共站库</span>
+        <div class=":uno: zn-stat-val">{{ overview?.siteCount ?? total }}</div>
+        <span class=":uno: zn-stat-sub">前台默认展示与在线站库</span>
       </div>
-      <div class="zn-stat">
-        <span class="zn-stat-label">站点分组</span>
-        <div class="zn-stat-val">{{ overview?.groupCount ?? allGroups.length }}</div>
-        <span class="zn-stat-sub">支持拖拽排序与自动建组</span>
+      <div class=":uno: zn-stat">
+        <span class=":uno: zn-stat-label">站点分组</span>
+        <div class=":uno: zn-stat-val">{{ overview?.groupCount ?? allGroups.length }}</div>
+        <span class=":uno: zn-stat-sub">支持拖拽排序与自动建组</span>
       </div>
-      <div class="zn-stat is-click" @click="activeTab = 'bookmarks'">
-        <span class="zn-stat-label">用户私人书签</span>
-        <div class="zn-stat-val">{{ overview?.userBookmarkCount ?? 0 }}</div>
-        <span class="zn-stat-sub">{{ overview?.bookmarkUserCount ?? 0 }} 位登录用户独立保存</span>
+      <div class=":uno: zn-stat is-click" @click="activeTab = 'bookmarks'">
+        <span class=":uno: zn-stat-label">用户私人书签</span>
+        <div class=":uno: zn-stat-val">{{ overview?.userBookmarkCount ?? 0 }}</div>
+        <span class=":uno: zn-stat-sub">{{ overview?.bookmarkUserCount ?? 0 }} 位登录用户独立保存</span>
       </div>
-      <RouterLink to="/plugins/ZenNavigator?tab=basics" class="zn-stat is-click">
-        <span class="zn-stat-label">自定义壁纸</span>
-        <div class="zn-stat-val">{{ overview?.customWallpaperCount ?? 0 }}</div>
-        <span class="zn-stat-sub">
+      <RouterLink to="/plugins/ZenNavigator?tab=basics" class=":uno: zn-stat is-click">
+        <span class=":uno: zn-stat-label">自定义壁纸</span>
+        <div class=":uno: zn-stat-val">{{ overview?.customWallpaperCount ?? 0 }}</div>
+        <span class=":uno: zn-stat-sub">
           {{ overview?.allowCustomWallpaper === false ? "已关闭上传" : `单张上限 ${overview?.maxWallpaperSizeMb ?? 5} MB` }}
         </span>
       </RouterLink>
     </div>
 
     <!-- 工作区主切换 -->
-    <div class="zn-tabs">
+    <div class=":uno: zn-tabs">
       <button
         type="button"
-        class="zn-tab"
-        :class="{ 'is-active': activeTab === 'sites' }"
+        class=":uno: zn-tab"
+        :class="{ ':uno: is-active': activeTab === 'sites' }"
         @click="activeTab = 'sites'"
       >
         公共站库管理
-        <span class="zn-tab-pill">{{ overview?.siteCount ?? total }}</span>
+        <span class=":uno: zn-tab-pill">{{ overview?.siteCount ?? total }}</span>
       </button>
       <button
         type="button"
-        class="zn-tab"
-        :class="{ 'is-active': activeTab === 'bookmarks' }"
+        class=":uno: zn-tab"
+        :class="{ ':uno: is-active': activeTab === 'bookmarks' }"
         @click="activeTab = 'bookmarks'"
       >
         用户私人书签
-        <span class="zn-tab-pill">{{ overview?.userBookmarkCount ?? 0 }}</span>
+        <span class=":uno: zn-tab-pill">{{ overview?.userBookmarkCount ?? 0 }}</span>
       </button>
     </div>
 
     <!-- Tab 1: 公共站库与分组 -->
-    <div v-if="activeTab === 'sites'" class="zn-layout">
-      <div class="zn-side">
+    <div v-if="activeTab === 'sites'" class=":uno: zn-layout">
+      <div class=":uno: zn-side">
         <GroupList
           ref="groupListRef"
           @select="selectedGroup = $event"
@@ -445,23 +451,24 @@ const markIconFailed = (name: string) => {
         />
       </div>
 
-      <div class="zn-main">
+      <div class=":uno: zn-main">
         <!-- 极速粘贴网址添加条 -->
         <form
           v-permission="['plugin:zen-navigator:manage']"
-          class="zn-quick"
+          class=":uno: zn-quick"
           @submit.prevent="handleQuickAdd"
         >
-          <span class="zn-quick-tag">极速添加</span>
+          <span class=":uno: zn-quick-tag">极速添加</span>
           <input
             v-model="quickUrl"
             type="text"
-            class="zn-quick-input"
+            class=":uno: zn-quick-input"
             :disabled="quickAdding"
             placeholder="粘贴任意网址（如 github.com）并回车，自动解析标题、图标与简介…"
           />
           <VButton
-            type="secondary"
+            color="neutral"
+            variant="solid"
             size="xs"
             :loading="quickAdding"
             :disabled="!quickUrl.trim()"
@@ -472,13 +479,13 @@ const markIconFailed = (name: string) => {
         </form>
 
         <!-- 主站点容器 -->
-        <div class="zn-card">
-          <div class="zn-toolbar">
-            <div class="zn-toolbar-l">
-              <input v-model="checkedAll" type="checkbox" class="zn-check" />
+        <div class=":uno: zn-card">
+          <div class=":uno: zn-toolbar">
+            <div class=":uno: zn-toolbar-l">
+              <input v-model="checkedAll" type="checkbox" class=":uno: zn-check" />
 
               <template v-if="selectedSiteNames.length">
-                <span class="zn-sel-info">已选 <b>{{ selectedSiteNames.length }}</b> 项</span>
+                <span class=":uno: zn-sel-info">已选 <b>{{ selectedSiteNames.length }}</b> 项</span>
                 <VDropdown v-if="allGroups.length" v-permission="['plugin:zen-navigator:manage']">
                   <VButton size="xs">移动到分组 ▾</VButton>
                   <template #popper>
@@ -493,13 +500,13 @@ const markIconFailed = (name: string) => {
                 </VDropdown>
                 <VButton
                   v-permission="['plugin:zen-navigator:manage']"
-                  type="danger"
+                  color="danger"
                   size="xs"
                   @click="handleDeleteInBatch"
                 >
                   批量删除
                 </VButton>
-                <button type="button" class="zn-link-btn" @click="selectedSiteNames = []">
+                <button type="button" class=":uno: zn-link-btn" @click="selectedSiteNames = []">
                   取消选择
                 </button>
               </template>
@@ -509,23 +516,23 @@ const markIconFailed = (name: string) => {
                   v-model="keyword"
                   type="search"
                   placeholder="搜索名称、域名、简介…"
-                  class="zn-search"
+                  class=":uno: zn-search"
                 />
               </template>
             </div>
 
-            <div class="zn-toolbar-r">
-              <div class="zn-view-seg" role="group" aria-label="切换视图">
+            <div class=":uno: zn-toolbar-r">
+              <div class=":uno: zn-view-seg" role="group" aria-label="切换视图">
                 <button
                   type="button"
-                  :class="{ 'is-active': viewMode === 'list' }"
+                  :class="{ ':uno: is-active': viewMode === 'list' }"
                   @click="viewMode = 'list'"
                 >
                   列表
                 </button>
                 <button
                   type="button"
-                  :class="{ 'is-active': viewMode === 'grid' }"
+                  :class="{ ':uno: is-active': viewMode === 'grid' }"
                   @click="viewMode = 'grid'"
                 >
                   卡片
@@ -533,7 +540,8 @@ const markIconFailed = (name: string) => {
               </div>
               <VButton
                 v-permission="['plugin:zen-navigator:manage']"
-                type="secondary"
+                color="neutral"
+                variant="solid"
                 size="xs"
                 @click="handleOpenEditingModal()"
               >
@@ -543,24 +551,25 @@ const markIconFailed = (name: string) => {
             </div>
           </div>
 
-          <div v-if="isLoading" class="zn-state-box">
+          <div v-if="isLoading" class=":uno: zn-state-box">
             <VLoading />
           </div>
 
-          <div v-else-if="!sites.length" class="zn-state-box">
+          <div v-else-if="!sites.length" class=":uno: zn-state-box">
             <VEmpty
               title="当前没有站点"
               message="可在上方「极速添加」粘贴网址回车入库，或点击 JSON 批量导入（内置 90+ 精选站点）"
             >
               <template #actions>
                 <VSpace>
-                  <VButton size="sm" @click="refetch">刷新</VButton>
+                  <VButton size="sm" @click="refetch()">刷新</VButton>
                   <VButton v-permission="['plugin:zen-navigator:manage']" size="sm" @click="importModal = true">
                     JSON 批量导入
                   </VButton>
                   <VButton
                     v-permission="['plugin:zen-navigator:manage']"
-                    type="secondary"
+                    color="neutral"
+                    variant="solid"
                     size="sm"
                     @click="handleOpenEditingModal()"
                   >
@@ -575,7 +584,7 @@ const markIconFailed = (name: string) => {
           <VueDraggable
             v-else-if="viewMode === 'list'"
             v-model="sites"
-            class="zn-list"
+            class=":uno: zn-list"
             group="navsite"
             handle=".zn-drag"
             item-key="metadata.name"
@@ -585,22 +594,22 @@ const markIconFailed = (name: string) => {
             <div
               v-for="site in sites"
               :key="site.metadata.name"
-              class="zn-row"
-              :class="{ 'is-selected': isChecked(site.metadata.name) }"
+              class=":uno: zn-row"
+              :class="{ ':uno: is-selected': isChecked(site.metadata.name) }"
             >
-              <span class="zn-drag" title="拖拽调整顺序">
+              <span class=":uno: zn-drag" title="拖拽调整顺序">
                 <IconList class=":uno: size-3.5" />
               </span>
 
               <input
                 :checked="isChecked(site.metadata.name)"
                 type="checkbox"
-                class="zn-check"
+                class=":uno: zn-check"
                 @change="toggleCheck(site.metadata.name)"
               />
 
               <div
-                class="zn-ico"
+                class=":uno: zn-ico"
                 :style="(!resolveFavicon(site) || failedIcons.has(site.metadata.name)) ? tintBg(site.spec.name) : undefined"
                 @click="handleOpenEditingModal(site)"
               >
@@ -614,26 +623,26 @@ const markIconFailed = (name: string) => {
                 <span v-else>{{ firstChar(site.spec.name) }}</span>
               </div>
 
-              <div class="zn-row-main" @click="handleOpenEditingModal(site)">
-                <div class="zn-row-top">
-                  <span class="zn-row-name">{{ site.spec.name }}</span>
-                  <span class="zn-row-host">{{ hostOf(site.spec.url) }}</span>
-                  <span v-if="!selectedGroup && site.spec.groupName" class="zn-row-group">
+              <div class=":uno: zn-row-main" @click="handleOpenEditingModal(site)">
+                <div class=":uno: zn-row-top">
+                  <span class=":uno: zn-row-name">{{ site.spec.name }}</span>
+                  <span class=":uno: zn-row-host">{{ hostOf(site.spec.url) }}</span>
+                  <span v-if="!selectedGroup && site.spec.groupName" class=":uno: zn-row-group">
                     {{ groupNameMap[site.spec.groupName] || "未分类" }}
                   </span>
                 </div>
-                <div v-if="site.spec.description" class="zn-row-desc">
+                <div v-if="site.spec.description" class=":uno: zn-row-desc">
                   {{ site.spec.description }}
                 </div>
               </div>
 
-              <div class="zn-row-acts">
-                <button type="button" class="zn-act" @click="handleCopyUrl(site.spec.url)">复制</button>
-                <a :href="site.spec.url" target="_blank" rel="noopener noreferrer" class="zn-act">访问 ↗</a>
+              <div class=":uno: zn-row-acts">
+                <button type="button" class=":uno: zn-act" @click="handleCopyUrl(site.spec.url)">复制</button>
+                <a :href="site.spec.url" target="_blank" rel="noopener noreferrer" class=":uno: zn-act">访问 ↗</a>
                 <button
                   v-permission="['plugin:zen-navigator:manage']"
                   type="button"
-                  class="zn-act"
+                  class=":uno: zn-act"
                   @click="handleOpenEditingModal(site)"
                 >
                   编辑
@@ -641,7 +650,7 @@ const markIconFailed = (name: string) => {
                 <button
                   v-permission="['plugin:zen-navigator:manage']"
                   type="button"
-                  class="zn-act is-danger"
+                  class=":uno: zn-act is-danger"
                   @click="handleDeleteSingle(site)"
                 >
                   删除
@@ -654,7 +663,7 @@ const markIconFailed = (name: string) => {
           <VueDraggable
             v-else
             v-model="sites"
-            class="zn-grid"
+            class=":uno: zn-grid"
             group="navsite"
             handle=".zn-gcard-drag"
             item-key="metadata.name"
@@ -664,39 +673,39 @@ const markIconFailed = (name: string) => {
             <div
               v-for="site in sites"
               :key="site.metadata.name"
-              class="zn-gcard"
-              :class="{ 'is-selected': isChecked(site.metadata.name) }"
+              class=":uno: zn-gcard"
+              :class="{ ':uno: is-selected': isChecked(site.metadata.name) }"
               @click="handleOpenEditingModal(site)"
             >
-              <div class="zn-gcard-head">
+              <div class=":uno: zn-gcard-head">
                 <input
                   :checked="isChecked(site.metadata.name)"
                   type="checkbox"
-                  class="zn-check"
+                  class=":uno: zn-check"
                   @click.stop
                   @change="toggleCheck(site.metadata.name)"
                 />
-                <span class="zn-gcard-drag" title="拖拽排序" @click.stop>
+                <span class=":uno: zn-gcard-drag" title="拖拽排序" @click.stop>
                   <IconList class=":uno: size-3.5" />
                 </span>
-                <span v-if="!selectedGroup && site.spec.groupName" class="zn-row-group" style="margin-left: auto">
+                <span v-if="!selectedGroup && site.spec.groupName" class=":uno: zn-row-group" style="margin-left: auto">
                   {{ groupNameMap[site.spec.groupName] || "未分类" }}
                 </span>
-                <div class="zn-gcard-acts" @click.stop>
-                  <a :href="site.spec.url" target="_blank" rel="noopener noreferrer" class="zn-act">↗</a>
+                <div class=":uno: zn-gcard-acts" @click.stop>
+                  <a :href="site.spec.url" target="_blank" rel="noopener noreferrer" class=":uno: zn-act">↗</a>
                   <button
                     v-permission="['plugin:zen-navigator:manage']"
                     type="button"
-                    class="zn-act is-danger"
+                    class=":uno: zn-act is-danger"
                     @click="handleDeleteSingle(site)"
                   >
                     删
                   </button>
                 </div>
               </div>
-              <div class="zn-gcard-body">
+              <div class=":uno: zn-gcard-body">
                 <div
-                  class="zn-ico is-lg"
+                  class=":uno: zn-ico is-lg"
                   :style="(!resolveFavicon(site) || failedIcons.has(site.metadata.name)) ? tintBg(site.spec.name) : undefined"
                 >
                   <img
@@ -708,10 +717,10 @@ const markIconFailed = (name: string) => {
                   />
                   <span v-else>{{ firstChar(site.spec.name) }}</span>
                 </div>
-                <div class="zn-gcard-info">
-                  <div class="zn-row-name">{{ site.spec.name }}</div>
-                  <div class="zn-row-host">{{ hostOf(site.spec.url) }}</div>
-                  <div v-if="site.spec.description" class="zn-row-desc">
+                <div class=":uno: zn-gcard-info">
+                  <div class=":uno: zn-row-name">{{ site.spec.name }}</div>
+                  <div class=":uno: zn-row-host">{{ hostOf(site.spec.url) }}</div>
+                  <div v-if="site.spec.description" class=":uno: zn-row-desc">
                     {{ site.spec.description }}
                   </div>
                 </div>
@@ -719,7 +728,7 @@ const markIconFailed = (name: string) => {
             </div>
           </VueDraggable>
 
-          <div class="zn-footer">
+          <div class=":uno: zn-footer">
             <VPagination
               v-model:page="page"
               v-model:size="size"
@@ -741,449 +750,452 @@ const markIconFailed = (name: string) => {
 </template>
 
 <style scoped>
-.zn-wrap {
-  padding: 16px 20px 28px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-/* 4-KPI 指标卡 */
-.zn-stats {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-}
-.zn-stat {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 14px 16px;
-  border-radius: 12px;
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
-  text-decoration: none;
-  color: inherit;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
-}
-.zn-stat.is-click {
-  cursor: pointer;
-}
-.zn-stat.is-click:hover {
-  border-color: #cbd5e1;
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
-}
-.zn-stat-label {
-  font-size: 12px;
-  font-weight: 500;
-  color: #64748b;
-}
-.zn-stat-val {
-  font-size: 24px;
-  font-weight: 700;
-  line-height: 1.2;
-  color: #0f172a;
-  font-variant-numeric: tabular-nums;
-}
-.zn-stat-sub {
-  font-size: 11.5px;
-  color: #94a3b8;
-}
-
-/* 顶部工作区 Tab */
-.zn-tabs {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px;
-  border-radius: 10px;
-  background: #f1f5f9;
-  width: fit-content;
-}
-.zn-tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 6px 14px;
-  border: 0;
-  border-radius: 7px;
-  background: transparent;
-  color: #475569;
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
-.zn-tab.is-active {
-  background: #ffffff;
-  color: #0f172a;
-  font-weight: 600;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
-}
-.zn-tab-pill {
-  font-size: 11px;
-  font-variant-numeric: tabular-nums;
-  padding: 1px 7px;
-  border-radius: 999px;
-  background: #e2e8f0;
-  color: #475569;
-}
-.zn-tab.is-active .zn-tab-pill {
-  background: #eff6ff;
-  color: #1d4ed8;
-}
-
-/* 主双栏 */
-.zn-layout {
-  display: flex;
-  gap: 14px;
-  align-items: flex-start;
-}
-.zn-side {
-  width: 264px;
-  flex-shrink: 0;
-}
-.zn-main {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-/* 极速添加条 */
-.zn-quick {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 12px;
-  border-radius: 12px;
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
-}
-.zn-quick:focus-within {
-  border-color: #2563eb;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
-}
-.zn-quick-tag {
-  flex-shrink: 0;
-  padding: 2px 8px;
-  border-radius: 6px;
-  background: #eff6ff;
-  color: #1d4ed8;
-  font-size: 11.5px;
-  font-weight: 600;
-}
-.zn-quick-input {
-  flex: 1;
-  min-width: 0;
-  border: 0;
-  background: transparent;
-  font-size: 13px;
-  color: #0f172a;
-  outline: none;
-}
-.zn-quick-input::placeholder {
-  color: #94a3b8;
-}
-
-/* 主站点卡片 */
-.zn-card {
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
-  border-radius: 12px;
-  overflow: hidden;
-}
-.zn-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 10px 14px;
-  background: #f8fafc;
-  border-bottom: 1px solid #e5e7eb;
-}
-.zn-toolbar-l,
-.zn-toolbar-r {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-.zn-check {
-  width: 15px;
-  height: 15px;
-  accent-color: #2563eb;
-  cursor: pointer;
-  flex-shrink: 0;
-}
-.zn-search {
-  width: 240px;
-  height: 32px;
-  padding: 0 11px;
-  border: 1px solid #d1d5db;
-  border-radius: 8px;
-  background: #ffffff;
-  font-size: 12.5px;
-  color: #0f172a;
-  outline: none;
-}
-.zn-search:focus {
-  border-color: #2563eb;
-}
-.zn-sel-info {
-  font-size: 12.5px;
-  color: #334155;
-}
-.zn-link-btn {
-  border: 0;
-  background: transparent;
-  font-size: 12px;
-  color: #64748b;
-  cursor: pointer;
-}
-.zn-link-btn:hover {
-  color: #0f172a;
-}
-.zn-view-seg {
-  display: inline-flex;
-  padding: 2px;
-  border-radius: 8px;
-  background: #e2e8f0;
-}
-.zn-view-seg button {
-  border: 0;
-  background: transparent;
-  padding: 4px 10px;
-  border-radius: 6px;
-  font-size: 12px;
-  color: #475569;
-  cursor: pointer;
-}
-.zn-view-seg button.is-active {
-  background: #ffffff;
-  color: #0f172a;
-  font-weight: 600;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
-}
-
-.zn-state-box {
-  padding: 36px 16px;
-}
-
-/* 列表行 */
-.zn-list {
-  display: flex;
-  flex-direction: column;
-}
-.zn-row {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  padding: 10px 14px;
-  border-bottom: 1px solid #f1f5f9;
-  transition: background-color 0.12s ease;
-}
-.zn-row:last-child {
-  border-bottom: 0;
-}
-.zn-row:hover {
-  background: #f8fafc;
-}
-.zn-row.is-selected {
-  background: #eff6ff;
-}
-.zn-drag {
-  color: #94a3b8;
-  cursor: grab;
-  opacity: 0.4;
-  display: inline-flex;
-  flex-shrink: 0;
-}
-.zn-row:hover .zn-drag {
-  opacity: 1;
-}
-.zn-ico {
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  flex-shrink: 0;
-  cursor: pointer;
-  font-size: 15px;
-  font-weight: 700;
-}
-.zn-ico.is-lg {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-}
-.zn-ico img {
-  width: 24px;
-  height: 24px;
-  object-fit: contain;
-}
-.zn-ico.is-lg img {
-  width: 28px;
-  height: 28px;
-}
-.zn-row-main {
-  flex: 1;
-  min-width: 0;
-  cursor: pointer;
-}
-.zn-row-top {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-.zn-row-name {
-  font-size: 13.5px;
-  font-weight: 600;
-  color: #0f172a;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.zn-row-host {
-  font-size: 12px;
-  color: #64748b;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.zn-row-group {
-  flex-shrink: 0;
-  padding: 1px 7px;
-  border-radius: 999px;
-  background: #f1f5f9;
-  color: #475569;
-  font-size: 11px;
-  font-weight: 500;
-}
-.zn-row-desc {
-  margin-top: 2px;
-  font-size: 12px;
-  color: #94a3b8;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.zn-row-acts {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  flex-shrink: 0;
-}
-.zn-act {
-  padding: 4px 8px;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: #475569;
-  font-size: 12px;
-  text-decoration: none;
-  cursor: pointer;
-  transition: background-color 0.12s ease, color 0.12s ease;
-}
-.zn-act:hover {
-  background: #e2e8f0;
-  color: #0f172a;
-}
-.zn-act.is-danger:hover {
-  background: #fee2e2;
-  color: #dc2626;
-}
-
-/* 精致卡片视图 */
-.zn-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  padding: 14px;
-}
-.zn-gcard {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 12px;
-  border: 1px solid #e5e7eb;
-  border-radius: 12px;
-  background: #ffffff;
-  cursor: pointer;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
-}
-.zn-gcard:hover {
-  border-color: #cbd5e1;
-  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
-  transform: translateY(-1px);
-}
-.zn-gcard.is-selected {
-  border-color: #2563eb;
-  background: #f8fbff;
-}
-.zn-gcard-head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.zn-gcard-drag {
-  color: #94a3b8;
-  cursor: grab;
-  display: inline-flex;
-}
-.zn-gcard-acts {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  margin-left: auto;
-}
-.zn-gcard-body {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  min-width: 0;
-}
-.zn-gcard-info {
-  min-width: 0;
-  flex: 1;
-}
-
-.zn-footer {
-  padding: 10px 14px;
-  border-top: 1px solid #f1f5f9;
-  background: #fafafa;
-}
-
-@media (max-width: 1100px) {
-  .zn-stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .zn-layout {
+@layer halo-plugins.ZenNavigator {
+  .zn-wrap {
+    padding: 16px 20px 28px;
+    display: flex;
     flex-direction: column;
+    gap: 14px;
+  }
+
+  /* 4-KPI 指标卡 */
+  .zn-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .zn-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 14px 16px;
+    border-radius: var(--ui-radius-xl);
+    background: var(--ui-color-surface);
+    border: 1px solid var(--ui-color-border);
+    text-decoration: none;
+    color: inherit;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .zn-stat.is-click {
+    cursor: pointer;
+  }
+  .zn-stat.is-click:hover {
+    border-color: var(--ui-color-border-strong);
+    box-shadow: var(--ui-shadow-sm);
+  }
+  .zn-stat-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ui-color-foreground-muted);
+  }
+  .zn-stat-val {
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--ui-color-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+  .zn-stat-sub {
+    font-size: 11.5px;
+    color: var(--ui-color-foreground-subtle);
+  }
+
+  /* 顶部工作区 Tab */
+  .zn-tabs {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    border-radius: var(--ui-radius-lg);
+    background: var(--ui-color-surface-muted);
+    width: fit-content;
+  }
+  .zn-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 14px;
+    border: 0;
+    border-radius: var(--ui-radius-md);
+    background: transparent;
+    color: var(--ui-color-foreground-secondary);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .zn-tab.is-active {
+    background: var(--ui-color-surface);
+    color: var(--ui-color-foreground);
+    font-weight: 600;
+    box-shadow: var(--ui-shadow-xs);
+  }
+  .zn-tab-pill {
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: var(--ui-color-surface-fill);
+    color: var(--ui-color-foreground-secondary);
+  }
+  .zn-tab.is-active .zn-tab-pill {
+    background: var(--ui-color-primary-soft);
+    color: var(--ui-color-primary-strong);
+  }
+
+  /* 主双栏 */
+  .zn-layout {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
   }
   .zn-side {
-    width: 100%;
+    width: 264px;
+    flex-shrink: 0;
   }
-  .zn-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .zn-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
   }
-}
-@media (max-width: 640px) {
-  .zn-stats,
-  .zn-grid {
-    grid-template-columns: 1fr;
+
+  /* 极速添加条 */
+  .zn-quick {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    border-radius: var(--ui-radius-xl);
+    background: var(--ui-color-surface);
+    border: 1px solid var(--ui-color-border);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .zn-quick:focus-within {
+    border-color: var(--ui-color-ring);
+    box-shadow: 0 0 0 var(--ui-focus-ring-width) var(--ui-color-primary-soft);
+  }
+  .zn-quick-tag {
+    flex-shrink: 0;
+    padding: 2px 8px;
+    border-radius: var(--ui-radius-md);
+    background: var(--ui-color-primary-soft);
+    color: var(--ui-color-primary-strong);
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+  .zn-quick-input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    font-size: 13px;
+    color: var(--ui-color-foreground);
+    outline: none;
+  }
+  .zn-quick-input::placeholder {
+    color: var(--ui-color-foreground-subtle);
+  }
+
+  /* 主站点卡片 */
+  .zn-card {
+    background: var(--ui-color-surface);
+    border: 1px solid var(--ui-color-border);
+    border-radius: var(--ui-radius-xl);
+    overflow: hidden;
+  }
+  .zn-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    background: var(--ui-color-surface-subtle);
+    border-bottom: 1px solid var(--ui-color-border);
+  }
+  .zn-toolbar-l,
+  .zn-toolbar-r {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .zn-check {
+    width: 15px;
+    height: 15px;
+    accent-color: var(--ui-color-primary);
+    cursor: pointer;
+    flex-shrink: 0;
   }
   .zn-search {
-    width: 100%;
+    width: 240px;
+    height: 32px;
+    padding: 0 11px;
+    border: 1px solid var(--ui-color-input);
+    border-radius: var(--ui-radius-lg);
+    background: var(--ui-color-surface);
+    font-size: 12.5px;
+    color: var(--ui-color-foreground);
+    outline: none;
+  }
+  .zn-search:focus {
+    border-color: var(--ui-color-ring);
+    box-shadow: 0 0 0 var(--ui-focus-ring-width) var(--ui-color-primary-soft);
+  }
+  .zn-sel-info {
+    font-size: 12.5px;
+    color: var(--ui-color-foreground-secondary);
+  }
+  .zn-link-btn {
+    border: 0;
+    background: transparent;
+    font-size: 12px;
+    color: var(--ui-color-foreground-muted);
+    cursor: pointer;
+  }
+  .zn-link-btn:hover {
+    color: var(--ui-color-foreground);
+  }
+  .zn-view-seg {
+    display: inline-flex;
+    padding: 2px;
+    border-radius: var(--ui-radius-lg);
+    background: var(--ui-color-surface-muted);
+  }
+  .zn-view-seg button {
+    border: 0;
+    background: transparent;
+    padding: 4px 10px;
+    border-radius: var(--ui-radius-md);
+    font-size: 12px;
+    color: var(--ui-color-foreground-secondary);
+    cursor: pointer;
+  }
+  .zn-view-seg button.is-active {
+    background: var(--ui-color-surface);
+    color: var(--ui-color-foreground);
+    font-weight: 600;
+    box-shadow: var(--ui-shadow-xs);
+  }
+
+  .zn-state-box {
+    padding: 36px 16px;
+  }
+
+  /* 列表行 */
+  .zn-list {
+    display: flex;
+    flex-direction: column;
+  }
+  .zn-row {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--ui-color-border);
+    transition: background-color 0.12s ease;
+  }
+  .zn-row:last-child {
+    border-bottom: 0;
+  }
+  .zn-row:hover {
+    background: var(--ui-color-surface-hover);
+  }
+  .zn-row.is-selected {
+    background: var(--ui-color-primary-soft);
+  }
+  .zn-drag {
+    color: var(--ui-color-foreground-subtle);
+    cursor: grab;
+    opacity: 0.5;
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+  .zn-row:hover .zn-drag {
+    opacity: 1;
+  }
+  .zn-ico {
+    width: 38px;
+    height: 38px;
+    border-radius: var(--ui-radius-lg);
+    background: var(--ui-color-surface-subtle);
+    border: 1px solid var(--ui-color-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .zn-ico.is-lg {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--ui-radius-xl);
+  }
+  .zn-ico img {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+  }
+  .zn-ico.is-lg img {
+    width: 28px;
+    height: 28px;
+  }
+  .zn-row-main {
+    flex: 1;
+    min-width: 0;
+    cursor: pointer;
+  }
+  .zn-row-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .zn-row-name {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--ui-color-foreground);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .zn-row-host {
+    font-size: 12px;
+    color: var(--ui-color-foreground-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .zn-row-group {
+    flex-shrink: 0;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: var(--ui-color-surface-muted);
+    color: var(--ui-color-foreground-secondary);
+    font-size: 11px;
+    font-weight: 500;
+  }
+  .zn-row-desc {
+    margin-top: 2px;
+    font-size: 12px;
+    color: var(--ui-color-foreground-subtle);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .zn-row-acts {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .zn-act {
+    padding: 4px 8px;
+    border: 0;
+    border-radius: var(--ui-radius-md);
+    background: transparent;
+    color: var(--ui-color-foreground-secondary);
+    font-size: 12px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.12s ease, color 0.12s ease;
+  }
+  .zn-act:hover {
+    background: var(--ui-color-surface-muted);
+    color: var(--ui-color-foreground);
+  }
+  .zn-act.is-danger:hover {
+    background: var(--ui-color-danger-soft);
+    color: var(--ui-color-danger-strong);
+  }
+
+  /* 精致卡片视图 */
+  .zn-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    padding: 14px;
+  }
+  .zn-gcard {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px;
+    border: 1px solid var(--ui-color-border);
+    border-radius: var(--ui-radius-xl);
+    background: var(--ui-color-surface);
+    cursor: pointer;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+  }
+  .zn-gcard:hover {
+    border-color: var(--ui-color-border-strong);
+    box-shadow: var(--ui-shadow-md);
+    transform: translateY(-1px);
+  }
+  .zn-gcard.is-selected {
+    border-color: var(--ui-color-primary);
+    background: var(--ui-color-primary-soft);
+  }
+  .zn-gcard-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .zn-gcard-drag {
+    color: var(--ui-color-foreground-subtle);
+    cursor: grab;
+    display: inline-flex;
+  }
+  .zn-gcard-acts {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin-left: auto;
+  }
+  .zn-gcard-body {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+  }
+  .zn-gcard-info {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .zn-footer {
+    padding: 10px 14px;
+    border-top: 1px solid var(--ui-color-border);
+    background: var(--ui-color-surface-subtle);
+  }
+
+  @media (max-width: 1100px) {
+    .zn-stats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .zn-layout {
+      flex-direction: column;
+    }
+    .zn-side {
+      width: 100%;
+    }
+    .zn-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 640px) {
+    .zn-stats,
+    .zn-grid {
+      grid-template-columns: 1fr;
+    }
+    .zn-search {
+      width: 100%;
+    }
   }
 }
 </style>

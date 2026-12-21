@@ -48,9 +48,9 @@ async function computeGroupCounts() {
           { params: { page: 1, size: 1, group: group.metadata.name } }
         );
         const count = data.total ?? (data.items?.length || 0);
-        group.status = { ...(group.status || {}), siteCount: count };
+        group.status = { ...group.status, siteCount: count };
       } catch {
-        group.status = { ...(group.status || {}), siteCount: 0 };
+        group.status = { ...group.status, siteCount: 0 };
       }
     })
   );
@@ -175,9 +175,9 @@ defineExpose({
     @close="groupEditingModal = false; refetch()"
   />
 
-  <aside class="zn-rail">
-    <div class="zn-rail-head">
-      <span class="zn-rail-title">站点分组</span>
+  <aside data-zen-navigator-ui class=":uno: zn-rail">
+    <div class=":uno: zn-rail-head">
+      <span class=":uno: zn-rail-title">站点分组</span>
       <VButton
         v-permission="['plugin:zen-navigator:manage']"
         size="xs"
@@ -190,32 +190,32 @@ defineExpose({
       </VButton>
     </div>
 
-    <div v-if="isLoading" class="zn-rail-loading">
+    <div v-if="isLoading" class=":uno: zn-rail-loading">
       <VLoading />
     </div>
 
-    <div v-else class="zn-rail-body">
+    <div v-else class=":uno: zn-rail-body">
       <button
         type="button"
-        class="zn-rail-item"
-        :class="{ 'is-active': isAllSelected }"
+        class=":uno: zn-rail-item"
+        :class="{ ':uno: is-active': isAllSelected }"
         @click="handleSelectAll"
       >
-        <span class="zn-rail-dot is-all" />
-        <span class="zn-rail-name">全部站点</span>
-        <span class="zn-rail-badge">{{ totalSiteCount }}</span>
+        <span class=":uno: zn-rail-dot is-all" />
+        <span class=":uno: zn-rail-name">全部站点</span>
+        <span class=":uno: zn-rail-badge">{{ totalSiteCount }}</span>
       </button>
 
-      <div class="zn-rail-sep" />
+      <div class=":uno: zn-rail-sep" />
 
-      <div v-if="!groups.length" class="zn-rail-empty">
+      <div v-if="!groups.length" class=":uno: zn-rail-empty">
         暂无自定义分组<br />可点击右上角新建，或通过 JSON 导入自动创建
       </div>
 
       <VueDraggable
         v-else
         v-model="groups"
-        class="zn-rail-list"
+        class=":uno: zn-rail-list"
         group="group"
         handle=".zn-rail-drag"
         item-key="metadata.name"
@@ -224,23 +224,23 @@ defineExpose({
         <div
           v-for="group in groups"
           :key="group.metadata.name"
-          class="zn-rail-item"
-          :class="{ 'is-active': selectedGroup === group.metadata.name }"
+          class=":uno: zn-rail-item"
+          :class="{ ':uno: is-active': selectedGroup === group.metadata.name }"
           @click="handleSelectedClick(group)"
         >
-          <span class="zn-rail-drag" title="拖拽排序" @click.stop>
+          <span class=":uno: zn-rail-drag" title="拖拽排序" @click.stop>
             <IconList class=":uno: size-3.5" />
           </span>
-          <span class="zn-rail-name" :title="group.spec?.name">{{ group.spec?.name }}</span>
-          <span class="zn-rail-badge">{{ group.status?.siteCount || 0 }}</span>
+          <span class=":uno: zn-rail-name" :title="group.spec?.name">{{ group.spec?.name }}</span>
+          <span class=":uno: zn-rail-badge">{{ group.status?.siteCount || 0 }}</span>
 
           <div
             v-permission="['plugin:zen-navigator:manage']"
-            class="zn-rail-more"
+            class=":uno: zn-rail-more"
             @click.stop
           >
             <VDropdown>
-              <button type="button" class="zn-rail-more-btn" aria-label="分组操作">⋯</button>
+              <button type="button" class=":uno: zn-rail-more-btn" aria-label="分组操作">⋯</button>
               <template #popper>
                 <VDropdownItem @click="handleOpenEditingModal(group)">重命名 / 排序</VDropdownItem>
                 <VDropdownItem type="danger" @click="handleDelete(group)">删除分组</VDropdownItem>
@@ -254,149 +254,151 @@ defineExpose({
 </template>
 
 <style scoped>
-.zn-rail {
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
-  border-radius: 12px;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-}
-.zn-rail-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px 14px;
-  border-bottom: 1px solid #f1f5f9;
-}
-.zn-rail-title {
-  font-size: 13px;
-  font-weight: 600;
-  color: #0f172a;
-}
-.zn-rail-loading {
-  padding: 28px 0;
-}
-.zn-rail-body {
-  padding: 8px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.zn-rail-sep {
-  height: 1px;
-  background: #f1f5f9;
-  margin: 6px 6px;
-}
-.zn-rail-list {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.zn-rail-item {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  padding: 8px 10px;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: #334155;
-  font-size: 13px;
-  text-align: left;
-  cursor: pointer;
-  transition: background-color 0.14s ease, color 0.14s ease;
-}
-.zn-rail-item:hover {
-  background: #f8fafc;
-  color: #0f172a;
-}
-.zn-rail-item.is-active {
-  background: #eff6ff;
-  color: #1d4ed8;
-  font-weight: 600;
-}
-.zn-rail-item.is-active::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 7px;
-  bottom: 7px;
-  width: 3px;
-  border-radius: 0 3px 3px 0;
-  background: #2563eb;
-}
-.zn-rail-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #2563eb;
-  flex-shrink: 0;
-}
-.zn-rail-drag {
-  display: inline-flex;
-  align-items: center;
-  color: #94a3b8;
-  cursor: grab;
-  opacity: 0.45;
-  transition: opacity 0.14s ease;
-  flex-shrink: 0;
-}
-.zn-rail-item:hover .zn-rail-drag {
-  opacity: 1;
-}
-.zn-rail-name {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.zn-rail-badge {
-  font-size: 11px;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  padding: 1px 7px;
-  border-radius: 999px;
-  background: #f1f5f9;
-  color: #64748b;
-  flex-shrink: 0;
-}
-.zn-rail-item.is-active .zn-rail-badge {
-  background: #dbeafe;
-  color: #1d4ed8;
-}
-.zn-rail-more {
-  opacity: 0;
-  transition: opacity 0.14s ease;
-  flex-shrink: 0;
-}
-.zn-rail-item:hover .zn-rail-more,
-.zn-rail-item.is-active .zn-rail-more {
-  opacity: 1;
-}
-.zn-rail-more-btn {
-  width: 22px;
-  height: 22px;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: #64748b;
-  cursor: pointer;
-  line-height: 22px;
-  font-size: 14px;
-}
-.zn-rail-more-btn:hover {
-  background: rgba(15, 23, 42, 0.08);
-  color: #0f172a;
-}
-.zn-rail-empty {
-  padding: 18px 10px;
-  text-align: center;
-  font-size: 12px;
-  line-height: 1.6;
-  color: #94a3b8;
+@layer halo-plugins.ZenNavigator {
+  .zn-rail {
+    background: var(--ui-color-surface);
+    border: 1px solid var(--ui-color-border);
+    border-radius: var(--ui-radius-xl);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .zn-rail-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--ui-color-border);
+  }
+  .zn-rail-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ui-color-foreground);
+  }
+  .zn-rail-loading {
+    padding: 28px 0;
+  }
+  .zn-rail-body {
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .zn-rail-sep {
+    height: 1px;
+    background: var(--ui-color-border);
+    margin: 6px 6px;
+  }
+  .zn-rail-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .zn-rail-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: var(--ui-radius-lg);
+    background: transparent;
+    color: var(--ui-color-foreground-secondary);
+    font-size: 13px;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.14s ease, color 0.14s ease;
+  }
+  .zn-rail-item:hover {
+    background: var(--ui-color-surface-hover);
+    color: var(--ui-color-foreground);
+  }
+  .zn-rail-item.is-active {
+    background: var(--ui-color-primary-soft);
+    color: var(--ui-color-primary-strong);
+    font-weight: 600;
+  }
+  .zn-rail-item.is-active::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 7px;
+    bottom: 7px;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: var(--ui-color-primary);
+  }
+  .zn-rail-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--ui-color-primary);
+    flex-shrink: 0;
+  }
+  .zn-rail-drag {
+    display: inline-flex;
+    align-items: center;
+    color: var(--ui-color-foreground-subtle);
+    cursor: grab;
+    opacity: 0.55;
+    transition: opacity 0.14s ease;
+    flex-shrink: 0;
+  }
+  .zn-rail-item:hover .zn-rail-drag {
+    opacity: 1;
+  }
+  .zn-rail-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .zn-rail-badge {
+    font-size: 11px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: var(--ui-color-surface-muted);
+    color: var(--ui-color-foreground-muted);
+    flex-shrink: 0;
+  }
+  .zn-rail-item.is-active .zn-rail-badge {
+    background: var(--ui-color-surface);
+    color: var(--ui-color-primary-strong);
+  }
+  .zn-rail-more {
+    opacity: 0;
+    transition: opacity 0.14s ease;
+    flex-shrink: 0;
+  }
+  .zn-rail-item:hover .zn-rail-more,
+  .zn-rail-item.is-active .zn-rail-more {
+    opacity: 1;
+  }
+  .zn-rail-more-btn {
+    width: 22px;
+    height: 22px;
+    border: 0;
+    border-radius: var(--ui-radius-md);
+    background: transparent;
+    color: var(--ui-color-foreground-muted);
+    cursor: pointer;
+    line-height: 22px;
+    font-size: 14px;
+  }
+  .zn-rail-more-btn:hover {
+    background: var(--ui-color-surface-muted);
+    color: var(--ui-color-foreground);
+  }
+  .zn-rail-empty {
+    padding: 18px 10px;
+    text-align: center;
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--ui-color-foreground-subtle);
+  }
 }
 </style>

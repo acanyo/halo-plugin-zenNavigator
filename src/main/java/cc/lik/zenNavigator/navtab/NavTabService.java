@@ -63,7 +63,7 @@ import run.halo.app.core.extension.service.AttachmentService;
 import run.halo.app.extension.ListOptions;
 import run.halo.app.extension.Metadata;
 import run.halo.app.extension.ReactiveExtensionClient;
-import run.halo.app.extension.index.query.QueryFactory;
+import run.halo.app.extension.index.query.Queries;
 
 /**
  * Reactive backend service implementing 1:1 parity with Typecho NavTab's Widget.php,
@@ -2195,7 +2195,7 @@ public class NavTabService {
             return Mono.just(List.of());
         }
         ListOptions opts = ListOptions.builder()
-            .fieldQuery(QueryFactory.equal("spec.owner", user.username()))
+            .fieldQuery(Queries.equal("spec.owner", user.username()))
             .build();
         return extensionClient.listAll(NavUserBookmark.class, opts, Sort.unsorted())
             .collectList()
@@ -2207,9 +2207,9 @@ public class NavTabService {
             return Mono.empty();
         }
         ListOptions opts = ListOptions.builder()
-            .fieldQuery(QueryFactory.and(
-                QueryFactory.equal("spec.owner", user.username()),
-                QueryFactory.equal("spec.linkId", String.valueOf(linkId))
+            .fieldQuery(Queries.and(
+                Queries.equal("spec.owner", user.username()),
+                Queries.equal("spec.linkId", String.valueOf(linkId))
             ))
             .build();
         return extensionClient.listAll(NavUserBookmark.class, opts, Sort.unsorted()).next();

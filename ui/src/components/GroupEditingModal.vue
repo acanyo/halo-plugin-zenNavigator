@@ -3,8 +3,9 @@ import type { NavGroup } from "@/types";
 import { submitForm } from "@formkit/core";
 import { axiosInstance } from "@halo-dev/api-client";
 import { Toast, VButton, VModal, VSpace } from "@halo-dev/components";
-import { cloneDeep } from "lodash-es";
 import { computed, onMounted, ref, useTemplateRef } from "vue";
+
+const cloneDeep = <T>(value: T): T => JSON.parse(JSON.stringify(value));
 
 const props = withDefaults(
   defineProps<{
@@ -78,33 +79,40 @@ const handleSaveGroup = async () => {
 
 <template>
   <VModal ref="modal" :title="modalTitle" :width="480" @close="emit('close')">
-    <FormKit
-      id="nav-group-form"
-      v-model="formState.spec"
-      name="nav-group-form"
-      :actions="false"
-      :config="{ validationVisibility: 'submit' }"
-      type="form"
-      @submit="handleSaveGroup"
-    >
+    <div data-zen-navigator-ui>
       <FormKit
-        name="name"
-        label="分组名称"
-        type="text"
-        placeholder="例如：常用工具、开发文档、设计灵感"
-        validation="required"
-      />
-      <FormKit
-        name="priority"
-        label="排序权重"
-        type="number"
-        help="数值越小排序越靠前，也可在左侧列表直接拖拽调整顺序"
-      />
-    </FormKit>
+        id="nav-group-form"
+        v-model="formState.spec"
+        name="nav-group-form"
+        :actions="false"
+        :config="{ validationVisibility: 'submit' }"
+        type="form"
+        @submit="handleSaveGroup"
+      >
+        <FormKit
+          name="name"
+          label="分组名称"
+          type="text"
+          placeholder="例如：常用工具、开发文档、设计灵感"
+          validation="required"
+        />
+        <FormKit
+          name="priority"
+          label="排序权重"
+          type="number"
+          help="数值越小排序越靠前，也可在左侧列表直接拖拽调整顺序"
+        />
+      </FormKit>
+    </div>
 
     <template #footer>
       <VSpace>
-        <VButton :loading="isSubmitting" type="secondary" @click="submitForm('nav-group-form')">
+        <VButton
+          :loading="isSubmitting"
+          color="neutral"
+          variant="solid"
+          @click="submitForm('nav-group-form')"
+        >
           保存
         </VButton>
         <VButton @click="modal?.close()">取消</VButton>

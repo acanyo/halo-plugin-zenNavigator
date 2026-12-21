@@ -1,0 +1,18 @@
+@layer halo-plugins.ZenNavigator.theme {
+  [data-zen-navigator-ui] {
+    --spacing: 0.25rem;
+    --font-sans: var(--ui-font-sans);
+    --font-mono: var(--ui-font-mono);
+    --radius-xs: var(--ui-radius-xs);
+    --radius-sm: var(--ui-radius-sm);
+    --radius-md: var(--ui-radius-md);
+    --radius-lg: var(--ui-radius-lg);
+    --radius-xl: var(--ui-radius-xl);
+    --radius-2xl: var(--ui-radius-2xl);
+    --radius-3xl: var(--ui-radius-3xl);
+    --radius-base: var(--ui-radius);
+    --default-transition-duration: 150ms;
+    --default-transition-timingFunction: cubic-bezier(0.4, 0, 0.2, 1);
+    --default-transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+}

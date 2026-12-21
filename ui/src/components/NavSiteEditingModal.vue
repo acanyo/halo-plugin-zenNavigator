@@ -5,8 +5,9 @@ import { axiosInstance } from "@halo-dev/api-client";
 import { Toast, VButton, VLoading, VModal, VSpace } from "@halo-dev/components";
 import MdiWebRefresh from "~icons/mdi/web-refresh";
 import { useMagicKeys } from "@vueuse/core";
-import { cloneDeep } from "lodash-es";
 import { computed, onMounted, ref, useTemplateRef, watch } from "vue";
+
+const cloneDeep = <T>(value: T): T => JSON.parse(JSON.stringify(value));
 
 const props = withDefaults(
   defineProps<{
@@ -175,86 +176,96 @@ watch(Meta_Enter, (v) => {
     </template>
 
     <!-- 前台图标实时预览卡片 -->
-    <div class="zn-edit-preview">
-      <div class="zn-edit-tile">
-        <img
-          v-if="previewIcon"
-          :src="previewIcon"
-          alt=""
-          referrerpolicy="no-referrer"
-          @error="iconBroken = true"
-        />
-        <span v-else>{{ previewLetter }}</span>
-      </div>
-      <div class="zn-edit-meta">
-        <div class="zn-edit-title">{{ formState.spec.name || "未命名站点" }}</div>
-        <div class="zn-edit-url">{{ previewHost }}</div>
-        <div v-if="formState.spec.description" class="zn-edit-desc">
-          {{ formState.spec.description }}
+    <div data-zen-navigator-ui>
+      <div class=":uno: zn-edit-preview">
+        <div class=":uno: zn-edit-tile">
+          <img
+            v-if="previewIcon"
+            :src="previewIcon"
+            alt=""
+            referrerpolicy="no-referrer"
+            @error="iconBroken = true"
+          />
+          <span v-else>{{ previewLetter }}</span>
+        </div>
+        <div class=":uno: zn-edit-meta">
+          <div class=":uno: zn-edit-title">{{ formState.spec.name || "未命名站点" }}</div>
+          <div class=":uno: zn-edit-url">{{ previewHost }}</div>
+          <div v-if="formState.spec.description" class=":uno: zn-edit-desc">
+            {{ formState.spec.description }}
+          </div>
         </div>
       </div>
-    </div>
 
-    <FormKit
-      id="navsite-form"
-      v-model="formState.spec"
-      name="navsite-form"
-      :actions="false"
-      :config="{ validationVisibility: 'submit' }"
-      :disabled="loading"
-      type="form"
-      @submit="handleCreateOrUpdateSite"
-    >
       <FormKit
-        type="url"
-        name="url"
-        validation="required"
-        label="网站地址"
-        placeholder="https://example.com"
-        help="填写网址后可点击右侧刷新图标自动抓取标题、图标与简介"
+        id="navsite-form"
+        v-model="formState.spec"
+        name="navsite-form"
+        :actions="false"
+        :config="{ validationVisibility: 'submit' }"
+        :disabled="loading"
+        type="form"
+        @submit="handleCreateOrUpdateSite"
       >
-        <template #suffix>
-          <div
-            v-tooltip="{ content: '自动抓取标题、图标与简介' }"
-            class=":uno: group h-full flex cursor-pointer items-center px-3 transition-all"
-            @click="handleGetLinkDetail"
-          >
-            <VLoading v-if="loading" class=":uno: size-4 text-gray-500" />
-            <MdiWebRefresh v-else class=":uno: size-4 text-gray-500 group-hover:text-blue-600" />
-          </div>
-        </template>
-      </FormKit>
-
-      <div class=":uno: grid grid-cols-1 gap-x-4 sm:grid-cols-2">
-        <FormKit name="name" label="站点名称" type="text" validation="required" placeholder="例如：GitHub" />
         <FormKit
-          v-if="groupOptions.length"
-          name="groupName"
-          label="所属分组"
-          type="select"
-          :options="groupOptions"
+          type="url"
+          name="url"
           validation="required"
-        />
-      </div>
+          label="网站地址"
+          placeholder="https://example.com"
+          help="填写网址后可点击右侧刷新图标自动抓取标题、图标与简介"
+        >
+          <template #suffix>
+            <div
+              v-tooltip="{ content: '自动抓取标题、图标与简介' }"
+              class=":uno: group px-3 flex h-full cursor-pointer transition-all items-center"
+              @click="handleGetLinkDetail"
+            >
+              <VLoading v-if="loading" class=":uno: text-foreground-muted size-4" />
+              <MdiWebRefresh
+                v-else
+                class=":uno: text-foreground-muted size-4 group-hover:text-primary-strong"
+              />
+            </div>
+          </template>
+        </FormKit>
 
-      <FormKit
-        name="icon"
-        label="站点图标（可选）"
-        type="attachment"
-        :accepts="['image/*']"
-        help="留空时前台会自动加载该站点的 favicon，加载失败则展示首字母徽标"
-      />
-      <FormKit
-        name="description"
-        label="站点简介（可选）"
-        type="textarea"
-        placeholder="一句话描述站点用途，便于前台搜索直达"
-      />
-    </FormKit>
+        <div class=":uno: gap-x-4 grid grid-cols-1 sm:grid-cols-2">
+          <FormKit name="name" label="站点名称" type="text" validation="required" placeholder="例如：GitHub" />
+          <FormKit
+            v-if="groupOptions.length"
+            name="groupName"
+            label="所属分组"
+            type="select"
+            :options="groupOptions"
+            validation="required"
+          />
+        </div>
+
+        <FormKit
+          name="icon"
+          label="站点图标（可选）"
+          type="attachment"
+          :accepts="['image/*']"
+          help="留空时前台会自动加载该站点的 favicon，加载失败则展示首字母徽标"
+        />
+        <FormKit
+          name="description"
+          label="站点简介（可选）"
+          type="textarea"
+          placeholder="一句话描述站点用途，便于前台搜索直达"
+        />
+      </FormKit>
+    </div>
 
     <template #footer>
       <VSpace>
-        <VButton :loading="isSubmitting" type="secondary" @click="submitForm('navsite-form')">
+        <VButton
+          :loading="isSubmitting"
+          color="neutral"
+          variant="solid"
+          @click="submitForm('navsite-form')"
+        >
           保存
         </VButton>
         <VButton @click="modal?.close()">取消</VButton>
@@ -264,64 +275,66 @@ watch(Meta_Enter, (v) => {
 </template>
 
 <style scoped>
-.zn-edit-preview {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 12px 14px;
-  margin-bottom: 18px;
-  border-radius: 12px;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-}
-.zn-edit-tile {
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  flex-shrink: 0;
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
-}
-.zn-edit-tile img {
-  width: 28px;
-  height: 28px;
-  object-fit: contain;
-}
-.zn-edit-tile span {
-  font-size: 18px;
-  font-weight: 700;
-  color: #2563eb;
-}
-.zn-edit-meta {
-  min-width: 0;
-  flex: 1;
-}
-.zn-edit-title {
-  font-size: 14px;
-  font-weight: 600;
-  color: #0f172a;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.zn-edit-url {
-  font-size: 12px;
-  color: #64748b;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.zn-edit-desc {
-  margin-top: 2px;
-  font-size: 12px;
-  color: #94a3b8;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+@layer halo-plugins.ZenNavigator {
+  .zn-edit-preview {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 14px;
+    margin-bottom: 18px;
+    border-radius: var(--ui-radius-xl);
+    background: var(--ui-color-surface-subtle);
+    border: 1px solid var(--ui-color-border);
+  }
+  .zn-edit-tile {
+    width: 48px;
+    height: 48px;
+    border-radius: var(--ui-radius-xl);
+    background: var(--ui-color-surface);
+    border: 1px solid var(--ui-color-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+    box-shadow: var(--ui-shadow-xs);
+  }
+  .zn-edit-tile img {
+    width: 28px;
+    height: 28px;
+    object-fit: contain;
+  }
+  .zn-edit-tile span {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ui-color-primary-strong);
+  }
+  .zn-edit-meta {
+    min-width: 0;
+    flex: 1;
+  }
+  .zn-edit-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ui-color-foreground);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .zn-edit-url {
+    font-size: 12px;
+    color: var(--ui-color-foreground-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .zn-edit-desc {
+    margin-top: 2px;
+    font-size: 12px;
+    color: var(--ui-color-foreground-subtle);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }
 </style>

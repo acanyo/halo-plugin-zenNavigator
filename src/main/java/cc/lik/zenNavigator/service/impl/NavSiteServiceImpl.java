@@ -14,7 +14,7 @@ import run.halo.app.extension.ListOptions;
 import run.halo.app.extension.ListResult;
 import run.halo.app.extension.PageRequestImpl;
 import run.halo.app.extension.ReactiveExtensionClient;
-import run.halo.app.extension.index.query.QueryFactory;
+import run.halo.app.extension.index.query.Queries;
 
 @Component
 class NavSiteServiceImpl implements NavSiteService {
@@ -48,14 +48,14 @@ class NavSiteServiceImpl implements NavSiteService {
 
         if (StringUtils.isNotBlank(query.getKeyword())) {
             String kw = query.getKeyword().trim();
-            builder.andQuery(QueryFactory.or(
-                QueryFactory.contains("spec.name", kw),
-                QueryFactory.contains("spec.description", kw),
-                QueryFactory.contains("spec.url", kw)
+            builder.andQuery(Queries.or(
+                Queries.contains("spec.name", kw),
+                Queries.contains("spec.description", kw),
+                Queries.contains("spec.url", kw)
             ));
         }
         if (StringUtils.isNotBlank(query.getGroup())) {
-            builder.andQuery(QueryFactory.equal("spec.groupName", query.getGroup().trim()));
+            builder.andQuery(Queries.equal("spec.groupName", query.getGroup().trim()));
         }
         return builder.build();
     }

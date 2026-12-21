@@ -122,10 +122,10 @@ const firstChar = (name: string) => (name?.trim() ? Array.from(name.trim())[0].t
 </script>
 
 <template>
-  <div class="zn-ub">
-    <div class="zn-ub-bar">
-      <div class="zn-ub-filters">
-        <select v-model="ownerFilter" class="zn-ub-select">
+  <div data-zen-navigator-ui class=":uno: zn-ub">
+    <div class=":uno: zn-ub-bar">
+      <div class=":uno: zn-ub-filters">
+        <select v-model="ownerFilter" class=":uno: zn-ub-select">
           <option value="">全部用户</option>
           <option v-for="o in data?.owners || []" :key="o" :value="o">@{{ o }}</option>
         </select>
@@ -133,25 +133,25 @@ const firstChar = (name: string) => (name?.trim() ? Array.from(name.trim())[0].t
           v-model="keyword"
           type="search"
           placeholder="搜索用户名、书签名称或网址…"
-          class="zn-ub-search"
+          class=":uno: zn-ub-search"
         />
       </div>
       <VButton size="xs" @click="refetch()">刷新</VButton>
     </div>
 
-    <div v-if="isLoading" class="zn-ub-loading">
+    <div v-if="isLoading" class=":uno: zn-ub-loading">
       <VLoading />
     </div>
 
-    <div v-else-if="!data?.items?.length" class="zn-ub-empty">
+    <div v-else-if="!data?.items?.length" class=":uno: zn-ub-empty">
       <VEmpty
         title="暂无用户私人书签"
         message="登录用户在前台导航页通过「手动添加」保存的个人书签将在此汇总展示，支持一键收录至公共站库。"
       />
     </div>
 
-    <div v-else class="zn-ub-table-wrap">
-      <table class="zn-ub-table">
+    <div v-else class=":uno: zn-ub-table-wrap">
+      <table class=":uno: zn-ub-table">
         <thead>
           <tr>
             <th>书签</th>
@@ -164,8 +164,8 @@ const firstChar = (name: string) => (name?.trim() ? Array.from(name.trim())[0].t
         <tbody>
           <tr v-for="bm in data.items" :key="bm.resourceName">
             <td>
-              <div class="zn-ub-site">
-                <div class="zn-ub-ico">
+              <div class=":uno: zn-ub-site">
+                <div class=":uno: zn-ub-ico">
                   <img
                     v-if="bm.icon"
                     :src="bm.icon"
@@ -175,21 +175,21 @@ const firstChar = (name: string) => (name?.trim() ? Array.from(name.trim())[0].t
                   />
                   <span>{{ firstChar(bm.name) }}</span>
                 </div>
-                <div class="zn-ub-site-text">
-                  <div class="zn-ub-name">{{ bm.name }}</div>
-                  <a :href="bm.url" target="_blank" rel="noopener noreferrer" class="zn-ub-url">
+                <div class=":uno: zn-ub-site-text">
+                  <div class=":uno: zn-ub-name">{{ bm.name }}</div>
+                  <a :href="bm.url" target="_blank" rel="noopener noreferrer" class=":uno: zn-ub-url">
                     {{ bm.url }}
                   </a>
                 </div>
               </div>
             </td>
             <td>
-              <span class="zn-ub-owner">@{{ bm.owner }}</span>
+              <span class=":uno: zn-ub-owner">@{{ bm.owner }}</span>
             </td>
             <td>
-              <div class="zn-ub-desc">{{ bm.description || bm.note || "—" }}</div>
+              <div class=":uno: zn-ub-desc">{{ bm.description || bm.note || "—" }}</div>
             </td>
-            <td class="zn-ub-time">{{ formatDate(bm.updatedAt) }}</td>
+            <td class=":uno: zn-ub-time">{{ formatDate(bm.updatedAt) }}</td>
             <td style="text-align: right">
               <VSpace>
                 <VButton
@@ -203,7 +203,7 @@ const firstChar = (name: string) => (name?.trim() ? Array.from(name.trim())[0].t
                 <VButton
                   v-permission="['plugin:zen-navigator:manage']"
                   size="xs"
-                  type="danger"
+                  color="danger"
                   @click="handleDelete(bm)"
                 >
                   删除
@@ -218,145 +218,149 @@ const firstChar = (name: string) => (name?.trim() ? Array.from(name.trim())[0].t
 </template>
 
 <style scoped>
-.zn-ub {
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
-  border-radius: 12px;
-  overflow: hidden;
-}
-.zn-ub-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 12px 16px;
-  background: #f8fafc;
-  border-bottom: 1px solid #e5e7eb;
-}
-.zn-ub-filters {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-.zn-ub-select,
-.zn-ub-search {
-  height: 32px;
-  padding: 0 10px;
-  border: 1px solid #d1d5db;
-  border-radius: 8px;
-  background: #ffffff;
-  font-size: 12.5px;
-  color: #1e293b;
-  outline: none;
-}
-.zn-ub-search {
-  width: 240px;
-}
-.zn-ub-select:focus,
-.zn-ub-search:focus {
-  border-color: #2563eb;
-}
-.zn-ub-loading,
-.zn-ub-empty {
-  padding: 28px 16px;
-}
-.zn-ub-table-wrap {
-  overflow-x: auto;
-}
-.zn-ub-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 13px;
-}
-.zn-ub-table th {
-  text-align: left;
-  padding: 10px 14px;
-  font-size: 12px;
-  font-weight: 600;
-  color: #64748b;
-  background: #fafafa;
-  border-bottom: 1px solid #f1f5f9;
-}
-.zn-ub-table td {
-  padding: 10px 14px;
-  border-bottom: 1px solid #f1f5f9;
-  vertical-align: middle;
-}
-.zn-ub-table tr:last-child td {
-  border-bottom: 0;
-}
-.zn-ub-site {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 220px;
-}
-.zn-ub-ico {
-  position: relative;
-  width: 34px;
-  height: 34px;
-  border-radius: 9px;
-  background: #f1f5f9;
-  border: 1px solid #e2e8f0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  flex-shrink: 0;
-  font-size: 13px;
-  font-weight: 600;
-  color: #475569;
-}
-.zn-ub-ico img {
-  position: absolute;
-  inset: 5px;
-  width: 22px;
-  height: 22px;
-  object-fit: contain;
-  background: #f1f5f9;
-}
-.zn-ub-site-text {
-  min-width: 0;
-}
-.zn-ub-name {
-  font-weight: 500;
-  color: #0f172a;
-}
-.zn-ub-url {
-  display: block;
-  max-width: 260px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 12px;
-  color: #2563eb;
-  text-decoration: none;
-}
-.zn-ub-url:hover {
-  text-decoration: underline;
-}
-.zn-ub-owner {
-  display: inline-block;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: #eff6ff;
-  color: #1d4ed8;
-  font-size: 12px;
-  font-weight: 500;
-}
-.zn-ub-desc {
-  max-width: 240px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 12px;
-  color: #64748b;
-}
-.zn-ub-time {
-  font-size: 12px;
-  color: #94a3b8;
-  white-space: nowrap;
+@layer halo-plugins.ZenNavigator {
+  .zn-ub {
+    background: var(--ui-color-surface);
+    border: 1px solid var(--ui-color-border);
+    border-radius: var(--ui-radius-xl);
+    overflow: hidden;
+  }
+  .zn-ub-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 16px;
+    background: var(--ui-color-surface-subtle);
+    border-bottom: 1px solid var(--ui-color-border);
+  }
+  .zn-ub-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .zn-ub-select,
+  .zn-ub-search {
+    height: 32px;
+    padding: 0 10px;
+    border: 1px solid var(--ui-color-input);
+    border-radius: var(--ui-radius-lg);
+    background: var(--ui-color-surface);
+    font-size: 12.5px;
+    color: var(--ui-color-foreground);
+    outline: none;
+  }
+  .zn-ub-search {
+    width: 240px;
+  }
+  .zn-ub-select:focus,
+  .zn-ub-search:focus {
+    border-color: var(--ui-color-ring);
+    box-shadow: 0 0 0 var(--ui-focus-ring-width) var(--ui-color-primary-soft);
+  }
+  .zn-ub-loading,
+  .zn-ub-empty {
+    padding: 28px 16px;
+  }
+  .zn-ub-table-wrap {
+    overflow-x: auto;
+  }
+  .zn-ub-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .zn-ub-table th {
+    text-align: left;
+    padding: 10px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ui-color-foreground-muted);
+    background: var(--ui-color-surface-subtle);
+    border-bottom: 1px solid var(--ui-color-border);
+  }
+  .zn-ub-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--ui-color-border);
+    vertical-align: middle;
+  }
+  .zn-ub-table tr:last-child td {
+    border-bottom: 0;
+  }
+  .zn-ub-site {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 220px;
+  }
+  .zn-ub-ico {
+    position: relative;
+    width: 34px;
+    height: 34px;
+    border-radius: var(--ui-radius-lg);
+    background: var(--ui-color-surface-muted);
+    border: 1px solid var(--ui-color-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ui-color-foreground-secondary);
+  }
+  .zn-ub-ico img {
+    position: absolute;
+    inset: 5px;
+    width: 22px;
+    height: 22px;
+    object-fit: contain;
+    background: var(--ui-color-surface-muted);
+  }
+  .zn-ub-site-text {
+    min-width: 0;
+  }
+  .zn-ub-name {
+    font-weight: 500;
+    color: var(--ui-color-foreground);
+  }
+  .zn-ub-url {
+    display: block;
+    max-width: 260px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12px;
+    color: var(--ui-color-link);
+    text-decoration: none;
+  }
+  .zn-ub-url:hover {
+    text-decoration: underline;
+    color: var(--ui-color-link-hover);
+  }
+  .zn-ub-owner {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--ui-color-primary-soft);
+    color: var(--ui-color-primary-strong);
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .zn-ub-desc {
+    max-width: 240px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12px;
+    color: var(--ui-color-foreground-muted);
+  }
+  .zn-ub-time {
+    font-size: 12px;
+    color: var(--ui-color-foreground-subtle);
+    white-space: nowrap;
+  }
 }
 </style>

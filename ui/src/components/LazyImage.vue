@@ -30,7 +30,7 @@ onMounted(async () => {
     isLoading.value = true;
     try {
         await loadImage();
-    } catch (e) {
+    } catch {
         error.value = true;
     } finally {
         isLoading.value = false;

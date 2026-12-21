@@ -1,29 +1,30 @@
-import { definePlugin } from "@halo-dev/console-shared";
-import { defineAsyncComponent, markRaw } from "vue";
+import { definePlugin } from '@halo-dev/ui-shared'
+import { defineAsyncComponent, markRaw } from 'vue'
 import TablerDeviceGamepad3 from '~icons/streamline-freehand-color/website-development-browser-hand'
-import "uno.css";
-import { VLoading } from "@halo-dev/components";
+import '@/styles/theme.css'
+import 'uno.css'
+import { VLoading } from '@halo-dev/components'
 
 export default definePlugin({
   routes: [
     {
-      parentName: "Root",
+      parentName: 'Root',
       route: {
-        path: "/navigation",
-        name: "Navigation",
+        path: '/navigation',
+        name: 'Navigation',
         component: defineAsyncComponent({
-          loader: () => import("@/views/NavSiteList.vue"),
+          loader: () => import('@/views/NavSiteList.vue'),
           loadingComponent: VLoading,
         }),
         meta: {
-          permissions: ["plugin:zen-navigator:view"],
+          permissions: ['plugin:zen-navigator:view'],
           menu: {
-            name: "禅导航",
-            group: "content",
+            name: '禅导航',
+            group: 'content',
             icon: markRaw(TablerDeviceGamepad3),
           },
         },
       },
     },
   ],
-});
+})
